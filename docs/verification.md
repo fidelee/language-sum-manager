@@ -1,5 +1,21 @@
 # lsm 验证记录
 
+## 一键安装实测
+
+2026-12-30 在本地使用 [README 的两条一键安装命令](../README.md#一键安装)访问 GitHub。测试时 `main` 为 [77e86cb](https://github.com/fidelee/language-sum-manager/commit/77e86cb3216f4498ada30e154e5a59e2ea987bb0)，最新正式版为 [v0.1.2](https://github.com/fidelee/language-sum-manager/releases/tag/v0.1.2)。脚本、清单和安装包均从公开地址在线获取。安装后将可执行文件的 SHA-256 与本地保留的对应发行包核对。
+
+| 运行环境 | 在线安装与复测 | 新终端结果 |
+| --- | --- | --- |
+| Debian 13.8 x64，QEMU 11.2.0 | 普通用户安装两次，自动选择 `x86_64-unknown-linux-gnu` | 每次重开交互和登录 Bash，均显示 `lsm 0.1.2`、`83 plugins` |
+| Debian 13.8 ARM64，QEMU 11.2.0 | 普通用户安装两次，自动选择 `aarch64-unknown-linux-gnu` | 同上 |
+| Windows x64 程序，Wine 11.0 | Windows 版 PowerShell 7.4.22 首装及重复安装，再用 7.7.1 安装一次，均选择 `x86_64-pc-windows-gnullvm` | 三次重开 PowerShell，`lsm` 均为 `Function`，显示 `lsm 0.1.2`、`83 plugins` |
+
+Linux 使用 Debian 内核 6.12.117、Bash 5.2.37、curl 8.14.1 和标准用户启动文件。测试启用 `pipefail`，把 `TMPDIR` 指向挂载为 `noexec` 的 `/tmp` 下含空格的目录。每次安装后临时目录为空，`~/.bashrc` 中的初始化标记只有一处。分别用 `bash -ic` 和 `bash -lic` 检查命令解析和插件清单。
+
+Windows 测试使用隔离的 Wine 用户。初次在没有控制台的进程中运行 PowerShell 时，命令未执行。启用 Wine 内置的 `mscoree` 并分配终端后，重新执行原命令。每次安装后用户 PATH 只包含一条安装目录记录，`$PROFILE` 只含一处初始化标记。另在该环境运行 [下载脚本测试](../tests/install_release_windows.ps1) 和 [安装器测试](../tests/install_windows.ps1)，下载流程 32 项、安装与配置 19 项、文件完整性 4 项均通过。
+
+本次未运行原生 Windows、Windows ARM64 或 Windows PowerShell 5.1，也未逐一重装 83 个插件。`83 plugins` 表示清单可正常读取。
+
 ## 0.1.2 · 交互菜单与本地构建
 
 2026-12-30 在 Apple Silicon Mac 上本地编译六个目标。用 Rust 1.101.0 执行 `cargo test --release --locked`，16 项通过。`cargo clippy --release --locked --all-targets -- -D warnings` 通过。发布前逐一核对二进制格式、架构与摘要。

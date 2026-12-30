@@ -26,20 +26,20 @@
 curl -fsSL https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.sh | sh
 ```
 
-**Windows PowerShell**
+**Windows · PowerShell（已实测 PowerShell 7）**
 
 ```powershell
 irm https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.ps1 | iex
 ```
 
-安装完成后**重新打开终端**，运行 `lsm --version` 确认版本，再输入 `lsm` 打开菜单。
+看到 `Installed` 后，**重新打开同一种终端**。运行 `lsm --version` 查看版本，`lsm plugins` 列出可用工具，输入 `lsm` 打开交互菜单。
 
 <details>
 <summary><strong>安装位置、环境要求和脚本说明</strong></summary>
 
-- 程序默认安装到当前用户的 `.local/bin`。如已存在不同版本，安装器会保留原文件，请先看[升级说明](#怎样从旧版升级)。
+- macOS 和 Linux 默认安装到 `~/.local/bin/lsm`，Windows 安装到 `$HOME\.local\bin\lsm.exe`。可重复安装同一版本。如已存在不同版本，安装器会保留原文件，请先看[升级说明](#怎样从旧版升级)。
 - macOS 和 Linux 需要 `curl`、`tar`、`awk`，以及 `sha256sum` 或 `shasum`。Linux 要求 glibc 2.28 或更高版本。支持 Bash、zsh 和 Fish。
-- Windows 需要 PowerShell，并允许执行可信的本地安装脚本。
+- Windows 请在 PowerShell 中运行，使用的终端需要允许执行可信的本地脚本。安装器会更新用户 PATH，并将初始化命令写入当前 PowerShell 的 `$PROFILE`。
 - [Unix 脚本](install.sh)和 [PowerShell 脚本](install.ps1)先读取[最新校验清单](https://github.com/fidelee/language-sum-manager/releases/latest/download/SHA256SUMS)，再按清单中的版本号下载对应安装包。若不希望直接执行在线脚本，可选择[手动安装](#手动安装)。
 - 在源码根目录也可运行 `sh install.sh` 或 `.\install.ps1`。自定义路径可用 `sh install.sh --setup bash --bin-dir "$HOME/bin"` 或 `.\install.ps1 -BinDir "$HOME\bin"`。
 
@@ -77,7 +77,9 @@ irm https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.
 
 解压前比对[六份压缩包的 SHA-256](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.2/SHA256SUMS)。macOS 用 `shasum -a 256 文件名`，Linux 用 `sha256sum 文件名`，PowerShell 用 `Get-FileHash 文件名 -Algorithm SHA256`。请通过可信渠道核对摘要。macOS 包未经 Apple 公证，Windows 包未做代码签名。
 
-**验证范围**　macOS ARM64 原生运行，Intel 版经 Rosetta 验证。两个 Linux 版本在本地 QEMU 启动的 Debian 中验证了安装和交互。Windows x64 在 Wine 中验证了非交互命令，Windows ARM64 仅检查架构、导入表和摘要。未验证原生 Windows 控制台。详见[测试报告](docs/verification.md)。
+**一键安装实测**　Linux x64 和 ARM64 在 QEMU 启动的 Debian 13.8 中通过。Windows x64 在 Wine 11.0 中使用 Windows 版 PowerShell 7.4.22 和 7.7.1 通过。两端均已验证在线下载、重复安装和新终端加载，`lsm plugins` 显示 `83 plugins`。
+
+macOS ARM64 原生运行，Intel 版经 Rosetta 验证。Windows ARM64 仅检查架构、导入表和摘要，未在原生 Windows 上实测。详见[验证记录](docs/verification.md#一键安装实测)。
 
 ## 第一次使用
 
@@ -137,11 +139,20 @@ lsm exec -- node -v
 
 ### 安装后找不到 lsm，或者 node 还是旧版本？
 
-先重开刚才配置的终端。确认 `.local/bin` 已加入 PATH，再比较 `lsm local node -c` 和 `lsm exec -- node -v`。如果两者符合预期而 `node -v` 不同，按[终端初始化说明](docs/usage.md#让终端识别所选版本)检查 Shell 集成和 PATH 顺序。
+先确认程序本身可以启动，再检查当前终端是否加载了初始化配置。
+
+| 终端 | 直接检查默认安装位置 | 检查初始化 |
+| --- | --- | --- |
+| Linux Bash | `"$HOME/.local/bin/lsm" --version` | `type -t lsm` 应显示 `function`。若登录终端未加载 `~/.bashrc`，可在当前 Bash 中运行 `source ~/.bashrc` |
+| Windows PowerShell | `& "$HOME\.local\bin\lsm.exe" --version` | `(Get-Command lsm).CommandType` 应为 `Function`。若只显示 `Application`，检查当前终端加载的 `$PROFILE` 是否与安装时写入的文件一致 |
+
+如果 `lsm` 能运行但 `node` 版本不对，比较 `lsm local node -c` 和 `lsm exec -- node -v`。如果两者符合预期而 `node -v` 不同，按[终端初始化说明](docs/usage.md#让终端识别所选版本)检查 Shell 集成和 PATH 顺序。
 
 ### 无法下载或校验失败怎么办？
 
 确认能访问 [GitHub Releases](https://github.com/fidelee/language-sum-manager/releases) 和脚本所在的 `raw.githubusercontent.com`。校验失败时请停止安装，重新下载相同版本的安装包与 `SHA256SUMS`。如果网络限制访问，可以在其他设备下载并核对后进行[离线安装](#手动安装)。
+
+在 Bash 自动化脚本中，先执行 `set -o pipefail` 再运行一键安装命令，并检查管道退出状态。否则，首次下载脚本失败时，收到空输入的 `sh` 仍可能返回成功。
 
 ### 所有工具都支持六个平台吗？
 
