@@ -38,6 +38,8 @@ irm https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.
 
 [查看一键安装实测](docs/verification.md#一键安装实测) · [手动下载指定平台的安装包](#手动安装) · [Wine 兼容安装](#wine-兼容安装)
 
+> **Windows ARM64 使用 Wine 时**，建议使用 [`--wine` 兼容命令](#wine-兼容安装)。部分 PowerShell 版本在 Wine 中会异常退出。Windows x64 和 ARM64 均通过 Wine 测试，尚未在原生 Windows 上验证。
+
 <details>
 <summary><strong>安装位置、环境要求和脚本说明</strong></summary>
 
@@ -83,9 +85,13 @@ irm https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.
 
 **从 v0.1.3 升级**　请使用[升级命令](#怎样从旧版升级)。重新打开终端后运行 `lsm --version`，本版应显示 `lsm 0.1.4`。各版本的实测环境、结果和限制见[安装验证记录](docs/verification.md#一键安装实测)。
 
+**v0.1.4 实测**　六个公开安装包均与本地编译包逐字节一致。macOS 两种架构（Apple Silicon、Rosetta）、Linux 两种架构（QEMU）、Windows x64（Wine 11 和 PowerShell）及 Windows ARM64（Wine 10 和 `--wine`）均通过首次安装、重装、旧版保护和升级。
+
 ### Wine 兼容安装
 
-如果在 Linux 上运行 Windows 程序，且 Wine 中的 PowerShell 报证书链错误或以 `139` 退出，可以在 **Linux 终端**运行下面的命令。它使用宿主系统的 HTTPS 和解压工具，在当前 Wine 环境中安装 Windows 版 `lsm.exe`。在 Linux 上直接使用 Linux 版 lsm 时，请用[普通安装命令](#一键安装)。
+**在 Wine 中使用 Windows ARM64 版**　建议从 Linux 终端运行下方的 `--wine` 命令。Wine 10 下已验证首次安装、重复安装、离线回退到 `v0.1.3` 和升级到 `v0.1.4`。在 Wine 12.0-rc3 中，部分 ARM64 版 PowerShell 会在下载时出错或异常退出。即使退出码为 `0`，也请重开终端核对 `lsm --version`。详见[各版本的实测结果](docs/verification.md#一键安装实测)。
+
+**直接从 Linux 终端安装 Windows 版**　若不使用 PowerShell，或 PowerShell 报证书链错误、以 `139` 退出，可运行下面的命令。它使用宿主系统的 HTTPS 和解压工具，在当前 Wine 环境中安装 Windows 版 `lsm.exe`。如果需要 Linux 版 lsm，请用[普通安装命令](#一键安装)。
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.sh | sh -s -- --wine

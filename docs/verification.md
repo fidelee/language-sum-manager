@@ -4,9 +4,32 @@
 
 ### v0.1.4 安装与升级
 
-`v0.1.4` 沿用 `v0.1.3` 的 Rust 依赖和 83 个插件定义。仓库根目录的安装脚本负责下载最新版，压缩包内的脚本用于安装已经解压的版本。使用 [README 一键命令](../README.md#一键安装)后重新打开终端，运行 `lsm --version` 和 `lsm plugins`，本版预期输出 `lsm 0.1.4` 和 `83 plugins`。
+2026-12-30 在 Apple Silicon Mac 上用 Rust 1.101.0 本地编译六个目标，发布 [v0.1.4](https://github.com/fidelee/language-sum-manager/releases/tag/v0.1.4)。标签指向 [4223cd6](https://github.com/fidelee/language-sum-manager/commit/4223cd6aae6d53ff7d56cc19aab33333bad479bd)。GitHub 的 Latest 页面和最新正式版接口均指向该版本。匿名重新下载的六个包、校验清单及两个一键安装脚本均与本地文件逐字节一致。
 
-从 `v0.1.3` 直接运行普通安装命令时，安装器会拒绝覆盖不同的程序。确认替换后按[升级说明](../README.md#怎样从旧版升级)添加 `--force` 或 `-Force`。发布后的实测结果见[主分支的验证记录](https://github.com/fidelee/language-sum-manager/blob/main/docs/verification.md#一键安装实测)。
+在独立用户目录中执行 [README 一键命令](../README.md#一键安装)两次。另用正式包安装 `v0.1.3`，确认普通安装返回 `1`，旧程序的 SHA-256 和版本保持不变。再执行[显式升级命令](../README.md#怎样从旧版升级)，核对程序摘要、`lsm 0.1.4` 和 `83 plugins`。旧版保护返回 `1` 表示符合预期。
+
+| 测试环境 | 首装和重装 | 旧版保护 | 从 v0.1.3 升级 | 复查结果 |
+| --- | --- | --- | --- | --- |
+| macOS ARM64，原生 | 通过 | 通过 | 通过 | 重开登录 zsh，初始化函数可用，`.zshrc` 和项目锁未改变 |
+| macOS x64，Rosetta | 通过 | 通过 | 通过 | 自动选择 Intel 包，复查同上 |
+| Debian 13.8 x64，QEMU | 通过 | 通过 | 通过 | 普通用户重开交互式和登录 Bash，`.bashrc` 保持一处初始化 |
+| Debian 13.8 ARM64，QEMU | 通过 | 通过 | 通过 | 自动选择 ARM64 包，复查同上 |
+| Windows x64，Wine 11.0 | 通过 | 通过 | 通过 | PowerShell 7.4.22 重开后识别 `lsm` 函数，PATH 和 `$PROFILE` 各一处配置 |
+| Windows ARM64，Wine 10 | 通过 | 通过 | 通过 | 用 [`--wine`](../README.md#wine-兼容安装) 在线安装、离线回退到 `v0.1.3`，再用 `--force` 升级 |
+
+**Windows 测试范围**　两个架构都使用真实的 Windows 可执行文件，未在原生 Windows 上测试。Wine 10 的兼容命令不依赖 PowerShell，不改 PATH 或配置文件。首次创建 Wine 环境时出现系统组件警告，五次操作的程序摘要、版本和插件数量均符合预期，未发现安装临时目录残留。
+
+**Windows ARM64 PowerShell 对照**　以下测试使用 QEMU 中的 Debian 13.8 ARM64 和 Wine 12.0-rc3，启用 HTTPS 证书校验。判定通过要求安装命令正常退出，且新开的 PowerShell 能核对版本和文件摘要。
+
+- **7.7.1**　断网解压正式 ZIP 后执行 `.\install.ps1 -Setup` 和重开终端均返回 `0`。默认启动参数下两次在线首装显示 `Downloading` 后遇到 CoreCLR 错误 `0x80131506`，退出码 `5`。以 `pwsh.exe -MTA` 启动后，首次安装、重装和旧版保护成功。第一轮 `-Force` 升级命令返回 `0`，重开 PowerShell 复查时仍以 `5` 退出。在全新虚拟机上用相同的 `-MTA` 参数再次升级并重开终端，均返回 `0`，版本、摘要、插件数和终端配置正确。该组合仍有间歇性失败。
+- **7.6.11**　新装和重开验证通过。重装命令返回 `0`，但重开 PowerShell 验证时出现 CoreCLR 错误，退出码 `5`。升级测试在确认旧版保护时也遇到此异常，未执行到 `-Force`。
+- **7.4.22**　首次执行升级命令时创建脚本块失败。另一次升级和一次新装在读取下载结果时报告 `Destination is too short`，进程却返回 `0`。复核时升级环境仍显示 `lsm 0.1.3`，新装环境中没有 `lsm.exe`，两项均未通过。
+
+**本地构建检查**　两个 Linux 包使用 cargo-zigbuild 和 Zig 0.14.1，所需最高 glibc 符号版本为 2.28。两个 Windows 包由 LLVM-MinGW 交叉编译，PE 目标和导入表均已核对。六个包均核对了包内程序、`TARGET`、安装脚本及校验清单。
+
+**自动化测试**　Rust 格式检查、Clippy 和 34 项单元测试通过。两个 macOS 目标各通过 20 项命令行、14 项伪终端测试和离线安装检查。4 项打包和 12 项发布测试通过，无跳过。`v0.1.4` 未修改 Rust 依赖或插件定义。本轮核验插件清单，未重新安装全部 83 个插件，[逐项实测](plugin-switch.md)沿用历史记录。
+
+两个 Windows 架构各通过 34 项下载脚本、19 项安装配置和 4 项完整性检查。ARM64 首轮回归在执行安装器检查前出现上述 CoreCLR 异常，换用相同配置的全新断网虚拟机后 57 项全部通过。
 
 ### v0.1.3 Windows ARM64 修复复测
 
