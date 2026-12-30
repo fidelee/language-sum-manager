@@ -36,7 +36,7 @@ irm https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.
 
 看到 `Installed` 后，**重新打开同一种终端**。运行 `lsm --version` 查看版本，`lsm plugins` 列出可用工具，输入 `lsm` 打开交互菜单。已有旧版时，安装器会保留原文件，请按[升级说明](#怎样从旧版升级)确认替换。
 
-[查看一键安装实测](docs/verification.md#一键安装实测) · [手动下载指定平台的安装包](#手动安装)
+[查看一键安装实测](docs/verification.md#一键安装实测) · [手动下载指定平台的安装包](#手动安装) · [Wine 兼容安装](#wine-兼容安装)
 
 <details>
 <summary><strong>安装位置、环境要求和脚本说明</strong></summary>
@@ -83,7 +83,31 @@ irm https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.
 
 **v0.1.3 安装验证**　六个公开下载包与本地构建逐字节一致。macOS ARM64 原生、macOS x64（Rosetta）、Linux x64 和 ARM64（Debian 13.8，QEMU）、Windows x64（Wine 11）均通过在线新装、重装和从 `0.1.2` 升级。
 
-**Windows ARM64** 在 Wine 10 中能运行 `lsm.exe` 并读取 83 项插件清单。一键安装遇到证书链错误，离线安装写入了正确文件，但 PowerShell 异常退出。两种安装流程均未完整通过。Windows 两种架构均未在原生系统上测试。[完整验证记录](docs/verification.md#一键安装实测)
+**Windows ARM64** 在 Wine 12.0-rc3 和 Windows 版 PowerShell 7.7.1 下通过在线首装、重装、离线安装和从 `0.1.2` 升级。Wine 10 下也已验证下方的兼容安装命令。Windows 两种架构均在 Wine 中验证，未在原生 Windows 上测试。[完整验证记录](docs/verification.md#一键安装实测)
+
+### Wine 兼容安装
+
+如果在 Linux 上运行 Windows 程序，且 Wine 中的 PowerShell 报证书链错误或以 `139` 退出，可以在 **Linux 终端**运行下面的命令。它使用宿主系统的 HTTPS 和解压工具，在当前 Wine 环境中安装 Windows 版 `lsm.exe`。在 Linux 上直接使用 Linux 版 lsm 时，请用[普通安装命令](#一键安装)。
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.sh | sh -s -- --wine
+```
+
+需要 `wine` 或 `wine64`、`unzip`、`awk` 和一个校验工具（`sha256sum` 或 `shasum`）。在线安装还需 `curl`。使用自定义 Wine 环境时，先导出对应的 `WINEPREFIX`。安装前会检查 ZIP 和可执行文件的 SHA-256，并通过 Wine 试运行新版本。
+
+**运行**时用 `wine` 加 `Installed` 显示的完整路径，例如 `wine "/home/lsm/prefix/drive_c/users/lsm/.local/bin/lsm.exe" --version`。此模式安装到 Wine 用户的 `%USERPROFILE%\.local\bin\lsm.exe`，不会修改 PATH 或 PowerShell 配置。
+
+**升级**时确认要替换原来的程序，再加 `--force`。
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.sh | sh -s -- --wine --force
+```
+
+**离线安装**时，提前将[仓库根目录的 install.sh](https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.sh)、[同一正式版](https://github.com/fidelee/language-sum-manager/releases/latest)的 `SHA256SUMS` 和对应的 Windows ZIP 原样放入同一目录。核对来源后进入该目录执行以下命令，无需解压。替换已有版本时在末尾加 `--force`。
+
+```sh
+sh install.sh --wine --offline .
+```
 
 ## v0.1.3 更新
 
@@ -146,7 +170,7 @@ lsm exec -- node -v
 | Debian 13.8 x64 · QEMU | 83 | 79 | 79 | 4 |
 | Windows x64 · Wine 11 | 83 | 82 | 80 | 1 |
 
-Linux 缺少 `cygwin`、`git-win`、`gsudo`、`msys2` 的平台包。Windows 未找到 `redka` 的对应发行包。Wine 测试运行的是 Windows 可执行文件，未覆盖原生 Windows 和 ARM64。
+Linux 缺少 `cygwin`、`git-win`、`gsudo`、`msys2` 的平台包。Windows 未找到 `redka` 的对应发行包。表中的 Windows 插件逐项实测只覆盖 Wine x64。Windows ARM64 另做了 lsm 自身的[安装与升级测试](docs/verification.md#一键安装实测)。
 
 **Linux 有包的 79 项均通过三次启动检查。** Wine 下的 Flutter 和 Git for Windows 已下载并能切回，但 Flutter 启动脚本与便携 Git 的初始化未通过。部分通过项依赖额外运行库、兼容参数或较早版本。Cygwin、MSYS2、Rustup 只验证了安装器。此表汇总 `v0.1.2` 基线和 `v0.1.3` 发布前针对受影响插件的复测。
 
@@ -220,7 +244,7 @@ python3 -B tests/package_test.py
 python3 -B tests/release_test.py
 ```
 
-用 `LSM_BIN` 指定自定义构建路径。PowerShell 可运行 `tests/install_release_windows.ps1` 做下载助手离线测试。`tests/install_matrix.py` 会联网下载并执行上游程序，建议在独立测试环境中运行。示例及参数见 `python3 tests/install_matrix.py --help`。
+用 `LSM_BIN` 指定自定义构建路径。Windows x64 和 ARM64 可在 PowerShell 运行 `.\tests\install_release_windows.ps1` 验证下载逻辑，用 `.\tests\install_windows.ps1 -Bundle <已解压的安装包目录>` 验证本机架构的离线安装和文件完整性。`tests/install_matrix.py` 会联网下载并执行上游程序，建议在独立测试环境中运行。示例及参数见 `python3 tests/install_matrix.py --help`。
 
 实测一对版本时，在 `--only` 后写 `插件ID@版本A,版本B`。下面的命令会在临时目录内依次选用 Node.js 22、20、22。每一步都检查当前选择、安装清单、可执行文件路径和实际运行结果。退出时移除临时目录，保留三条 JSONL 记录。
 

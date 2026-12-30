@@ -239,6 +239,15 @@ esac
         self.assertEqual(len(expected), 7)
         self.assertCountEqual(assets, expected)
 
+    def test_wine_readme_commands(self):
+        readme = (ROOT/'README.md').read_text()
+        url = 'https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.sh'
+        command = f'curl -fsSL {url} | sh -s -- --wine'
+        for line in (command, command+' --force', 'sh install.sh --wine --offline .'):
+            self.assertIn(line, readme.splitlines())
+        ps_url = url.removesuffix('.sh') + '.ps1'
+        self.assertIn(f'& ([scriptblock]::Create((irm {ps_url}))) -Force', readme.splitlines())
+
     def test_http_errors_and_wrong_cpu(self):
         self.sums.write_text('0'*64+f'  lsm-{TAG[1:]}-aarch64-apple-darwin.tar.gz\n')
         for stage in ('sum', 'archive'):

@@ -2,6 +2,28 @@
 
 ## 一键安装实测
 
+### Windows ARM64 修复复测
+
+2026-12-30，使用 [450b398](https://github.com/fidelee/language-sum-manager/commit/450b39843b38cc140b6e8d240c9f9a5762693290) 的安装脚本和已发布的 `v0.1.3` 安装包复测。两个测试环境均在本地 QEMU 中运行 Debian 13.8 ARM64 和 Wine。在线测试直接执行 [README 的公开命令](../README.md#一键安装)，先核对了 GitHub 上的脚本与该提交一致。未关闭 HTTPS 证书校验。
+
+| 场景 | Wine 12.0-rc3 · Windows ARM64 PowerShell 7.7.1 | Wine 10 · Linux 终端运行 [`--wine`](../README.md#wine-兼容安装) |
+| --- | --- | --- |
+| 一键安装 | 首装、同版本重装和重开 PowerShell 均返回 `0` | 在全新 Wine 环境中安装 `0.1.3`，返回 `0` |
+| 离线安装 | 解压正式 ZIP 后运行 `.\install.ps1 -Setup`，安装和重开 PowerShell 均返回 `0` | 本地提供 ZIP 和校验清单，用 `--offline` 和 `--force` 回退到 `0.1.2`，返回 `0` |
+| 保护旧版 | 已装 `0.1.2` 时普通安装返回 `1`，旧文件摘要不变 | 同样拒绝覆盖，保留 `0.1.2` |
+| [显式升级](../README.md#怎样从旧版升级) | 加 `-Force` 后从 `0.1.2` 升到 `0.1.3`，返回 `0` | 加 `--force` 后从 `0.1.2` 升到 `0.1.3`，返回 `0` |
+
+两条路径均核对了程序版本、`lsm.exe` 的 SHA-256 和 `83 plugins`，未发现安装临时目录残留。重开 PowerShell 后，`lsm` 是函数，用户 PATH 和 `$PROFILE` 中各只有一处配置。兼容模式通过 Wine 运行安装后的完整路径，不写入终端配置。这里仅检查插件清单，[逐项安装测试](plugin-switch.md)未覆盖 Windows ARM64。两种 Windows 架构都未做原生系统测试。
+
+**故障定位**
+
+- 能联网的 ARM64 PowerShell 复现了安装后报错。旧脚本解压整份 ZIP 后，`Remove-Item -Recurse` 清理文档目录时报“目录非空”，进程返回 `1`。新脚本只提取 `install.ps1`、`TARGET`、`SHA256SUMS`、`lsm.exe`，用 `Directory.Delete` 清理临时目录。缺失、重复或超出大小限制的必需文件会阻止安装。
+- Wine 10 中的 PowerShell 7.4.22 曾在下载脚本前报证书错误，离线时写完文件后以 `139` 退出。单独启动 PowerShell 也出现过 `139`。原 ZIP 内的安装器未改动，在 Wine 12.0-rc3 中正常退出。复测使用单核、`DOTNET_PROCESSOR_COUNT=1` 和默认 JIT，另一次关闭分层编译的试验触发过运行时错误。旧环境请用 `--wine`，该模式无需 PowerShell。
+
+**回归检查**　[安装器](../tests/install_windows.ps1)与[下载脚本](../tests/install_release_windows.ps1)在 ARM64 下合计通过 57 项，在 Wine 11.0 x64 和 Windows 版 PowerShell 7.4.22 下合计通过 58 项。x64 还验证了在线安装和通过 GitHub 公开命令重装。macOS ARM64 和 Rosetta x64 各用公开命令重测了正常安装。
+
+### v0.1.3 首发记录（修复前）
+
 2026-12-30 发布 [v0.1.3](https://github.com/fidelee/language-sum-manager/releases/tag/v0.1.3) 后，GitHub 的 Latest 页面、最新正式版 API 和匿名下载的 `SHA256SUMS` 均指向本版。标签对应提交 [a707bb5](https://github.com/fidelee/language-sum-manager/commit/a707bb545095acd139bde599d07f90097dfd4297)。六个安装包和校验清单的大小、SHA-256 都与 GitHub 返回的附件记录一致。
 
 从 [README](../README.md#一键安装) 中的公开地址重新下载了安装脚本、校验清单和全部六个安装包，确认内容与发布时的本地文件逐字节一致。下面列出实际执行一键命令的范围。在线测试均使用隔离的用户目录，没有预置 lsm 的下载缓存。
@@ -17,7 +39,7 @@
 
 前五个环境各执行四次在线操作。按 [README 一键命令](../README.md#一键安装)安装两次，再用已校验的 `0.1.2` 验证普通命令拒绝覆盖并保留原文件，最后按[升级命令](../README.md#怎样从旧版升级)显式替换。三次成功安装后均重开终端，确认 `lsm --version` 输出 `lsm 0.1.3`，`lsm plugins` 末行是 `83 plugins`，二进制 SHA-256 与本地构建一致。Shell 启动配置只有一处初始化标记，Windows x64 的用户 PATH 中只有一个安装目录。
 
-**Windows ARM64 的限制**　Windows 版 PowerShell 7.4.22 在 Wine 10 中执行 `irm` 时报告证书链错误，安装程序没有启动。补齐 Wine 组件后，重试时 Wine 报告栈溢出。同一虚拟机中的 Linux `curl` 能通过 HTTPS 获取与仓库一致的脚本。测试全程保留证书校验。
+**首发时的 Windows ARM64 结果**　Windows 版 PowerShell 7.4.22 在 Wine 10 中执行 `irm` 时报告证书链错误，安装程序没有启动。补齐 Wine 组件后，重试时 Wine 报告栈溢出。同一虚拟机中的 Linux `curl` 能通过 HTTPS 获取与仓库一致的脚本。测试全程保留证书校验。
 
 另在断网环境解压 ARM64 ZIP，运行包内 `.\install.ps1 -Setup`。脚本输出 `Installed`，写入的 `lsm.exe` 与包内文件 SHA-256 相同。新开的 PowerShell 能识别 `lsm` 函数、读取 `lsm 0.1.3` 和 83 项插件，用户 PATH 与初始化标记各有一处。由于安装进程以状态码 `139` 退出，离线安装未记为通过。
 
