@@ -2,6 +2,31 @@
 
 ## 一键安装实测
 
+### v0.1.7 安装、迁移和自更新
+
+2026-12-30 在 Apple Silicon Mac 上用 Rust 1.101.0 和锁定依赖本地编译 [v0.1.7](https://github.com/fidelee/language-sum-manager/releases/tag/v0.1.7)，对应提交 [8c2da50](https://github.com/fidelee/language-sum-manager/commit/8c2da50adcc75b80add837e72c1bccb3356fd798)。发布后核对了 GitHub 最新正式版接口和 `releases/latest` 跳转。匿名下载的六个安装包、[校验清单](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.7/SHA256SUMS)、`install.sh` 和 `install.ps1` 均与本地文件逐字节一致。
+
+| 实测环境 | 首装与同版重装 | 旧版保护 | 脚本从 v0.1.6 升级 | `lsm update` 从 v0.1.6 升级 | v0.1.7 强制自更新 |
+| --- | --- | --- | --- | --- | --- |
+| macOS ARM64 · 原生 | 通过 | 通过 | 通过 | 通过 | 通过 |
+| macOS x64 · Rosetta | 通过 | 通过 | 通过 | 通过 | 通过 |
+| Debian 13.8 ARM64 · QEMU | 通过 | 通过 | 通过 | 通过 | 通过 |
+| Debian 13.8 x64 · QEMU | 通过 | 通过 | 通过 | 通过 | 通过 |
+| Windows ARM64 · Wine 12.0-rc3 · PowerShell 7.7.1 | 通过 | 通过 | 通过 | 升级成功，旧版有残留 | 通过，清理完成 |
+| Windows x64 · Wine 11 · PowerShell 7.4.22 | 通过 | 通过 | 通过 | 升级成功，旧版有残留 | 通过，清理完成 |
+
+普通命令遇到已安装的不同版本时退出码为 `1`，旧程序保持不变。分别用 [README 的安装脚本](../README.md#怎样从旧版升级)和 `lsm update` 升级，六个平台都能在新进程中看到 `lsm 0.1.7` 和 83 项插件，程序摘要与安装包内一致。`lsm update --check` 只检查，不替换文件。macOS 和 Linux 的启动配置及测试项目锁未改变。Windows ARM64 使用 [Wine 专用启动命令](../README.md#wine-兼容安装)。两种 Windows 架构均未在原生 Windows 上验证。
+
+**迁移验证**　沿用 macOS 导出的三项清单，在六个独立环境中执行 `lsm import --dry-run` 和 `lsm import --require-checksum`，下载 Ninja 1.13.2、1.13.1 和 fzf 0.76.0。逐一运行 `lsm exec -- ninja --version` 和 `lsm exec -- fzf --version`，结果为 1.13.1 和 0.76.0。再次导出的 JSON 与原文件一致。手动切到 1.13.2 后执行 `lsm import`，六处都恢复到了 1.13.1。
+
+**Windows 残留复测**　用 [PowerShell 回归脚本](../tests/windows/update.ps1) 在 Wine x64 复现了 v0.1.6 的残留，另用独立进程复现了立即关闭终端时旧程序未被删除的情况。修复构建通过以上两项测试。在 Wine ARM64 中还用包含修复的本地临时构建 `0.1.6-rc.1` 升级到当时的公开版 v0.1.6，退出后测试目录仅有校验通过的 `lsm.exe`。
+
+**首次跨版本升级**　从 Windows v0.1.6 执行 `lsm update` 时，负责清理的是 v0.1.6。两种 Wine 架构下都成功升级到 v0.1.7，但各留下一个含解压文件的 `.lsm-update-*` 目录。推荐这一次运行 [PowerShell 安装命令并加 `-Force`](../README.md#怎样从旧版升级)。用 v0.1.7 本身执行 `lsm update --force` 时，两个架构都通过了清理检查。新版只处理自己创建的目录，避免误删历史备份。
+
+**本地回归**　格式检查、Clippy 和 40 项 Rust 单元测试通过。macOS ARM64 的 55 项命令行、伪终端及安装目录测试和 16 项打包发布测试全部通过，另有 60 项子测试。Rosetta x64 的 51 项命令行及伪终端测试通过。Windows x64、ARM64 分别通过 67、66 项离线检查。两个 Linux 包需要的最高 glibc 符号版本为 2.28。Windows 包的 DLL 导入表和 v0.1.6 相同。
+
+本轮用真实下载验证清单迁移，覆盖两种工具的三个版本。完整的 [83 项插件安装与切换测试](plugin-switch-v0.1.5.md) 使用 v0.1.5，个别修复的复测单独列出。
+
 ### v0.1.6 安装、更新和清单恢复
 
 2026-12-30 在 Apple Silicon Mac 上用 Rust 1.101.0 和锁定依赖编译 [v0.1.6](https://github.com/fidelee/language-sum-manager/releases/tag/v0.1.6)，对应提交 [1cc1f60](https://github.com/fidelee/language-sum-manager/commit/1cc1f609a230a0578213519ea452a71f8a26e968)。发布时 GitHub Latest 指向该版本，匿名下载的六个包、校验清单和两个安装脚本与本地文件逐字节一致。

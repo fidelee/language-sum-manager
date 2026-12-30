@@ -147,6 +147,8 @@ sh install.sh --wine --offline .
 
 **Windows 上从 v0.1.6 升级**时，建议这一次用[带 `-Force` 的 PowerShell 安装命令](#怎样从旧版升级)，跳过旧版的清理逻辑。新版本不会扫描删除以前留下的目录。
 
+**[发布后实测](docs/verification.md#一键安装实测)**　六个平台均能全新安装、从 v0.1.6 升级并恢复同一份工具清单。实测安装了两个 Ninja 版本和一个 fzf 版本，重新导入后仍选中较旧的 Ninja 1.13.1。macOS x64 使用 Rosetta，Linux 使用 QEMU，Windows 使用 Wine，未在原生 Windows 上验证。
+
 ### v0.1.6 更新
 
 - `lsm export` 保存所有已装版本和当前选择。把 `lsm-export.json` 复制到另一台机器，运行 `lsm import` 自动安装和选版。
