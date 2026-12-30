@@ -36,6 +36,8 @@ irm https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.
 
 看到 `Installed` 后，**重新打开同一种终端**。运行 `lsm --version` 查看版本，`lsm plugins` 列出可用工具，输入 `lsm` 打开交互菜单。已有旧版时，安装器会保留原文件，请按[升级说明](#怎样从旧版升级)确认替换。
 
+[查看一键安装实测](docs/verification.md#一键安装实测) · [手动下载指定平台的安装包](#手动安装)
+
 <details>
 <summary><strong>安装位置、环境要求和脚本说明</strong></summary>
 
@@ -79,7 +81,11 @@ irm https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.
 
 解压前比对[六份压缩包的 SHA-256](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.3/SHA256SUMS)。macOS 用 `shasum -a 256 文件名`，Linux 用 `sha256sum 文件名`，PowerShell 用 `Get-FileHash 文件名 -Algorithm SHA256`。请通过可信渠道核对摘要。macOS 包未经 Apple 公证，Windows 包未做代码签名。
 
-### v0.1.3 更新
+**v0.1.3 安装验证**　六个公开下载包与本地构建逐字节一致。macOS ARM64 原生、macOS x64（Rosetta）、Linux x64 和 ARM64（Debian 13.8，QEMU）、Windows x64（Wine 11）均通过在线新装、重装和从 `0.1.2` 升级。
+
+**Windows ARM64** 在 Wine 10 中能运行 `lsm.exe` 并读取 83 项插件清单。一键安装遇到证书链错误，离线安装写入了正确文件，但 PowerShell 异常退出。两种安装流程均未完整通过。Windows 两种架构均未在原生系统上测试。[完整验证记录](docs/verification.md#一键安装实测)
+
+## v0.1.3 更新
 
 - Rustup、Cygwin、MSYS2 和 Android SDK 可选更多历史版本。kubectl 只列出已发布的补丁版本。
 - 修复 Windows 下部分工具选错安装包、解压时误判文件名的问题，支持 DMD 的 7z 包。Linux 下修正了 `typst-preview` 误选调试文件的问题。

@@ -1,5 +1,39 @@
 # lsm 验证记录
 
+## 一键安装实测
+
+2026-12-30 发布 [v0.1.3](https://github.com/fidelee/language-sum-manager/releases/tag/v0.1.3) 后，GitHub 的 Latest 页面、最新正式版 API 和匿名下载的 `SHA256SUMS` 均指向本版。标签对应提交 [a707bb5](https://github.com/fidelee/language-sum-manager/commit/a707bb545095acd139bde599d07f90097dfd4297)。六个安装包和校验清单的大小、SHA-256 都与 GitHub 返回的附件记录一致。
+
+从 [README](../README.md#一键安装) 中的公开地址重新下载了安装脚本、校验清单和全部六个安装包，确认内容与发布时的本地文件逐字节一致。下面列出实际执行一键命令的范围。在线测试均使用隔离的用户目录，没有预置 lsm 的下载缓存。
+
+| 运行环境 | 首次安装与重装 | 从 0.1.2 升级 | 终端与程序验证 |
+| --- | --- | --- | --- |
+| macOS 26.4 ARM64，原生 | 通过 | 通过 | 新开交互式登录 zsh，自动选择 Apple Silicon 包 |
+| macOS 26.4 x64，Rosetta | 通过 | 通过 | 在 Intel 模式的 zsh 中选中并运行 x64 包 |
+| Debian 13.8 x64，QEMU | 通过 | 通过 | 普通用户，分别重开交互式与登录 Bash |
+| Debian 13.8 ARM64，QEMU | 通过 | 通过 | 同上，下载并运行 ARM64 包 |
+| Windows x64，Wine 11.0 | 通过 | 通过 | Windows 版 PowerShell 7.4.22，重开后 `lsm` 为 `Function` |
+| Windows ARM64，Wine 10.0 | 首装未通过，未重装 | 未测试 | 在 QEMU 的 Debian ARM64 客体中运行 Windows ARM64 版 `lsm.exe`，核对版本、帮助与 83 项插件清单 |
+
+前五个环境各执行四次在线操作。按 [README 一键命令](../README.md#一键安装)安装两次，再用已校验的 `0.1.2` 验证普通命令拒绝覆盖并保留原文件，最后按[升级命令](../README.md#怎样从旧版升级)显式替换。三次成功安装后均重开终端，确认 `lsm --version` 输出 `lsm 0.1.3`，`lsm plugins` 末行是 `83 plugins`，二进制 SHA-256 与本地构建一致。Shell 启动配置只有一处初始化标记，Windows x64 的用户 PATH 中只有一个安装目录。
+
+**Windows ARM64 的限制**　Windows 版 PowerShell 7.4.22 在 Wine 10 中执行 `irm` 时报告证书链错误，安装程序没有启动。补齐 Wine 组件后，重试时 Wine 报告栈溢出。同一虚拟机中的 Linux `curl` 能通过 HTTPS 获取与仓库一致的脚本。测试全程保留证书校验。
+
+另在断网环境解压 ARM64 ZIP，运行包内 `.\install.ps1 -Setup`。脚本输出 `Installed`，写入的 `lsm.exe` 与包内文件 SHA-256 相同。新开的 PowerShell 能识别 `lsm` 函数、读取 `lsm 0.1.3` 和 83 项插件，用户 PATH 与初始化标记各有一处。由于安装进程以状态码 `139` 退出，离线安装未记为通过。
+
+以上 Windows 测试使用 Wine，未覆盖原生 Windows。读取 83 项清单不代表重新安装了全部插件，逐项实装见[插件测试](plugin-switch.md)。
+
+### v0.1.3 本地构建与回归
+
+在 Apple Silicon Mac 上用 Rust 1.101.0、锁定的依赖和 Release 配置构建六个目标。两个 Linux GNU 目标通过 cargo-zigbuild 构建，ELF 需要的最高 glibc 符号版本均为 2.28。两个 Windows 目标用 LLVM-MinGW 构建，核对了 PE 架构和导入表。六份包内的 `TARGET`、安装脚本、可执行文件与 SHA-256 均已核对。
+
+| 检查 | 实际结果 |
+| --- | --- |
+| Rust | `cargo fmt --check`、Clippy（警告视为错误）通过，34 项测试通过 |
+| macOS ARM64 与 x64 | 每个目标各通过 20 项 CLI 和 14 项伪终端测试。离线安装器通过重复安装、拒绝覆盖、显式替换、架构错误和摘要错误检查 |
+| 打包与发布 | 4 项打包测试、8 项发布测试通过。使用六个真实程序检查目标匹配，按 Cargo 版本核对 README 的七个固定链接，并从 ARM64 Mac 包安装后检查实际版本 |
+| Windows x64 · Wine 11.0 | Windows 版 PowerShell 7.4.22 通过下载流程 32 项、安装与配置 19 项、文件完整性 4 项检查 |
+
 ## 插件下载安装与版本切换
 
 查看[83 个插件的 Linux 和 Windows 逐项实测](plugin-switch.md)。记录涵盖实际选用的两个版本、切回结果、运行依赖及平台限制。[JSON 明细](switch-results.json)可用于复核每一步。下文的历史发版验证保留当时的测试范围。
