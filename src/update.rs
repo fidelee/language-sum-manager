@@ -129,10 +129,14 @@ fn install(release: &Asset, bundle: &Path, hash: &str, destination: &Path) -> Re
     fs::rename(new, destination)?;
     #[cfg(windows)]
     {
+        // Drop the extracted tree before the running image can block directory cleanup.
+        let staged = work.path().join("candidate.exe");
+        fs::rename(&new, &staged)?;
+        fs::remove_dir_all(&root)?;
         // Windows can rename the running image, but may refuse to replace it directly.
         let backup = work.path().join("previous.exe");
         fs::rename(destination, &backup)?;
-        if let Err(error) = fs::rename(&new, destination) {
+        if let Err(error) = fs::rename(&staged, destination) {
             if let Err(restore) = fs::rename(&backup, destination) {
                 let _ = work.keep();
                 anyhow::bail!(
@@ -142,14 +146,42 @@ fn install(release: &Asset, bundle: &Path, hash: &str, destination: &Path) -> Re
             }
             return Err(error.into());
         }
-        // A running image is released only after this process exits.
-        let _=Command::new(crate::shell::powershell()).args(["-NoProfile","-NonInteractive","-Command",
-            "Wait-Process -Id $env:LSM_OLD_PID -ErrorAction SilentlyContinue; Remove-Item -LiteralPath $env:LSM_OLD_EXE -Force -ErrorAction SilentlyContinue; [IO.Directory]::Delete([IO.Path]::GetDirectoryName($env:LSM_OLD_EXE), $false)"])
-            .env("LSM_OLD_EXE",&backup).env("LSM_OLD_PID",std::process::id().to_string())
-            .stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null()).spawn();
+        cleanup_previous(&backup);
     }
     Ok(())
+}
+
+#[cfg(windows)]
+fn cleanup_previous(backup: &Path) {
+    use std::{os::windows::process::CommandExt, process::Stdio};
+    // Keep the helper independent of the invoking console. Never recurse into a
+    // directory after handing it off, or use a user path as PowerShell source.
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    const CLEANUP: &str = r#"
+$file = $env:LSM_OLD_EXE
+for ($i = 0; $i -lt 100; $i++) {
+    try {
+        [IO.File]::Delete($file)
+        [IO.Directory]::Delete([IO.Path]::GetDirectoryName($file), $false)
+        exit 0
+    } catch { [Threading.Thread]::Sleep(100) }
+}
+exit 1
+"#;
+    let helper = Command::new(crate::shell::powershell())
+        .args(["-NoProfile", "-NonInteractive", "-Command", CLEANUP])
+        .env("LSM_OLD_EXE", backup)
+        .creation_flags(CREATE_NO_WINDOW)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn();
+    if let Err(error) = helper {
+        eprintln!(
+            "lsm: could not schedule cleanup of {}: {error}",
+            backup.display()
+        );
+    }
 }
 
 pub fn run(store: &Store, check: bool, force: bool) -> Result<()> {

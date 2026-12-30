@@ -2,7 +2,7 @@
 
 [安装与下载](../README.md) · [83 项工具速查](tools.md) · [测试范围](verification.md)
 
-本手册适用于 lsm 0.1.6。运行 `lsm --version` 确认版本。
+本手册适用于 lsm 0.1.7。运行 `lsm --version` 确认版本。
 
 ## 第一次使用
 
@@ -76,6 +76,8 @@
 优先使用官方源。需要自定义镜像时，在数据目录的 `network.json` 中保留已有设置并补充 `mirrors` 映射，例如 `{"mirrors":{"https://github.com":"https://mirror.example.org/github"}}`。示例域名需要换成可信服务，再用 `lsm tm` 启用。镜像按最长地址前缀匹配，不再叠加反向代理。其余适合代理的下载优先使用正向代理。支持 Range 和强 ETag 的大文件可以分段下载，首批不支持时回退到普通下载。
 
 `lsm update --check` 比较已装版本和 [GitHub 最新正式版](https://github.com/fidelee/language-sum-manager/releases/latest)。`lsm update` 把包固定到选定版本，核对压缩包与程序的 SHA-256、平台和版本后，替换正在使用的可执行程序。更新跳过自定义镜像和反向代理。请确保安装目录可写。两份摘要都来自该发布渠道，不能替代独立的签名。`--force` 允许重装同版，不执行降级。v0.1.5 及更早版本请先用[安装脚本升级](../README.md#怎样从旧版升级)。
+
+Windows 从 v0.1.6 升级时，建议用[带 `-Force` 的安装命令](../README.md#怎样从旧版升级)。v0.1.6 的更新程序在 Wine 下可能留下 `.lsm-update-*` 目录。从 v0.1.7 发起的更新会先清理解压文件，再单独处理仍在运行的旧程序。请保留任何恢复失败时提示的备份，直到确认新程序能正常使用。
 
 ## 直接使用命令
 

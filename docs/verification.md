@@ -2,12 +2,18 @@
 
 ## 一键安装实测
 
-### v0.1.6 本地构建和回归
+### v0.1.6 安装、更新和清单恢复
 
-本次在 Apple Silicon Mac 上用 Rust 1.101.0 和锁定依赖编译 macOS、Linux、Windows 的 x64 和 ARM64 六个目标。Linux 使用 glibc 2.28 目标，Windows 使用 gnullvm。Windows 运行测试使用 Wine。
+2026-12-30 在 Apple Silicon Mac 上用 Rust 1.101.0 和锁定依赖编译 [v0.1.6](https://github.com/fidelee/language-sum-manager/releases/tag/v0.1.6)，对应提交 [1cc1f60](https://github.com/fidelee/language-sum-manager/commit/1cc1f609a230a0578213519ea452a71f8a26e968)。发布时 GitHub Latest 指向该版本，匿名下载的六个包、校验清单和两个安装脚本与本地文件逐字节一致。
+
+在 macOS ARM64、Rosetta x64、QEMU 中的 Debian 13.8 ARM64 和 x64、Wine 11 x64 与 Wine 12.0-rc3 ARM64 中，分别完成首次安装、同版重装、保留旧版、从 v0.1.5 强制升级。六个平台都能打开新终端并列出 83 个插件。PowerShell 分别为 7.4.22 和 7.7.1，ARM64 使用 [Wine 专用启动命令](../README.md#wine-兼容安装)，未做原生 Windows 验证。
+
+**清单恢复**　在 macOS ARM64 上安装 Ninja 1.13.2、1.13.1 和 fzf 0.76.0，选择较旧的 Ninja 1.13.1。将同一份 `lsm-export.json` 导入六个独立环境。逐一预览、使用 `--require-checksum` 下载、运行两个工具并重新导出。六份清单均与原文件一致。改选 Ninja 1.13.2 再导入后，实际执行的版本均恢复为 1.13.1。Wine x64 一次中途退出后重试成功，另用空目录完成全新导入。
+
+**自更新**　六个目标均通过 `lsm update --check` 和同版 `--force`，替换后的程序与对应正式包一致。macOS ARM64 还用本地临时构建 `0.1.6-rc.1` 运行 `lsm update` 自动升级到正式版。Wine x64 中发现更新完成后有解压文件残留，立即关闭终端时旧程序也可能留下。v0.1.7 的测试单独记录这一问题。
 
 - Rust 单元测试 40 项通过，格式检查和 Clippy 通过。覆盖六种平台匹配、更新包损坏、程序摘要或版本不符时保留原文件，以及候选文件验证通过后替换。
-- macOS ARM64 发布程序通过 52 项命令行、伪终端和安装目录回归。覆盖搜索、只读表格、版本选择、项目锁、临时会话、卸载确认、取消下载、分段传输、脚本输出、目录持久化和 zsh 初始化。
+- macOS ARM64 通过 71 项测试和 60 项子测试。Rosetta x64 通过 29 项命令行和 22 项伪终端测试。覆盖清单恢复、搜索、版本选择、项目锁、临时会话、卸载确认、取消下载、分段传输、脚本输出、目录持久化和 zsh 初始化。
 - macOS 两种架构安装器均通过校验。Debian x64、ARM64 均通过离线首次安装、同版重装、旧版保护和从 v0.1.5 升级，保留原配置和项目锁。Windows x64、ARM64 在 Wine 中通过 PowerShell 安装、错误架构和摘要拒绝、重复安装及完整性测试。
 - [83 个插件的三平台测试](plugin-switch-v0.1.5.md) 使用已发布的 v0.1.5，修复后的 V 和便携 Git 另列复测，详情见[逐步结果](switch-results-v0.1.5.json)。
 
