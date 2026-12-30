@@ -2,13 +2,13 @@
 
 [安装与下载](../README.md) · [使用手册](usage.md) · [实装记录](verification.md)
 
-**按 ID 安装，按命令名运行。** 例如 GitHub CLI 的 ID 是 `github-cli`，安装后的命令是 `gh`。运行 `lsm`，搜索表中的 ID，按 `Enter` 切到表格，再按 `→` 查看版本。按 `Tab` 切到版本表格，选中版本后按 `i` 安装并设为用户默认。更多按键见[使用手册](usage.md#第一次使用)。
+**按 ID 安装，按命令名运行。** 例如 GitHub CLI 的 ID 是 `github-cli`，安装后的命令是 `gh`。运行 `lsm`，搜索表中的 ID，按 `Enter` 切到表格，再按 `s` 查看版本。按 `Tab` 切到版本表格，选中版本后按 `i` 安装并设为用户默认。更多按键见[使用手册](usage.md#第一次使用)。
 
 也可以用命令查询并安装 GitHub CLI。
 
 ```sh
 lsm search github-cli --range 0,3
-lsm use github-cli
+lsm use github-cli@latest
 lsm exec -- gh --version
 ```
 
@@ -136,10 +136,10 @@ lsm exec -- gh --version
 
 ## 需要额外步骤的工具
 
-- **Miniconda 和便携 Git**。运行 `lsm use miniconda --require-checksum`，再执行 `lsm setup miniconda`。Windows 便携 Git 同样先运行 `lsm use git-win --require-checksum`，再运行 `lsm setup git-win`。`setup` 会执行已下载的安装器，执行前请确认信任来源。每个版本需单独初始化。Wine 下直接运行 `git.exe --version` 能显示版本，完整的 `setup` 仍可能因 MSYS2 子进程异常而超时。
-- **MoonBit**。`lsm use moonbit` 后可执行 `moon version`。若要构建核心库，确认来源可信后运行 `lsm setup moonbit`。
-- **Rust**。要直接获得编译器可用 `lsm use rust`。`lsm use rustup` 只提供 `rustup-init`。继续执行安装向导会改变用户的 Rust 环境。
-- **JVM 工具**。先用 `lsm search jdk` 查找项目兼容的 Java 版本，再选 JDK 和相应工具。例如 `lsm use jdk`、`lsm use maven`、`lsm exec -- mvn --version`。
+- **Miniconda 和便携 Git**。运行 `lsm use miniconda@latest --require-checksum`，再执行 `lsm setup miniconda`。Windows 便携 Git 同样先运行 `lsm use git-win@latest --require-checksum`，再运行 `lsm setup git-win`。`setup` 会执行已下载的安装器，执行前请确认信任来源。每个版本需单独初始化。Wine 下的 `git-win` 会解开已校验的便携包并检查 `git --version`，跳过不兼容的 MSYS2 初始化。
+- **MoonBit**。`lsm use moonbit@latest` 后可执行 `moon version`。若要构建核心库，确认来源可信后运行 `lsm setup moonbit`。
+- **Rust**。要直接获得编译器可用 `lsm use rust@latest`。`lsm use rustup@latest` 只提供 `rustup-init`。继续执行安装向导会改变用户的 Rust 环境。
+- **JVM 工具**。先用 `lsm search jdk` 查找项目兼容的 Java 版本，再选 JDK 和相应工具。例如 `lsm use jdk@latest`、`lsm use maven@latest`、`lsm exec -- mvn --version`。
 - **Garnet**。Garnet 2.2.15 需要 .NET 10，可先运行 `lsm use dotnet@10.0.405`。
 - **.NET SDK**。版本来自微软的发行索引。对带官方 SHA-512 的 `builds.dotnet.microsoft.com/dotnet/Sdk/` 发行包，优先从微软 `dotnetcli.blob.core.windows.net` 的相同路径下载，传输失败后重试原地址。摘要不符时停止，安装清单保留实际下载来源和本地 SHA-256。
 - **R**。在 PowerShell 中请用 `R.exe --version` 或 `lsm exec -- R --version`，避免 `R` 命中 PowerShell 的命令别名。
@@ -156,4 +156,4 @@ lsm search git-win --target windows-x64 --range 0,2
 
 支持 lsm 的平台和上游发布工具的平台可能不同。`--target` 仅预览候选下载，`lsm use` 仍按本机系统和架构安装。部分工具通过内置 Rattler 从 conda-forge 解析依赖，无需另装 Pixi。候选包能否安装还取决于依赖能否同时满足。
 
-表中 83 个 ID 来自 lsm 0.1.3 内置清单。运行 `lsm plugins --json` 可查看本机来源和本地扩展。[上游地址样本](plugin-checks.json)和[71 项实装记录](install-results.json)保留了 0.1.0 至 0.1.1 的历史数据，各工具的实测平台见[验证记录](verification.md)。
+表中 83 个 ID 来自 lsm 0.1.6 内置清单。运行 `lsm plugins --json` 可查看本机来源和本地扩展。[上游地址样本](plugin-checks.json)和[71 项实装记录](install-results.json)保留了 0.1.0 至 0.1.1 的历史数据，各工具的实测平台见[验证记录](verification.md)。

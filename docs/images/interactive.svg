@@ -1,63 +1,69 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="712" viewBox="0 0 1600 712" role="img" aria-labelledby="title desc">
-  <title id="title">lsm 两级菜单 · 搜索 Node.js 并安装指定版本</title>
-  <desc id="desc">在插件表格按右方向键查看版本，确认高亮行是 22.14.0 后按 i 安装。回车只切换焦点。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="820" viewBox="0 0 1440 820" role="img" aria-labelledby="title description">
+  <title id="title">lsm 交互选版和下载进度</title>
+  <desc id="description">在工具列表按 s 查询远端版本，选中版本按 i 安装，下载时按 q 取消。</desc>
   <defs>
-    <linearGradient id="bg" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#12243f"/><stop offset="1" stop-color="#17364f"/></linearGradient>
+    <linearGradient id="bg" x2=".8" y2="1"><stop stop-color="#121c2c"/><stop offset="1" stop-color="#101420"/></linearGradient>
+    <linearGradient id="progress"><stop stop-color="#7031ff"/><stop offset=".91" stop-color="#a254ff"/><stop offset="1" stop-color="#efa5ff"/></linearGradient>
     <style>
-      text {font-family: Menlo,Consolas,"PingFang SC",monospace;font-size:26px;fill:#e9edfa}
-      .title {font-family:"PingFang SC","Heiti SC",sans-serif;font-weight:600;font-size:32px}
-      .muted {fill:#a6bad6;font-size:24px}
-      .thead {fill:#65f5ed} .cmd {fill:#ffb764;font-size:24px}
-      .key {font-weight:700;fill:#86f4d6;font-size:27px}
-      .selected {font-weight:700;fill:white}
+      text {font-family: Menlo, Consolas, "PingFang SC", "Microsoft YaHei", monospace; font-size: 23px; fill: #e7ecf4}
+      .num {fill: #a9b5ca; font-size: 20px}
+      .heading {font-size: 28px; font-weight: bold}
+      .accent {fill: #73f4ec}
+      .quiet {fill: #9daac1}
+      .hot {fill: #ffab58}
+      .green {fill: #64edaa}
+      .gold {fill: #ffe172}
+      .selection {fill: #6429dc}
+      .box {stroke: #364056; stroke-width: 2; fill: #10151d}
+      .tab {fill: #1b2433}
+      .key {font-size: 22px}
     </style>
-    <g id="frame">
-      <rect x="0" y="0" width="732" height="486" rx="20" fill="#101620" stroke="#3d5570" stroke-width="2"/>
-      <path d="M26 130H706M26 388H706" stroke="#42526a" stroke-width="2" stroke-dasharray="8 5"/>
-      <g transform="translate(616,38)">
-        <circle r="9" fill="#ff7862"/><circle cx="30" r="9" fill="#ffcc5b"/><circle cx="60" r="9" fill="#54d394"/>
+    <g id="panel">
+      <rect width="660" height="492" rx="16" class="box"/>
+      <path class="tab" d="M1,17 Q1,1 17,1 H643 Q659,1 659,17 V55 H1Z"/>
+      <g transform="translate(30 28)">
+        <circle r="7" fill="#ff726f"/><circle cx="23" r="7" fill="#ffca57"/><circle cx="46" r="7" fill="#5ada7a"/>
       </g>
+      <path d="M28 164H632" stroke="#728199" stroke-width="1.5" stroke-dasharray="7 5"/>
+      <rect class="selection" x="21" width="618" height="37" y="178" rx="3"/>
+      <text x="28" y="340" class="gold">---------- key map ----------</text>
     </g>
   </defs>
-  <rect width="1600" height="712" rx="28" fill="url(#bg)"/>
-  <g transform="translate(46,106)">
-    <text class="key" y="-40">01</text>
-    <text class="title" x="60" y="-40">搜索插件，按 → 查看版本</text>
-    <use href="#frame"/>
-    <text class="muted" x="28" y="47">搜索   1/83</text>
-    <text x="253" y="47" class="muted">输入插件名…</text>
-    <text class="thead" x="28" y="107">sdkname</text>
-    <text class="thead" x="234" y="107">homepage</text>
-    <rect x="16" y="140" width="700" height="42" rx="4" fill="#6331df"/>
-    <g transform="translate(28,171)">
-      <text class="selected">agg</text><text x="206" class="selected" textLength="456" lengthAdjust="spacingAndGlyphs">https://github.com/asciinema/agg</text>
-      <text y="46">asciinema</text><text x="206" y="46">https://asciinema.org/</text>
-      <text y="92">bazel</text><text x="206" y="92" textLength="450" lengthAdjust="spacingAndGlyphs">https://github.com/bazelbuild/…</text>
-      <text y="138">bun</text><text x="206" y="138">https://bun.sh/</text>
-      <text y="184">cangjie</text><text x="206" y="184">https://cangjie-lang.cn/</text>
+  <rect width="1440" height="820" fill="url(#bg)"/>
+  <g transform="translate(42 76)">
+    <text x="0" y="-25" class="heading"><tspan class="accent">01</tspan>　选中工具，按 s 查看版本</text>
+    <use href="#panel"/>
+    <text x="330" y="36" text-anchor="middle" class="num">lsm  /  工具</text>
+    <text x="28" y="97" class="quiet">列表　1/1　 node</text>
+    <text x="46" y="147" class="accent">sdkname<tspan x="253">homepage</tspan></text>
+    <text x="25" y="204">&gt; node<tspan x="253">https://nodejs.org/</tspan></text>
+    <g class="key">
+      <text x="28" y="382" class="hot">➜ s<tspan x="256">查询可用版本</tspan></text>
+      <text x="28" y="421" class="hot">➜ l<tspan x="256">查看本地版本</tspan></text>
+      <text x="28" y="460" class="hot">➜ w<tspan x="256">已安装 / 全部工具</tspan></text>
     </g>
-    <text class="cmd" x="28" y="430">Enter / Tab  聚焦列表     ↑ ↓  移动</text>
-    <text class="cmd" x="28" y="465">→ / Space    查看版本     Esc  退出</text>
-    <text class="muted" x="0" y="550">输入 <tspan class="key">node</tspan>，按 <tspan class="key">Enter</tspan> 聚焦列表，再按 <tspan class="key">→</tspan>。</text>
   </g>
-  <g transform="translate(822,106)">
-    <text class="key" y="-40">02</text>
-    <text class="title" x="60" y="-40">选中版本，按 i 安装</text>
-    <use href="#frame"/>
-    <text class="muted" x="28" y="47">列表   10/16</text>
-    <text class="key" x="253" y="47">22.1</text>
-    <text class="thead" x="28" y="107">node</text>
-    <text class="thead" x="265" y="107">installer</text>
-    <rect x="16" y="232" width="700" height="42" rx="4" fill="#6331df"/>
-    <g transform="translate(28,171)">
-      <text>22.15.1</text><text x="237">unarchiver</text>
-      <text y="46">22.15.0</text><text x="237" y="46">unarchiver</text>
-      <text class="selected" y="92">22.14.0</text><text class="selected" x="237" y="92">unarchiver</text>
-      <text y="138">22.13.1</text><text x="237" y="138">unarchiver</text>
-      <text y="184">22.13.0</text><text x="237" y="184">unarchiver</text>
-    </g>
-    <text class="cmd" x="28" y="430">i  安装为用户默认    l  项目锁定    s  临时会话</text>
-    <text class="cmd" x="28" y="465">b  返回插件          r  刷新版本    Esc  退出</text>
-    <text class="muted" x="0" y="550">安装成功后显示 <tspan class="key">selected node@22.14.0</tspan>。</text>
+  <g transform="translate(738 76)">
+    <text x="0" y="-25" class="heading"><tspan class="accent">02</tspan>　选中版本，按 i 安装</text>
+    <use href="#panel"/>
+    <text x="330" y="36" text-anchor="middle" class="num">lsm  /  node</text>
+    <text x="28" y="97" class="quiet">列表　1/3　 22.1</text>
+    <text x="46" y="147" class="accent">node<tspan x="253">installer</tspan></text>
+    <text x="25" y="204">&gt; 22.14.0<tspan x="253">unarchiver</tspan></text>
+    <text x="52" y="245">22.13.1<tspan x="253">unarchiver</tspan></text>
+    <text x="52" y="286" class="green">22.13.0<tspan x="253">unarchiver</tspan></text>
+    <text x="28" y="382" class="hot">➜ i<tspan x="256">安装为用户默认</tspan></text>
+    <text x="28" y="421" class="hot">➜ b / ←<tspan x="256">返回插件列表</tspan></text>
+    <text x="28" y="460" class="hot">➜ l<tspan x="256">锁定到当前项目</tspan></text>
+  </g>
+  <g transform="translate(42 655)">
+    <text x="0" y="-25" class="heading"><tspan class="accent">03</tspan>　查看下载进度</text>
+    <rect width="1356" height="132" rx="16" class="box"/>
+    <text x="30" y="56" class="accent">[node-v22.14.0-darwin-arm64.tar.gz]</text>
+    <rect x="545" y="34" width="432" height="24" fill="#495264"/>
+    <rect x="545" y="34" width="265" height="24" fill="url(#progress)"/>
+    <text x="1004" y="56" class="green">[25.38/41.60 MB]  61%</text>
+    <text x="29" y="101" class="hot">⠹　按 q 取消下载</text>
+    <text x="1325" y="101" text-anchor="end" class="num">界面示意 · 仅列出部分版本和按键</text>
   </g>
 </svg>

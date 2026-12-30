@@ -2,26 +2,78 @@
 
 [安装与下载](../README.md) · [83 项工具速查](tools.md) · [测试范围](verification.md)
 
-本手册适用于 lsm 0.1.5。运行 `lsm --version` 确认版本。
+本手册适用于 lsm 0.1.6。运行 `lsm --version` 确认版本。
 
 ## 第一次使用
 
-在项目目录之外打开终端，直接运行 `lsm`。以 Node.js 为例，下面的操作会设置当前用户的默认版本。
+在项目目录外运行 `lsm`。想把 Node.js 22.14.0 设为默认版本，可以依次输入以下内容。
 
-1. 输入 `node` 过滤插件，按 `Enter` 切到表格。用 `↑`、`↓` 选中 `node`，按 `→` 或空格查看本机可用的版本。
-2. 输入版本号或片段，例如 `22.14`。也可以留空浏览全部版本。按 `Enter` 切到版本表格，确认高亮行是所需版本。
-3. 按 `i` 下载并安装。已有相同版本时直接切换。安装成功后会看到类似 `selected node@22.14.0` 的输出，运行 `lsm exec -- node --version` 验证。
+1. 输入 `node`，按 `Enter` 搜索，按 `s` 查看本机可用的版本。
+2. 输入 `22.14`，按 `Enter` 筛选。也可以按 `Tab` 浏览全部结果。用上下键选择 `22.14.0`。
+3. 按 `i` 安装或切换。看到 `selected node@22.14.0` 后，运行 `lsm exec -- node -v` 查看实际启动的版本。
 
-**回车和 Tab 只在搜索框与表格之间切换。** 两页打开时都可以直接输入搜索词。若按 `i` 后搜索框多了一个字母，按退格删除它，再按 `Tab` 切到表格。
+![搜索、选择版本和下载进度](images/interactive.png)
 
-| 位置 | 按键 | 操作 |
+每页默认聚焦搜索框。输入框中的字母只用于搜索。按 `Enter` 会按第一列做区分大小写的前缀匹配并聚焦表格，`Tab` 切到表格时不执行新搜索。表格中按 `Enter` 或 `Tab` 回到搜索框。
+
+| 当前页面 | 按键 | 操作 |
 | --- | --- | --- |
-| 两页 | `↑` / `↓` | 上下移动一行。在搜索框按下时同时进入表格 |
-| 任一表格 | `k` / `j`、`g` / `G`、`PgUp` / `PgDn` | 上下移动、跳到首末行、翻页 |
-| 版本表格 | `i` / `l` / `s` | 安装或切换到所选版本，分别设为用户默认、[锁定到项目](#固定项目版本)、在临时子终端中使用。输入 `exit` 退出子终端 |
-| 版本表格 | `r` | 重新查询当前插件的版本 |
-| 版本表格 | `b` 或 `←` | 回到插件表格并保留搜索词与选中位置 |
-| 两页 | `Esc` 或 `Ctrl+C` | 退出菜单 |
+| 工具表 | `s` / `l` | 查询远端版本 / 查看本地版本 |
+| 工具表 | `w` / `o` | 切换已安装工具与全部工具 / 打开工具官网 |
+| 工具表 | `c` / `r` | 清理该工具的下载缓存和版本列表 / 请求卸载这个工具的所有版本 |
+| 远端版本表 | `i` / `l` / `s` | 安装并设为用户默认 / 写入项目锁 / 仅在临时会话使用 |
+| 远端版本表 | `R` 或 `F5` | 忽略缓存重新查询 |
+| 本地版本表 | `u` / `l` / `s` | 切换用户默认 / 写入项目锁 / 仅在临时会话使用 |
+| 本地版本表 | `c` / `r` | 清理所选版本的下载缓存 / 请求卸载所选版本 |
+| 两个版本表 | `b` 或 `←` | 返回工具表并保留搜索和位置 |
+| 任一表格 | `↑` / `k`、`↓` / `j` | 上下移动，搜索框中可用方向键进入表格 |
+| 任一表格 | `g` / `Home`、`G` / `End` | 跳到首行或末行 |
+| 任一表格 | `PgUp` / `PgDn`、`Ctrl+U` / `Ctrl+D` | 上下翻整页或半页。`f` 和空格向下翻页，`b`、`u`、`d` 未被页面占用时分别上翻整页、上翻半页、下翻半页 |
+| 任意焦点 | `Esc` / `Ctrl+C` | 退出菜单 |
+
+**菜单卸载需确认。** `r` 会显示工具名和版本或 `@all`。只有小写 `y` 会执行卸载，其他键取消。清缓存保留已安装的程序和共享 Conda 依赖。
+
+**下载时可以按 `q` 或 `Ctrl+C` 取消。** 进度条按已接收字节刷新。服务器未提供总大小时显示移动的色块和已下载量。窄窗口会缩短文件名，设置 `NO_COLOR=1` 可关闭配色。脚本可以设置 `LSM_NONINTERACTIVE=1` 禁用交互，重定向时没有动态进度条。
+
+## 命令和简写
+
+命令区分大小写，运行 `lsm --help` 查看分组帮助，`lsm help use` 查看参数。表中的简写都要加 `lsm` 前缀，例如 `lsm s node`。
+
+| 命令 | 简写或兼容命令 | 作用 |
+| --- | --- | --- |
+| `lsm show` | `S` | 浏览工具和官网，可用 `o` 打开官网 |
+| `lsm search node` | `s` | 浏览符合本机平台的版本与安装方式。`-c` 或 `--search-by-conda` 改用 conda-forge |
+| `lsm local node` | `l` | 查看已安装版本，`<current>` 表示当前生效。`-c` 只输出所选版本 |
+| `lsm installed-sdks` | `in` | 每行一个已安装工具 ID |
+| `lsm installed-info` | `list`、`ii` | 按工具汇总已安装版本 |
+| `lsm use node@22.14.0` | `u`、`h`、`install` | 下载或复用指定版本并切换。写 `@latest` 选择最新候选 |
+| `lsm remove node@22.14.0` | `uninstall`、`uni`、`r` | 直接卸载。`node@all` 删除全部受管 Node.js 版本，命令行无确认 |
+| `lsm session-mode` | `is-session-mode`、`ism` | 查询当前状态，显示 `global mode` 或 `session mode` |
+| `lsm nested-sessions` | `ns`、`nested` | 切换允许嵌套会话的开关 |
+| `lsm set-proxy http://127.0.0.1:7890` | `sp` | 保存正向代理。`lsm sp off` 关闭 |
+| `lsm set-reverse-proxy https://proxy.example.org/` | `sr`、`srp` | 设置反向代理前缀。`lsm sr off` 关闭 |
+| `lsm set-download-threads 4` | `st`、`sdt` | 设置下载并发数，默认 1，最多 16，0 按 1 处理 |
+| `lsm toggle-customed-mirrors` | `tm`、`tcm` | 启用或停用自定义镜像 |
+| `lsm version` | `v` | 输出版本和构建提交。`lsm --version` 只显示程序名和版本 |
+| `lsm install-self` | `i`、`is` | 将当前 lsm 安装到用户目录并配置终端 |
+| `lsm add-completions` | `ac` | 向当前 Shell 配置添加命令补全，重开终端生效 |
+| `lsm uninstall-self` | `Uins` | 删除匹配的管理器、受管版本和下载缓存，清理启动块。保留工具和缓存请加 `--keep-data` |
+| `lsm update` | `--check`、`--force` | 更新管理器，参数分别用于只检查、重装同一版本 |
+
+`lsm show`、`lsm local`、`lsm search node` 和 `lsm local node` 的独立交互表格用于查询。需要在表格中安装或删除时，请直接运行 `lsm`。单独的 `lsm local` 在终端中打开工具和官网表，管道中每行输出一个已安装工具名。`lsm local --json` 保留完整安装记录。
+
+### 版本范围和会话
+
+- `lsm use node@22.14.0 -s`（`--session-only`）在子终端中使用所选版本。输入 `exit` 返回。`-s` 和 `-l` 同时给出时，优先使用 `-s`。
+- `lsm use node@22.14.0 -l`（`--lock-version`）合并写入最近的 `.lsm.lock`。交互模式下会尝试打开子终端，脚本只写锁。
+- `lsm use -E`（`--enable-locked-version`）使用项目锁中**已安装**的版本打开子终端。没有锁定项时直接返回，缺少工具时先检查锁再执行 `lsm cdhook --install`。
+- `lsm use python@3.11.9 -c`（`--install-by-conda`）使用 conda-forge，显示安装前缀，环境变量由用户自行设置。希望自动管理 PATH 时使用 `-p` 或 `--pixi`。
+
+### 网络和自更新
+
+优先使用官方源。需要自定义镜像时，在数据目录的 `network.json` 中保留已有设置并补充 `mirrors` 映射，例如 `{"mirrors":{"https://github.com":"https://mirror.example.org/github"}}`。示例域名需要换成可信服务，再用 `lsm tm` 启用。镜像按最长地址前缀匹配，不再叠加反向代理。其余适合代理的下载优先使用正向代理。支持 Range 和强 ETag 的大文件可以分段下载，首批不支持时回退到普通下载。
+
+`lsm update --check` 比较已装版本和 [GitHub 最新正式版](https://github.com/fidelee/language-sum-manager/releases/latest)。`lsm update` 把包固定到选定版本，核对压缩包与程序的 SHA-256、平台和版本后，替换正在使用的可执行程序。更新跳过自定义镜像和反向代理。请确保安装目录可写。两份摘要都来自该发布渠道，不能替代独立的签名。`--force` 允许重装同版，不执行降级。v0.1.5 及更早版本请先用[安装脚本升级](../README.md#怎样从旧版升级)。
 
 ## 直接使用命令
 
@@ -29,21 +81,21 @@
 
 ```sh
 lsm plugins
-lsm search node --range 0,4
+lsm search node --range 0,4 --json
 lsm use node@22.14.0 --require-checksum
 lsm local node -c
 lsm exec -- node --version
 ```
 
-1. `plugins` 列出工具 ID、来源和名称。`search` 列出可下载的版本和网址，`0,4` 表示从第 0 项到第 4 项，最多五条。
+1. `plugins` 列出工具 ID、来源和名称。`search --json` 列出可下载的版本和网址，`0,4` 表示从第 0 项到第 4 项，最多五条。
 2. `use` 下载并选择版本，已有相同安装时可直接切换。`--require-checksum` 要求能验证发布摘要。支持 SHA-256 和 SHA-512，缺少摘要或校验不符时停止安装。
 3. `local node -c` 应打印 `22.14.0`。最后一行启动 Node.js，应打印 `v22.14.0`。两者分别回答“lsm 选中了什么版本”和“实际启动了什么程序”。
 
-省略版本或写成 `node@latest` 会优先选择稳定版，实际候选受上游和平台影响。希望固定版本时，复制 `search` 列出的完整版本号。
+需要提供 `工具@版本`。写成 `node@latest` 会优先选择稳定版，实际候选受上游和平台影响。希望固定版本时，复制 `search` 列出的完整版本号。
 
 ## 让终端识别所选版本
 
-已通过安装器启用 Shell 集成的用户，重新打开终端即可。只想让当前窗口生效时，选择下方对应命令。运行前请确认 `lsm` 指向可信的本机程序。
+macOS 检测到 zsh 或原有 `.zshrc` 时，安装器会自动向 `${ZDOTDIR:-$HOME}/.zshrc` 追加带标记的 PATH 和初始化命令，重复安装仅保留一份。重新打开终端或运行 `source "${ZDOTDIR:-$HOME}/.zshrc"`。已初始化的 zsh、Bash、Fish 可以运行 `slsm` 重载集成。只想让当前窗口生效时，选择下方对应命令。运行前请确认 `lsm` 指向可信的本机程序。
 
 **Bash**
 
@@ -77,6 +129,7 @@ Invoke-Expression (& lsm init powershell | Out-String)
 
 ```sh
 lsm use -l node@22.14.0 --require-checksum
+exit  # 仅在打开了子终端时执行
 lsm cdhook
 lsm local node -c
 lsm exec -- node --version
@@ -155,7 +208,7 @@ lsm migrate --system
 
 | 想做什么 | 运行 |
 | --- | --- |
-| 查看所有本地版本，识别 `<current>` 标记 | `lsm local` |
+| 查看所有本地版本，或查看 Node.js 的 `<current>` 标记 | `lsm list`、`lsm local node` |
 | 查看生效的工具和安装来源 | `lsm local -c --json` |
 | 查询其他平台的下载包 | `lsm search node --target linux-arm64 --range 0,2 --json` |
 | 跳过本地版本缓存 | `lsm search node -n --range 0,9` |
@@ -179,11 +232,13 @@ lsm migrate --system
 
 - 默认版本缓存有效期为 24 小时。用 `-n` 刷新，确认上游提供适合当前系统和 CPU 的构建。GitHub 接口限流时，会尝试近期公开发布页，旧版可直接指定完整版本号。
 - 摘要不匹配时不要运行下载文件。核对来源、版本与上游校验文件后重试。缺少摘要时默认会警告，严格模式会拒绝安装。
-- `lsm use rustup`、`lsm use cygwin` 和 `lsm use msys2` 提供安装器。Miniconda 和 Windows 便携 Git 还需运行 `lsm setup`。详见[各工具的启动命令与前置条件](tools.md)。
+- `lsm use rustup@latest`、`lsm use cygwin@latest` 和 `lsm use msys2@latest` 提供安装器。Miniconda 和 Windows 便携 Git 还需运行 `lsm setup`。详见[各工具的启动命令与前置条件](tools.md)。
 
 ## 存储与扩展
 
-默认数据目录为 `~/.lsm`。需要隔离测试环境时，可在运行 lsm 之前将 `LSM_HOME` 设为独立的绝对目录。`installed/<工具>/<版本>/payload` 保存工具文件，`plugins` 存放自定义插件，`cache` 保存缓存。
+管理器程序默认位于用户目录下的 `.local/bin`。交互安装完成后，可手动选择语言、工具与缓存的共同目录。首次回车默认使用 `~/.lsm`，已设置目录时回车沿用。可输入独立绝对路径或 `~/` 开头的路径。目录切换不会自动迁移现有数据。读取优先级依次为 `LSM_HOME`、用户目录的 `.lsm-home.json`、默认目录。设置 `LSM_HOME`、`CI`、`LSM_NONINTERACTIVE` 或没有可用的交互终端时跳过目录提问。
+
+`installed/<工具>/<版本>/payload` 保存工具文件，`plugins` 存放自定义插件，`cache` 保存缓存。
 
 <details>
 <summary><strong>添加自定义插件与对接 MCP</strong></summary>

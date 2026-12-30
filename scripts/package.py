@@ -109,7 +109,9 @@ def binary_readme(target, docs):
 
 重新打开终端，运行 `lsm --version`，预期输出 `lsm {VERSION}`。运行 `lsm plugins` 可列出可用工具。
 
-直接输入 `lsm` 打开交互菜单。搜索工具后按 `Enter` 将焦点移到表格，按 `→` 查看版本。再按 `Enter` 切到版本表格，用 `↑`、`↓` 选择版本。按 `i` 安装并设为用户默认版本，按 `Esc` 退出。下载新工具需要联网。
+直接输入 `lsm` 打开交互菜单。搜索工具后按 `Enter` 将焦点移到表格，按 `s` 查看版本。再按 `Enter` 切到版本表格，用 `↑`、`↓` 选择版本。按 `i` 安装并设为用户默认版本，按 `Esc` 退出。下载时按 `q` 取消。本地版本按 `l` 查看，卸载须按 `r` 再按 `y`。
+
+首次安装的数据目录默认为 `~/.lsm`。可在提示时输入独立目录。联网时可用 `lsm update` 更新 lsm 本身。
 {image}
 {' · '.join(links)}
 
@@ -141,7 +143,7 @@ def distribute(target,binary):
         for rel in ('plugin-checks.json','dependencies.json','test-results.txt'):
             shutil.copy2(ROOT/'docs'/rel,folder/'docs'/rel)
         for rel in ('install-results.json', 'platform-tests.txt', 'tools.md', 'usage.md',
-                    'plugin-switch.md', 'switch-results.json'):
+                    'plugin-switch.md', 'switch-results.json', 'plugin-switch-v0.1.5.md', 'switch-results-v0.1.5.json'):
             if (ROOT/'docs'/rel).is_file():
                 shutil.copy2(ROOT/'docs'/rel,folder/'docs'/rel)
         images = ROOT/'docs/images'

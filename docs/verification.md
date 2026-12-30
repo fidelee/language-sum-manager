@@ -2,6 +2,15 @@
 
 ## 一键安装实测
 
+### v0.1.6 本地构建和回归
+
+本次在 Apple Silicon Mac 上用 Rust 1.101.0 和锁定依赖编译 macOS、Linux、Windows 的 x64 和 ARM64 六个目标。Linux 使用 glibc 2.28 目标，Windows 使用 gnullvm。Windows 运行测试使用 Wine。
+
+- Rust 单元测试 40 项通过，格式检查和 Clippy 通过。覆盖六种平台匹配、更新包损坏、程序摘要或版本不符时保留原文件，以及候选文件验证通过后替换。
+- macOS ARM64 发布程序通过 52 项命令行、伪终端和安装目录回归。覆盖搜索、只读表格、版本选择、项目锁、临时会话、卸载确认、取消下载、分段传输、脚本输出、目录持久化和 zsh 初始化。
+- macOS 两种架构安装器均通过校验。Debian x64、ARM64 均通过离线首次安装、同版重装、旧版保护和从 v0.1.5 升级，保留原配置和项目锁。Windows x64、ARM64 在 Wine 中通过 PowerShell 安装、错误架构和摘要拒绝、重复安装及完整性测试。
+- [83 个插件的三平台测试](plugin-switch-v0.1.5.md) 使用已发布的 v0.1.5，修复后的 V 和便携 Git 另列复测，详情见[逐步结果](switch-results-v0.1.5.json)。
+
 ### v0.1.5 安装与升级
 
 2026-12-30 在 Apple Silicon Mac 上用 Rust 1.101.0 本地编译六个目标。[v0.1.5](https://github.com/fidelee/language-sum-manager/releases/tag/v0.1.5) 对应提交 [3e3dc1f](https://github.com/fidelee/language-sum-manager/commit/3e3dc1fac21a9ac3ded3bb91b74bdaca0b18fb8e)。发布后，GitHub 最新版接口和公开的 `releases/latest` 链接均指向该版本。匿名下载的六个安装包、[校验清单](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.5/SHA256SUMS)和两个在线安装脚本均与本地文件逐字节一致。
