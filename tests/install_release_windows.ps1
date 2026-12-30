@@ -61,12 +61,18 @@ function Get-MockResponse([Uri]$Uri) {
     $response = [Net.Http.HttpResponseMessage]::new([Net.HttpStatusCode]$status)
     if ($location) { $response.Headers.Location = [uri]::new($location, [UriKind]::RelativeOrAbsolute) }
     $response.Content = [Net.Http.ByteArrayContent]::new($body)
+    if ($probe.badLength -and $probe.count -eq 2) {
+        $response.Content.Headers.ContentLength = $body.Length + 1
+    }
+    if ($probe.noLength) { $response.Content.Headers.ContentLength = $null }
     return $response
 }
 
 function Test-LsmRequest($case, $expectedError = '', $count = 2) {
+    $latency = [Runtime.GCSettings]::LatencyMode
     $probe.count = 0
     $probe.path = $null
+    $probe.zipDir = $null
     $failure = ''
     $messages = ''
     try {
@@ -77,11 +83,12 @@ function Test-LsmRequest($case, $expectedError = '', $count = 2) {
         } else {
             $work = 'caller'
             $messages = [IO.File]::ReadAllText($entry) | Invoke-Expression *>&1 | Out-String
-            if ($work -ne 'caller' -or (Get-Command Get-LsmReleaseBytes -ErrorAction SilentlyContinue)) {
+            if ($work -ne 'caller' -or (Get-Command Copy-LsmRelease -ErrorAction SilentlyContinue)) {
                 throw 'Installer modified caller scope'
             }
         }
     } catch { $failure = $_.Exception.Message }
+    if ([Runtime.GCSettings]::LatencyMode -ne $latency) { throw "$case changed caller GC mode" }
     if ($expectedError) {
         if ($failure -notlike "*$expectedError*" -or $messages -like '*mock-installed*' -or
             ($case -ne 'installer error' -and $probe.path)) { throw "$case got unexpected result $failure" }
@@ -89,6 +96,7 @@ function Test-LsmRequest($case, $expectedError = '', $count = 2) {
         throw "$case failed $failure"
     }
     if ($probe.count -ne $count) { throw "$case expected $count requests, got $($probe.count)" }
+    if ($probe.zipDir -and [IO.Directory]::Exists($probe.zipDir)) { throw "$case left download files" }
     if ($probe.path -and [IO.Directory]::Exists($probe.path)) { throw 'Leftover installation files' }
     Write-Output "PASS $case"
 }
@@ -114,13 +122,27 @@ function New-LsmReleaseClient($Handler, [int]$Limit) {
     $mock = [PSCustomObject]@{ Limit = $Limit }
     $mock | Add-Member ScriptMethod Dispose {}
     $mock | Add-Member ScriptMethod SendAsync {
-        param($request)
+        param($request, $completion, $token)
+        if ($probe.streaming -and ($completion -ne [Net.Http.HttpCompletionOption]::ResponseHeadersRead -or
+            -not $token.CanBeCanceled)) { throw 'Buffered or unbounded HTTP download' }
+        if ($probe.wine -and [Runtime.GCSettings]::LatencyMode -ne 'NoGCRegion') {
+            throw 'Missing Wine ARM64 GC guard'
+        }
         if ($request.Method.Method -ne 'GET' -or $request.Headers.Authorization -or
             $request.RequestUri.Scheme -ne 'https' -or $request.RequestUri.UserInfo) {
             throw 'Unsafe HTTP request'
         }
         $response = Get-MockResponse $request.RequestUri
-        if ($response.Content.Headers.ContentLength -gt $this.Limit) { throw 'Too large' }
+        if ($request.RequestUri.AbsolutePath.EndsWith('.zip')) {
+            if ($Destination -isnot [IO.FileStream]) { throw 'Expected a streamed ZIP' }
+            $probe.zipDir = [IO.Path]::GetDirectoryName($Destination.Name)
+            if ($probe.disconnect) {
+                $response.Dispose()
+                $pending = [Threading.Tasks.TaskCompletionSource[Net.Http.HttpResponseMessage]]::new()
+                $pending.SetException([IO.IOException]::new('Connection interrupted'))
+                return $pending.Task
+            }
+        }
         [Threading.Tasks.Task]::FromResult($response)
     }
     return $mock
@@ -179,6 +201,40 @@ if ($probe.via -eq 'pipe') {
     $probe.status = 404
     Test-LsmRequest 'missing release' 'HTTP 404' 1
     $probe.status = 200
+    $probe.streaming = $true
+    $probe.disconnect = $true
+    Test-LsmRequest 'HTTP task failure' 'Connection interrupted'
+    $probe.disconnect = $false
+    $probe.badLength = $true
+    Test-LsmRequest 'truncated ZIP' 'Incomplete download'
+    $probe.badLength = $false
+    $probe.noLength = $true
+    Test-LsmRequest 'no content length'
+    $validManifest = $probe.sums
+    $probe.sums = 'x' * (1MB + 1)
+    Test-LsmRequest 'chunked manifest over limit' 'Download too large' 1
+    $probe.noLength = $false
+    Test-LsmRequest 'declared manifest over limit' 'Download too large' 1
+    $probe.sums = $validManifest
+    # Exercise the Wine guard on any Core test host, including nested callers.
+    if ($PSVersionTable.PSEdition -eq 'Core') {
+        $wineSource = $source.Replace('(Test-LsmWineArm64)', '($true)')
+        $unavailable = $wineSource.Replace('[GC]::TryStartNoGCRegion(128MB, $true)', '$false')
+        [IO.File]::WriteAllText($entry, $unavailable)
+        Test-LsmRequest 'Wine ARM64 insufficient memory' 'reserve memory' 0
+        [IO.File]::WriteAllText($entry, $wineSource)
+        $probe.wine = $true
+        Test-LsmRequest 'Wine ARM64 install'
+        $probe.failInstall = $true
+        Test-LsmRequest 'installer error' 'mock install failed'
+        $probe.failInstall = $false
+        if (-not [GC]::TryStartNoGCRegion(64MB)) { throw 'Could not create caller GC region' }
+        try {
+            Test-LsmRequest 'Wine ARM64 inside caller region'
+        } finally { [GC]::EndNoGCRegion() }
+        $probe.wine = $false
+        [IO.File]::WriteAllText($entry, $source)
+    }
     # A matching archive digest does not guarantee a complete installation kit.
     $originalBytes = $probe.bytes
     $originalSums = $probe.sums
