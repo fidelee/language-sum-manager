@@ -1,3 +1,4 @@
+param([Parameter(Mandatory)][ValidateSet('x86_64','aarch64')][string]$Arch)
 $ErrorActionPreference = 'Stop'
 $log = Join-Path $PSScriptRoot 'result.txt'
 function Record([string]$Message) {
@@ -21,7 +22,7 @@ try {
     $project = Join-Path $PSScriptRoot 'source'
     $scriptDir = Join-Path $project 'scripts'
     $env:CARGO_TARGET_DIR = Join-Path $project 'target'
-    $buildDir = Join-Path $env:CARGO_TARGET_DIR 'x86_64-pc-windows-msvc\release'
+    $buildDir = Join-Path $env:CARGO_TARGET_DIR "$Arch-pc-windows-msvc\release"
     [IO.Directory]::CreateDirectory($scriptDir) | Out-Null
     [IO.Directory]::CreateDirectory($buildDir) | Out-Null
     [IO.File]::WriteAllText((Join-Path $project 'Cargo.lock'),'')

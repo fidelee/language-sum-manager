@@ -95,15 +95,36 @@
     } finally {
         $sha.Dispose()
     }
-    # Extract the exact bytes just checked. Nothing is executed from an unverified ZIP.
+    # Install from the verified bytes. Extracting docs and hundreds of notice
+    # directories makes recursive cleanup unreliable under Wine on ARM64.
     $work = Join-Path ([IO.Path]::GetTempPath()) ('lsm-release-' + [Guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $work | Out-Null
     try {
+        $dir = Join-Path $work $stem
+        $required = @('install.ps1', 'TARGET', 'SHA256SUMS', 'lsm.exe')
         $stream = [IO.MemoryStream]::new($bytes, $false)
         try {
             $zip = [IO.Compression.ZipArchive]::new($stream, [IO.Compression.ZipArchiveMode]::Read)
-            try { [IO.Compression.ZipFileExtensions]::ExtractToDirectory($zip, $work) }
-            finally { $zip.Dispose() }
+            try {
+                $entries = @{}
+                foreach ($entry in $zip.Entries) {
+                    $path = $entry.FullName.Replace('\', '/')
+                    if (-not $path.StartsWith("$stem/", [StringComparison]::Ordinal)) { continue }
+                    $leaf = $path.Substring($stem.Length + 1)
+                    if ($leaf -cnotin $required) { continue }
+                    if ($entries.ContainsKey($leaf)) { throw "Duplicate ZIP member: $leaf" }
+                    $entries[$leaf] = $entry
+                }
+                [IO.Directory]::CreateDirectory($dir) | Out-Null
+                foreach ($member in $required) {
+                    $entry = $entries[$member]
+                    if (-not $entry) { throw "Missing ZIP member: $member" }
+                    $limit = if ($member -eq 'lsm.exe') { 128MB } else { 1MB }
+                    if ($entry.Length -gt $limit) { throw "Oversized ZIP member: $member" }
+                    # Only constant filenames may become output paths.
+                    [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, (Join-Path $dir $member))
+                }
+            } finally { $zip.Dispose() }
         } finally {
             $stream.Dispose()
         }
@@ -114,6 +135,6 @@
         }
         & (Join-Path (Join-Path $work $stem) 'install.ps1') @options
     } finally {
-        Remove-Item -LiteralPath $work -Recurse -Force
+        [IO.Directory]::Delete($work, $true)
     }
 } @args

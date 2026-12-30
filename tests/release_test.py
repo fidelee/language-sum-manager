@@ -54,7 +54,7 @@ printf '%s\n' "$url" >> "$HOME/urls"
 test "$redirect" = yes && test "$secure" = yes || exit 10
 case "$url" in
   */SHA256SUMS) cp "$HOME/checksums" "$output"; stage=sum;;
-  *.tar.gz) cp "$BUNDLE" "$output"; stage=archive;;
+  *.tar.gz|*.zip) cp "$BUNDLE" "$output"; stage=archive;;
   *) exit 8;;
 esac
 if test "$FAIL_AT" = "$stage"; then printf %s "$STATUS"; else printf 200; fi
@@ -77,6 +77,88 @@ if test "$FAIL_AT" = "$stage"; then printf %s "$STATUS"; else printf 200; fi
                                 capture_output=True, text=True, timeout=30)
         self.assertFalse(list(self.lab.glob('lsm-release.*')))
         return result
+
+    def wine_bundle(self, cpu='ARM64', payload=b'lsm', corrupt=False):
+        self.env.update(OS='Linux', CPU='x86_64', WINE_CPU=cpu,
+                        WINEPREFIX=str(self.lab/'wine prefix'))
+        self.stub('wine', r"""
+case "$1" in
+  cmd.exe)
+    case "$5" in
+      PROCESSOR_ARCHITE*) printf 'PROCESSOR_ARCHITECTURE=%s\r\n' "$WINE_CPU";;
+      USERPROFILE) printf 'USERPROFILE=C:\\users\\Test User\r\n';;
+      *) exit 10;;
+    esac;;
+  *.exe)
+    test "$2" = --version
+    printf 'lsm 12.34.56\r\n'
+    exit "${PROBE_RC:-0}";;
+  *) exit 11;;
+esac
+""")
+        profile = Path(self.env['WINEPREFIX'])/'drive_c/users/Test User'
+        profile.mkdir(parents=True, exist_ok=True)
+        target = ('aarch64' if cpu == 'ARM64' else 'x86_64') + '-pc-windows-gnullvm'
+        stem = f'lsm-{TAG[1:]}-{target}'
+        bundle = self.lab/(stem+'.zip')
+        with zipfile.ZipFile(bundle, 'w') as z:
+            z.writestr(stem+'/lsm.exe', payload)
+            z.writestr(stem+'/TARGET', target+'\n')
+            hash_value = '0'*64 if corrupt else hashlib.sha256(payload).hexdigest()
+            z.writestr(stem+'/SHA256SUMS', hash_value+'  lsm.exe\n')
+            z.writestr('../unrelated', b'unwanted')
+        self.env['BUNDLE'] = str(bundle)
+        self.sums.write_text(package.checksum(bundle))
+        (self.lab/'SHA256SUMS').write_text(package.checksum(bundle))
+        return profile/'.local/bin/lsm.exe'
+
+    def test_wine_install_and_upgrade(self):
+        exe = self.wine_bundle()
+        for _ in range(2):
+            result = self.run_bootstrap('--wine')
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(self.urls.read_text().splitlines(), [
+                LATEST, f'{REPO}/releases/download/{TAG}/lsm-{TAG[1:]}-aarch64-pc-windows-gnullvm.zip'])
+            self.assertEqual(exe.read_bytes(), b'lsm')
+        self.assertFalse((self.lab/'unrelated').exists())
+        exe.write_bytes(b'prior')
+        self.assertNotEqual(self.run_bootstrap('--wine').returncode, 0)
+        self.assertEqual(exe.read_bytes(), b'prior')
+        self.env['PROBE_RC'] = '139'
+        self.assertNotEqual(self.run_bootstrap('--wine', '--force').returncode, 0)
+        self.assertEqual(exe.read_bytes(), b'prior')
+        self.env['PROBE_RC'] = '0'
+        result = self.run_bootstrap('--wine', '--force')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(exe.read_bytes(), b'lsm')
+        self.assertEqual(list(exe.parent.iterdir()), [exe])
+
+    def test_wine_offline_and_checksums(self):
+        exe = self.wine_bundle('AMD64')
+        args = ('--wine', '--offline', str(self.lab))
+        result = self.run_bootstrap(*args)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(self.urls.exists())
+        exe.write_bytes(b'prior')
+        Path(self.env['BUNDLE']).write_bytes(b'corrupt')
+        self.assertNotEqual(self.run_bootstrap(*args, '--force').returncode, 0)
+        self.wine_bundle('AMD64', corrupt=True)
+        self.assertNotEqual(self.run_bootstrap(*args, '--force').returncode, 0)
+        self.assertEqual(exe.read_bytes(), b'prior')
+        self.assertFalse(self.urls.exists())
+
+    def test_wine_rejects_symlinks_and_unknown_cpus(self):
+        exe = self.wine_bundle()
+        exe.parent.mkdir(parents=True)
+        other = self.lab/'other'
+        other.write_bytes(b'untouched')
+        exe.symlink_to(other)
+        self.assertNotEqual(self.run_bootstrap('--wine', '--force').returncode, 0)
+        self.assertEqual(other.read_bytes(), b'untouched')
+        self.assertTrue(exe.is_symlink())
+        self.env['WINE_CPU'] = 'x86'
+        self.assertNotEqual(self.run_bootstrap('--wine').returncode, 0)
+        self.assertFalse(self.urls.exists())
 
     def test_targets_and_rejection(self):
         for system, target in [('Darwin', 'apple-darwin'), ('Linux', 'unknown-linux-gnu')]:

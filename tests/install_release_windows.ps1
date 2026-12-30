@@ -129,7 +129,9 @@ function New-LsmReleaseClient($Handler, [int]$Limit) {
     [IO.File]::WriteAllText($entry, $source)
     foreach ($target in 'x86_64-gnullvm','aarch64-gnullvm','aarch64-msvc') {
         $cpu, $abi = $target.Split('-')
-        $env:PROCESSOR_ARCHITEW6432 = if ($cpu -eq 'aarch64') { 'ARM64' } else { $null }
+        # Test native AMD64 and ARM64, and an x64 process on ARM64 Windows.
+        $env:PROCESSOR_ARCHITECTURE = if ($target -eq 'aarch64-gnullvm') { 'ARM64' } else { 'AMD64' }
+        $env:PROCESSOR_ARCHITEW6432 = if ($target -eq 'aarch64-msvc') { 'ARM64' } else { $null }
         $probe.stem = "lsm-$($probe.version)-$cpu-pc-windows-$abi"
         $inputDir = Join-Path $lab $target
         $pkg = Join-Path $inputDir $probe.stem
@@ -137,6 +139,9 @@ function New-LsmReleaseClient($Handler, [int]$Limit) {
         [IO.File]::WriteAllText((Join-Path $pkg 'install.ps1'), @'
 param([switch]$Setup,[switch]$NoPath,[switch]$Force,[string]$BinDir)
 $probe.path = Split-Path -Parent $PSScriptRoot
+if (([IO.Directory]::GetFileSystemEntries($PSScriptRoot)).Count -ne 4) {
+    throw 'The bootstrap extracted unnecessary distribution files'
+}
 if ($probe.failInstall) { throw 'mock install failed' }
 if (-not $Setup) { throw 'Setup missing' }
 if ($probe.via -eq 'pipe') {
@@ -144,6 +149,11 @@ if ($probe.via -eq 'pipe') {
 } elseif (-not ($NoPath -and $Force) -or $BinDir -cne 'C:\LSM Tools') { throw 'Option mismatch' }
 'mock-installed'
 '@)
+        foreach ($member in 'lsm.exe','TARGET','SHA256SUMS') {
+            [IO.File]::WriteAllText((Join-Path $pkg $member), 'fixture')
+        }
+        [IO.Directory]::CreateDirectory((Join-Path $pkg 'docs')) | Out-Null
+        [IO.File]::WriteAllText((Join-Path $pkg 'docs/usage.md'), 'not needed by setup')
         $zip = "$inputDir.zip"
         [IO.Compression.ZipFile]::CreateFromDirectory($inputDir, $zip)
         $probe.bytes = [IO.File]::ReadAllBytes($zip)
@@ -169,6 +179,31 @@ if ($probe.via -eq 'pipe') {
     $probe.status = 404
     Test-LsmRequest 'missing release' 'HTTP 404' 1
     $probe.status = 200
+    # A matching archive digest does not guarantee a complete installation kit.
+    $originalBytes = $probe.bytes
+    $originalSums = $probe.sums
+    foreach ($case in 'Missing','Duplicate','Oversized') {
+        $badZip = Join-Path $lab "$case.zip"
+        [IO.File]::WriteAllBytes($badZip, $originalBytes)
+        $archive = [IO.Compression.ZipFile]::Open($badZip, [IO.Compression.ZipArchiveMode]::Update)
+        try {
+            $member = $archive.Entries | Where-Object { $_.Name -ceq 'TARGET' }
+            $memberPath = $member.FullName
+            if ($case -ne 'Duplicate') { $member.Delete() }
+            if ($case -ne 'Missing') {
+                $extra = $archive.CreateEntry($memberPath)
+                $contents = $extra.Open()
+                try {
+                    if ($case -eq 'Oversized') { $contents.Write([byte[]]::new(1MB + 1), 0, 1MB + 1) }
+                } finally { $contents.Dispose() }
+            }
+        } finally { $archive.Dispose() }
+        $probe.bytes = [IO.File]::ReadAllBytes($badZip)
+        $probe.sums = (Get-FileHash -LiteralPath $badZip).Hash + '  ' + $probe.stem + '.zip'
+        Test-LsmRequest "$case ZIP member" "$case ZIP member"
+    }
+    $probe.bytes = $originalBytes
+    $probe.sums = $originalSums
     $probe.failInstall = $true
     Test-LsmRequest 'installer error' 'mock install failed'
     $probe.failInstall = $false
@@ -195,7 +230,10 @@ if ($probe.via -eq 'pipe') {
     $probe.path = $work
     $dir = Join-Path $work $stem
     if (-not ((Test-Path -LiteralPath (Join-Path $dir 'install.ps1')) -and
-              (Test-Path -LiteralPath (Join-Path $dir 'lsm.exe')) -and $options.Setup)) {
+              (Test-Path -LiteralPath (Join-Path $dir 'lsm.exe')) -and
+              (Test-Path -LiteralPath (Join-Path $dir 'SHA256SUMS')) -and
+              (Test-Path -LiteralPath (Join-Path $dir 'TARGET')) -and
+              ([IO.Directory]::GetFileSystemEntries($dir)).Count -eq 4 -and $options.Setup)) {
         throw 'Unexpected distribution layout'
     }
     'mock-installed'

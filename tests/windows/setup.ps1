@@ -1,3 +1,4 @@
+param([Parameter(Mandatory)][ValidateSet('x86_64','aarch64')][string]$Arch)
 $ErrorActionPreference = 'Stop'
 $progress = Join-Path $PSScriptRoot 'result.txt'
 function Record([string]$Message) {
@@ -24,7 +25,8 @@ try {
     $oriTarget = [IO.File]::ReadAllText($targetFile)
     $oriHash = [IO.File]::ReadAllText($hashFile)
     $beforePath = $env:Path
-    [IO.File]::WriteAllText($targetFile, 'aarch64-pc-windows-gnullvm')
+    $wrongArch = if ($Arch -eq 'aarch64') { 'x86_64' } else { 'aarch64' }
+    [IO.File]::WriteAllText($targetFile, "$wrongArch-pc-windows-gnullvm")
     Check-Error { & $argFile -BinDir $dst -NoPath } 'Expected a distribution'
     [IO.File]::WriteAllText($targetFile, $oriTarget)
     [IO.File]::WriteAllText($hashFile, 'bad')
