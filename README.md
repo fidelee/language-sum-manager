@@ -1,15 +1,16 @@
-<p align="center">
-  <img src="docs/images/banner.png" alt="Language Sum Manager · lsm 0.1.2" width="100%">
-</p>
+<h1 align="center">Language Sum Manager · lsm</h1>
 
 <p align="center">
+  <a href="https://github.com/fidelee/language-sum-manager/releases/tag/v0.1.3"><strong>v0.1.3</strong></a>
+  · macOS / Linux / Windows · x64 / ARM64<br><br>
   在终端输入 <code>lsm</code>，从 83 种语言和开发工具中选择一个，查看版本并安装。<br>
   同一台电脑上，老项目继续用 Node.js 20，新项目用 Node.js 22。
 </p>
 
 <p align="center">
   <a href="#一键安装"><strong>一键安装最新版</strong></a>
-  · <a href="https://github.com/fidelee/language-sum-manager/releases">下载发行包</a>
+  · <a href="#手动安装">六个平台下载</a>
+  · <a href="#怎样从旧版升级">从旧版升级</a>
   · <a href="#交互选版">交互选版</a>
   · <a href="docs/usage.md">使用手册</a>
   · <a href="docs/tools.md">83 项工具速查</a>
@@ -33,14 +34,12 @@ curl -fsSL https://raw.githubusercontent.com/fidelee/language-sum-manager/main/i
 irm https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.ps1 | iex
 ```
 
-看到 `Installed` 后，**重新打开同一种终端**。运行 `lsm --version` 查看版本，`lsm plugins` 列出可用工具，输入 `lsm` 打开交互菜单。
-
-> 安装命令跟随 GitHub 正式版。要立即使用 `main` 分支中尚未发布的插件修复，请按[源码安装说明](#验证和打包)构建。
+看到 `Installed` 后，**重新打开同一种终端**。运行 `lsm --version` 查看版本，`lsm plugins` 列出可用工具，输入 `lsm` 打开交互菜单。已有旧版时，安装器会保留原文件，请按[升级说明](#怎样从旧版升级)确认替换。
 
 <details>
 <summary><strong>安装位置、环境要求和脚本说明</strong></summary>
 
-- macOS 和 Linux 默认安装到 `~/.local/bin/lsm`，Windows 安装到 `$HOME\.local\bin\lsm.exe`。可重复安装同一版本。如已存在不同版本，安装器会保留原文件，请先看[升级说明](#怎样从旧版升级)。
+- macOS 和 Linux 默认安装到 `~/.local/bin/lsm`，Windows 安装到 `$HOME\.local\bin\lsm.exe`。可重复安装同一版本。
 - macOS 和 Linux 需要 `curl`、`tar`、`awk`，以及 `sha256sum` 或 `shasum`。Linux 要求 glibc 2.28 或更高版本。支持 Bash、zsh 和 Fish。
 - Windows 请在 PowerShell 中运行，使用的终端需要允许执行可信的本地脚本。安装器会更新用户 PATH，并将初始化命令写入当前 PowerShell 的 `$PROFILE`。
 - [Unix 脚本](install.sh)和 [PowerShell 脚本](install.ps1)先读取[最新校验清单](https://github.com/fidelee/language-sum-manager/releases/latest/download/SHA256SUMS)，再按清单中的版本号下载对应安装包。若不希望直接执行在线脚本，可选择[手动安装](#手动安装)。
@@ -70,19 +69,21 @@ irm https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.
 
 ## 手动安装
 
-打开 [GitHub Releases](https://github.com/fidelee/language-sum-manager/releases/latest)，按系统和架构选择文件。Windows ARM 设备和 Apple Silicon 选 ARM64，64 位 Intel、AMD 设备选 x64。下表是 `v0.1.2` 的固定下载链接。
+打开 [GitHub Releases](https://github.com/fidelee/language-sum-manager/releases/latest)，按系统和架构选择文件。Windows ARM 设备和 Apple Silicon 选 ARM64，64 位 Intel、AMD 设备选 x64。下表是 `v0.1.3` 的固定下载链接。
 
 | 系统 | x64 | ARM64 | 解压后进入安装包目录运行 |
 | --- | --- | --- | --- |
-| macOS | [Intel · tar.gz](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.2/lsm-0.1.2-x86_64-apple-darwin.tar.gz) | [Apple Silicon · tar.gz](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.2/lsm-0.1.2-aarch64-apple-darwin.tar.gz) | `sh install.sh --setup zsh` |
-| Linux | [x64 · tar.gz](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.2/lsm-0.1.2-x86_64-unknown-linux-gnu.tar.gz) | [ARM64 · tar.gz](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.2/lsm-0.1.2-aarch64-unknown-linux-gnu.tar.gz) | `sh install.sh --setup bash` |
-| Windows | [x64 · ZIP](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.2/lsm-0.1.2-x86_64-pc-windows-gnullvm.zip) | [ARM64 · ZIP](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.2/lsm-0.1.2-aarch64-pc-windows-gnullvm.zip) | `.\install.ps1 -Setup` |
+| macOS | [Intel · tar.gz](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.3/lsm-0.1.3-x86_64-apple-darwin.tar.gz) | [Apple Silicon · tar.gz](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.3/lsm-0.1.3-aarch64-apple-darwin.tar.gz) | `sh install.sh --setup zsh` |
+| Linux | [x64 · tar.gz](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.3/lsm-0.1.3-x86_64-unknown-linux-gnu.tar.gz) | [ARM64 · tar.gz](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.3/lsm-0.1.3-aarch64-unknown-linux-gnu.tar.gz) | `sh install.sh --setup bash` |
+| Windows | [x64 · ZIP](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.3/lsm-0.1.3-x86_64-pc-windows-gnullvm.zip) | [ARM64 · ZIP](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.3/lsm-0.1.3-aarch64-pc-windows-gnullvm.zip) | `.\install.ps1 -Setup` |
 
-解压前比对[六份压缩包的 SHA-256](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.2/SHA256SUMS)。macOS 用 `shasum -a 256 文件名`，Linux 用 `sha256sum 文件名`，PowerShell 用 `Get-FileHash 文件名 -Algorithm SHA256`。请通过可信渠道核对摘要。macOS 包未经 Apple 公证，Windows 包未做代码签名。
+解压前比对[六份压缩包的 SHA-256](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.3/SHA256SUMS)。macOS 用 `shasum -a 256 文件名`，Linux 用 `sha256sum 文件名`，PowerShell 用 `Get-FileHash 文件名 -Algorithm SHA256`。请通过可信渠道核对摘要。macOS 包未经 Apple 公证，Windows 包未做代码签名。
 
-**一键安装实测**　Linux x64 和 ARM64 在 QEMU 启动的 Debian 13.8 中通过。Windows x64 在 Wine 11.0 中使用 Windows 版 PowerShell 7.4.22 和 7.7.1 通过。两端均已验证在线下载、重复安装和新终端加载，`lsm plugins` 显示 `83 plugins`。
+### v0.1.3 更新
 
-macOS ARM64 原生运行，Intel 版经 Rosetta 验证。Windows ARM64 仅检查架构、导入表和摘要，未在原生 Windows 上实测。详见[验证记录](docs/verification.md#一键安装实测)。
+- Rustup、Cygwin、MSYS2 和 Android SDK 可选更多历史版本。kubectl 只列出已发布的补丁版本。
+- 修复 Windows 下部分工具选错安装包、解压时误判文件名的问题，支持 DMD 的 7z 包。Linux 下修正了 `typst-preview` 误选调试文件的问题。
+- .NET 优先从微软 Blob 存储下载，增加 SHA-512 校验。详见[插件实测与修复记录](docs/plugin-switch.md#本次修复)。
 
 ## 第一次使用
 
@@ -95,7 +96,7 @@ lsm use node@22.14.0 --require-checksum
 lsm exec -- node -v
 ```
 
-首行显示实际安装的版本，例如 `lsm 0.1.2`。`search` 显示最多五个候选版本及其下载地址。最后一行应输出 `v22.14.0`。以后再次选择已安装的版本，可以直接切换。
+首行显示实际安装的版本，例如 `lsm 0.1.3`。`search` 显示最多五个候选版本及其下载地址。最后一行应输出 `v22.14.0`。以后再次选择已安装的版本，可以直接切换。
 
 ### 给项目固定版本
 
@@ -141,7 +142,7 @@ lsm exec -- node -v
 
 Linux 缺少 `cygwin`、`git-win`、`gsudo`、`msys2` 的平台包。Windows 未找到 `redka` 的对应发行包。Wine 测试运行的是 Windows 可执行文件，未覆盖原生 Windows 和 ARM64。
 
-**Linux 有包的 79 项均通过三次启动检查。** Wine 下的 Flutter 和 Git for Windows 已下载并能切回，但 Flutter 启动脚本与便携 Git 的初始化未通过。部分通过项依赖额外运行库、兼容参数或较早版本。Cygwin、MSYS2、Rustup 只验证了安装器。此表包含 `v0.1.2` 基线与 `main` 修复后的复测结果。
+**Linux 有包的 79 项均通过三次启动检查。** Wine 下的 Flutter 和 Git for Windows 已下载并能切回，但 Flutter 启动脚本与便携 Git 的初始化未通过。部分通过项依赖额外运行库、兼容参数或较早版本。Cygwin、MSYS2、Rustup 只验证了安装器。此表汇总 `v0.1.2` 基线和 `v0.1.3` 发布前针对受影响插件的复测。
 
 [查看 83 项实测版本与环境要求](docs/plugin-switch.md) · [下载逐步检查结果 JSON](docs/switch-results.json)
 
@@ -153,7 +154,21 @@ Linux 缺少 `cygwin`、`git-win`、`gsudo`、`msys2` 的平台包。Windows 未
 
 ### 怎样从旧版升级？
 
-确认 `.local/bin` 中的 `lsm` 是要替换的旧版。下载并检查[安装脚本](install.sh)或 [PowerShell 脚本](install.ps1)后，在脚本所在目录运行 `sh install.sh --force` 或 `.\install.ps1 -Force`，即可下载最新正式版并替换现有程序。已安装的工具和项目锁会保留。
+先用 `lsm --version` 检查当前版本。确认要替换默认安装目录中的 `lsm` 后，使用以下命令。已安装的工具和项目锁会保留。
+
+**macOS / Linux**
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.sh | sh -s -- --force
+```
+
+**Windows · PowerShell**
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.ps1))) -Force
+```
+
+也可先下载并检查[安装脚本](install.sh)或 [PowerShell 脚本](install.ps1)，在脚本所在目录运行 `sh install.sh --force` 或 `.\install.ps1 -Force`。升级后重新打开终端，运行 `lsm --version`。
 
 ### 安装后找不到 lsm，或者 node 还是旧版本？
 

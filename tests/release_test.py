@@ -19,6 +19,7 @@ import package
 REPO = 'https://github.com/fidelee/language-sum-manager'
 LATEST = REPO + '/releases/latest/download/SHA256SUMS'
 TAG = 'v12.34.56'  # Deliberately different from the source tree and current release.
+MAC_BUNDLE = ROOT / 'dist' / f'lsm-{package.VERSION}-aarch64-apple-darwin.tar.gz'
 
 
 class Release(unittest.TestCase):
@@ -143,12 +144,18 @@ if test "$FAIL_AT" = "$stage"; then printf %s "$STATUS"; else printf 200; fi
         for line in (f'curl -fsSL {raw}/install.sh | sh', f'irm {raw}/install.ps1 | iex'):
             self.assertIn(line, section.splitlines())
         self.assertNotIn('git clone', section)
-        self.assertNotIn('v0.1.2', section)
+        self.assertNotRegex(section, r'\bv\d+\.\d+\.\d+\b')
         self.assertNotIn('netrc', readme)
         assets = re.findall(r'\]\((https?://[^)]+/releases/download/[^)]+)\)', readme)
-        self.assertEqual(len(set(assets)), 7)
-        for link in assets:
-            self.assertTrue(link.startswith(REPO+'/releases/download/'), link)
+        base = f'{REPO}/releases/download/v{package.VERSION}'
+        expected = {f'{base}/SHA256SUMS'}
+        for target in package.TARGETS:
+            if target.endswith('-msvc'):
+                continue
+            extension = 'zip' if 'windows' in target else 'tar.gz'
+            expected.add(f'{base}/lsm-{package.VERSION}-{target}.{extension}')
+        self.assertEqual(len(expected), 7)
+        self.assertCountEqual(assets, expected)
 
     def test_http_errors_and_wrong_cpu(self):
         self.sums.write_text('0'*64+f'  lsm-{TAG[1:]}-aarch64-apple-darwin.tar.gz\n')
@@ -164,7 +171,7 @@ if test "$FAIL_AT" = "$stage"; then printf %s "$STATUS"; else printf 200; fi
         self.assertFalse(self.urls.exists())
 
     def test_real_mac_bundle(self):
-        bundle = ROOT/'dist/lsm-0.1.2-aarch64-apple-darwin.tar.gz'
+        bundle = MAC_BUNDLE
         if not bundle.exists() or sys.platform != 'darwin' or os.uname().machine != 'arm64':
             self.skipTest('requires a matching release archive on Apple Silicon')
         self.sums.write_text(package.checksum(bundle))
@@ -173,14 +180,17 @@ if test "$FAIL_AT" = "$stage"; then printf %s "$STATUS"; else printf 200; fi
             result = self.run_bootstrap('--setup', 'zsh', wrapper=mode)
             self.assertEqual(0, result.returncode, result.stderr)
         self.assertEqual(1, (self.lab/'.zshrc').read_text().count('>>> language-sum-manager'))
-        self.assertTrue((self.lab/'.local/bin/lsm').is_file())
+        installed = self.lab / '.local/bin/lsm'
+        self.assertTrue(installed.is_file())
+        self.assertEqual(subprocess.check_output([installed, '--version'], env=self.env, text=True).strip(),
+                         f'lsm {package.VERSION}')
 
     def test_distributed_documentation(self):
         with patch.object(package, 'OUT', self.lab):
             with zipfile.ZipFile(package.source()) as src:
                 for path in ('docs/images/banner.png', 'install.sh', 'install.ps1'):
                     self.assertIn(f'language-sum-manager-{package.VERSION}/{path}', src.namelist())
-            mac = ROOT/'dist/lsm-0.1.2-aarch64-apple-darwin.tar.gz'
+            mac = MAC_BUNDLE
             if mac.exists():
                 binary = self.lab/'lsm'
                 with tarfile.open(mac) as ar:

@@ -156,4 +156,4 @@ lsm search git-win --target windows-x64 --range 0,2
 
 支持 lsm 的平台和上游发布工具的平台可能不同。`--target` 仅预览候选下载，`lsm use` 仍按本机系统和架构安装。部分工具通过内置 Rattler 从 conda-forge 解析依赖，无需另装 Pixi。候选包能否安装还取决于依赖能否同时满足。
 
-表中 83 个 ID 来自 lsm 0.1.2 内置清单。运行 `lsm plugins --json` 可查看本机来源和本地扩展。[上游地址样本](plugin-checks.json)和[71 项实装记录](install-results.json)保留了 0.1.0 至 0.1.1 的历史数据，各工具的实测平台见[验证记录](verification.md)。
+表中 83 个 ID 来自 lsm 0.1.3 内置清单。运行 `lsm plugins --json` 可查看本机来源和本地扩展。[上游地址样本](plugin-checks.json)和[71 项实装记录](install-results.json)保留了 0.1.0 至 0.1.1 的历史数据，各工具的实测平台见[验证记录](verification.md)。
