@@ -59,6 +59,8 @@
 | `lsm add-completions` | `ac` | 向当前 Shell 配置添加命令补全，重开终端生效 |
 | `lsm uninstall-self` | `Uins` | 删除匹配的管理器、受管版本和下载缓存，清理启动块。保留工具和缓存请加 `--keep-data` |
 | `lsm update` | `--check`、`--force` | 更新管理器，参数分别用于只检查、重装同一版本 |
+| `lsm export [文件]` | `--force` | 保存全部已安装版本和生效选择，默认文件为 `lsm-export.json` |
+| `lsm import [文件]` | `--dry-run`、`--require-checksum` | 预览或自动安装并选版，可要求发布者提供校验摘要 |
 
 `lsm show`、`lsm local`、`lsm search node` 和 `lsm local node` 的独立交互表格用于查询。需要在表格中安装或删除时，请直接运行 `lsm`。单独的 `lsm local` 在终端中打开工具和官网表，管道中每行输出一个已安装工具名。`lsm local --json` 保留完整安装记录。
 
@@ -173,6 +175,37 @@ lsm local node -c
 Bash 在显示交互提示符时检查目录变化，zsh 和 Fish 在切换目录时刷新。PowerShell 切换目录后运行 `lsm cdhook`。子 Shell 中可用 `lsm session` 查看状态，`lsm nested` 会切换是否允许嵌套会话。
 
 ## 在另一台机器恢复工具
+
+### 导出和导入 JSON
+
+在原机器上运行 `lsm export`。将生成的 `lsm-export.json` 复制到新机器，在文件所在目录运行 `lsm import`。也可以自行指定清单路径。
+
+```sh
+lsm export team.json
+lsm import team.json --dry-run
+lsm import team.json --require-checksum
+lsm list
+lsm local node -c
+```
+
+`export` 保存所有已安装版本，包括没有选中的版本。当前生效版本按会话、最近的项目锁、用户默认的顺序读取。若只想迁移日常默认设置，请先离开项目和临时会话。默认拒绝覆盖已有文件，需要替换时用 `lsm export team.json --force`。
+
+```json
+{
+  "schema": 1,
+  "tools": [
+    {"id": "node", "version": "22.14.0", "backend": "plugin", "selected": false},
+    {"id": "node", "version": "20.19.0", "backend": "plugin", "selected": true}
+  ]
+}
+```
+
+- `plugin` 按目标平台的插件规则安装，`pixi` 使用 conda-forge 并配置环境，`conda` 保留手动管理环境的方式。只导出版本信息，不携带下载地址、密钥、文件路径、缓存和脚本。使用自定义插件时，需要先在新机器上安装相应的可信插件定义。
+- `--dry-run` 在本地检查结构、插件和已有安装，显示将安装、复用和选择的版本。预览不会联网检查远端版本。重复条目、同一工具多个选中项、非法名称、符号链接和大于 1 MiB 的文件都会被拒绝。
+- 导入按本机平台下载缺项并复用已装版本，全部成功后才将 `selected: true` 的版本设为用户默认。没有指定选择的工具保留原默认，不删除其他工具和版本。项目锁与会话仍优先。需要 `lsm setup` 的工具仍需单独初始化，导入不会运行外部安装向导。
+- 校验失败、版本在目标平台无包或取消下载时，已完成安装的版本保留，原默认选择不变。修正清单后可重新执行。请只导入可信来源的清单。
+
+### 兼容已有的文本清单
 
 `.lsm.lock` 用来共享一个项目的版本要求。`freeze` 用来导出当前用户已安装的全部受管版本，包括同一工具的其他版本。若想导出用户默认选择，请在没有项目锁和临时会话的目录执行。
 

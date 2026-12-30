@@ -220,7 +220,13 @@ fn fetch(
     })
 }
 
-fn provision(store: &Store, id: &str, v: &str, pixi: bool, options: &Options) -> Result<Installed> {
+pub(crate) fn provision(
+    store: &Store,
+    id: &str,
+    v: &str,
+    pixi: bool,
+    options: &Options,
+) -> Result<Installed> {
     let (strict, fresh) = (options.strict, options.fresh);
     ensure!(v != "all", "use requires a version or latest");
     if v != "latest"

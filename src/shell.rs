@@ -293,7 +293,7 @@ _lsm_prompt() {{ if [ "$PWD" != "${{_lsm_pwd:-}}" ]; then _lsm_refresh; fi; }}
 slsm() {{ eval "$({exe} init {shell})"; }}
 lsm() {{
   {exe} "$@" || return $?
-  case "${{1:-}}" in ''|use|u|h|install|uninstall|uni|r|remove|cdhook|setup) _lsm_refresh ;; esac
+  case "${{1:-}}" in ''|use|u|h|install|import|uninstall|uni|r|remove|cdhook|setup) _lsm_refresh ;; esac
 }}
 {hook}
 _lsm_refresh
@@ -311,7 +311,7 @@ end
 function lsm
   {exe} $argv
   or return $status
-  if not set -q argv[1]; or contains -- "$argv[1]" use u h install uninstall uni r remove cdhook setup
+  if not set -q argv[1]; or contains -- "$argv[1]" use u h install import uninstall uni r remove cdhook setup
     __lsm_refresh
   end
 end
@@ -327,7 +327,7 @@ function global:Update-LsmEnvironment {{
 }}
 function global:lsm {{
   & {exe} @args
-  if ($LASTEXITCODE -eq 0 -and ($args.Count -eq 0 -or $args[0] -in @('use','u','h','install','uninstall','uni','r','remove','cdhook','setup'))) {{ Update-LsmEnvironment }}
+  if ($LASTEXITCODE -eq 0 -and ($args.Count -eq 0 -or $args[0] -in @('use','u','h','install','import','uninstall','uni','r','remove','cdhook','setup'))) {{ Update-LsmEnvironment }}
 }}
 Update-LsmEnvironment
 "#

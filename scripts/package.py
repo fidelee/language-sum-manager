@@ -112,6 +112,8 @@ def binary_readme(target, docs):
 直接输入 `lsm` 打开交互菜单。搜索工具后按 `Enter` 将焦点移到表格，按 `s` 查看版本。再按 `Enter` 切到版本表格，用 `↑`、`↓` 选择版本。按 `i` 安装并设为用户默认版本，按 `Esc` 退出。下载时按 `q` 取消。本地版本按 `l` 查看，卸载须按 `r` 再按 `y`。
 
 首次安装的数据目录默认为 `~/.lsm`。可在提示时输入独立目录。联网时可用 `lsm update` 更新 lsm 本身。
+
+在原机器上运行 `lsm export`。将生成的 `lsm-export.json` 复制到新机器，运行 `lsm import` 即可补装工具并恢复版本选择。用 `lsm import --dry-run` 预览。
 {image}
 {' · '.join(links)}
 

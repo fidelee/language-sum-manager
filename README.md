@@ -142,6 +142,7 @@ sh install.sh --wine --offline .
 
 ## v0.1.6 更新
 
+- `lsm export` 保存所有已装版本和当前选择。把 `lsm-export.json` 复制到另一台机器，运行 `lsm import` 自动安装和选版。
 - 新增 `lsm update`，直接从 GitHub 最新正式版更新管理器。`lsm update --check` 只检查，`--force` 可重装同版，均不会降级。
 - 工具表用 `s` 查远端、`l` 查本地，菜单卸载必须按 `y` 确认。运行 `lsm --help` 可按用途查命令和简写。
 - 新增安装与缓存目录选择，macOS 自动写入 zsh 初始化。下载时显示实时进度，按 `q` 可取消。
@@ -204,6 +205,19 @@ lsm exec -- node -v
 
 预期先看到 `v20.19.0`，再看到 `v22.14.0`。把锁文件提交到团队仓库后，其他成员可先检查内容，再运行 `lsm cdhook --install` 补装缺少的工具。
 
+### 把工具和选中的版本带到另一台机器
+
+在原机器上运行 `lsm export`，当前目录会生成 `lsm-export.json`。把这个文件复制到新机器，进入文件所在目录后运行 `lsm import`。例如原机器装了 Node.js 20 和 22，当前选中 20，导入后会安装两版并默认使用 20。
+
+```sh
+lsm export                    # 原机器
+lsm import --dry-run          # 新机器，可先预览
+lsm import                    # 补装缺项并恢复选择
+lsm list                      # 查看已安装版本
+```
+
+也可指定文件名，如 `lsm export team.json` 和 `lsm import team.json`。覆盖已有清单请加 `--force`。想导出用户默认版本时，请在没有项目锁和临时会话的目录中运行。目标平台无包或校验失败时，保留原有选择。[查看清单格式和导入规则](docs/usage.md#在另一台机器恢复工具)。
+
 ### 常用命令
 
 | 想做什么 | 命令 |
@@ -216,7 +230,8 @@ lsm exec -- node -v
 | 设置并发下载数 | `lsm st 4` |
 | 查看当前目录使用的版本 | `lsm local node -c` |
 | 打开临时版本的子终端 | `lsm use -s node@20.19.0`，输入 `exit` 返回 |
-| 导出本机版本，或在另一台机器恢复 | `lsm freeze tools.txt`、`lsm use -f tools.txt` |
+| 导出已安装版本并在另一台机器恢复 | `lsm export`、`lsm import` |
+| 保留旧版纯文本清单工作流 | `lsm freeze tools.txt`、`lsm use -f tools.txt` |
 | 删除一个不再使用的版本 | `lsm uninstall node@20.19.0` |
 | 检查环境或查看帮助 | `lsm doctor`、`lsm help use` |
 

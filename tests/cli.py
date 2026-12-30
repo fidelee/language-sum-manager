@@ -223,6 +223,83 @@ class Commands(unittest.TestCase):
         (self.root / 'plugins/demo.json').write_text(json.dumps(
             {'id':'demo', 'name':'Demo', 'kind':'json', 'source':base+'/list'}))
 
+    def test_export_import_restores_multiple_versions_in_fresh_home(self):
+        self.fixture()
+        self.run_cli('use','demo@1.10.0')
+        self.run_cli('use','demo@1.2.0')
+        self.run_cli('export')
+        file = self.project/'lsm-export.json'
+        raw = file.read_text()
+        self.assertNotIn(str(self.home),raw)
+        self.assertNotIn('http:',raw)
+        rows = json.loads(raw)['tools']
+        self.assertEqual({r['version']:r['selected'] for r in rows}, {'1.2.0':True, '1.10.0':False})
+        self.run_cli('export',ok=False)
+        self.run_cli('export','--force')
+        self.assertEqual(file.read_text(),raw)
+        target = self.home/'clean user'
+        self.env['LSM_HOME'] = str(target)
+        shutil.copytree(self.root/'plugins',target/'plugins')
+        self.assertIn('demo@1.2.0', self.run_cli('import','--dry-run'))
+        self.assertEqual([],json.loads(self.run_cli('local','--json')))
+        self.run_cli('import','--require-checksum')
+        self.assertEqual('1.2.0',self.run_cli('local','demo','-c'))
+        self.assertEqual(2,len(json.loads(self.run_cli('local','--json'))))
+        self.web.files.clear()
+        self.run_cli('import')
+        self.run_cli('export','copied file.json')
+        self.assertEqual((self.project/'copied file.json').read_text(),raw)
+
+    def test_export_import_project_selection_and_unselected_versions(self):
+        self.fixture()
+        self.run_cli('u','demo@1.2.0')
+        self.run_cli('u','demo@1.10.0','-l')
+        self.run_cli('export','project.json')
+        lock=self.project/'.lsm.lock'
+        self.run_cli('import','project.json')
+        self.assertEqual({'demo':'1.10.0'},json.loads(lock.read_text()))
+        lock.unlink()
+        self.assertEqual('1.10.0',self.run_cli('local','demo','-c'))
+        self.run_cli('r','demo@1.10.0')
+        self.run_cli('export','unselected.json')
+        self.run_cli('r','demo@all')
+        self.run_cli('import','unselected.json')
+        self.assertEqual('',self.run_cli('local','demo','-c'))
+        self.assertIn('1.2.0',self.run_cli('local','demo'))
+        self.run_cli('u','demo@1.10.0')
+        self.run_cli('import','unselected.json')
+        self.assertEqual('1.10.0',self.run_cli('local','demo','-c'))
+
+    def test_import_rejects_invalid_data_and_preserves_active_on_failure(self):
+        self.fixture()
+        self.run_cli('export')
+        self.run_cli('import')
+        self.run_cli('u','demo@1.2.0')
+        active=self.root/'active.json'
+        original=active.read_bytes()
+        self.run_cli('export','--force')
+        path=self.project/'lsm-export.json'
+        record=json.loads(path.read_text())['tools'][0]
+        other=dict(record,version='1.10.0')
+        for tools in [[other,record], [other,dict(other,selected=False)], [other,dict(record,id='../bad')],
+                      [dict(record,version='all')],[dict(record,url='https://example.org')],
+                      [dict(record,backend='unknown')]]:
+            path.write_text(json.dumps({'schema':1,'tools':tools}))
+            self.run_cli('import',ok=False)
+            self.assertEqual(1,len(json.loads(self.run_cli('local','--json'))))
+        for bad in ('{}','{','{"schema":2,"tools":[]}', 'x'*1048577):
+            path.write_text(bad)
+            self.run_cli('import',ok=False)
+        for version in ('0.0.1','9.9.9'):
+            path.write_text(json.dumps({'schema':1,'tools':[other,dict(record,version=version,selected=False)]}))
+            self.run_cli('import',ok=False)
+            self.assertEqual(active.read_bytes(),original)
+        if os.name != 'nt':
+            link=self.project/'link'
+            link.symlink_to(path)
+            self.run_cli('import','link',ok=False)
+            self.run_cli('export','--force','link',ok=False)
+
     def test_switch_freeze_and_uninstall(self):
         self.fixture()
         self.run_cli('use','demo@latest')
@@ -419,8 +496,11 @@ class Commands(unittest.TestCase):
 eval "$("$LSM_TEST_BIN" init "$1")"
 lsm use demo@1.2.0
 test "$(demo)" = 1.2.0
+lsm export "$1.json" --force
 lsm use demo@1.10.0
 test "$(demo)" = 1.10.0
+lsm import "$1.json"
+test "$(demo)" = 1.2.0
 lsm uninstall demo@all
 ! command -v demo >/dev/null
 '''

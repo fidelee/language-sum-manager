@@ -4,6 +4,7 @@ mod conda;
 mod github;
 mod guide;
 mod install;
+mod inventory;
 mod layout;
 mod mcp;
 mod net;
@@ -191,6 +192,25 @@ enum Action {
         file: Option<PathBuf>,
         #[arg(long)]
         force: bool,
+    },
+    /// Save installed tools and the active versions as portable JSON
+    Export {
+        #[arg(default_value = "lsm-export.json")]
+        file: PathBuf,
+        /// Replace an existing export
+        #[arg(long)]
+        force: bool,
+    },
+    /// Install missing versions and restore the exported user defaults
+    Import {
+        #[arg(default_value = "lsm-export.json")]
+        file: PathBuf,
+        /// Check the manifest and show the plan without downloading
+        #[arg(long)]
+        dry_run: bool,
+        /// Refuse unverified packages
+        #[arg(long)]
+        require_checksum: bool,
     },
     /// Remove an owned TOOL@VERSION or TOOL@all
     #[command(visible_aliases=["uni","r","remove"])]
@@ -562,6 +582,14 @@ fn run(action: Action) -> Result<i32> {
             for removed in store.remove(id, v)? {
                 println!("removed {removed}");
             }
+        }
+        Action::Export { file, force } => inventory::export(&store, &file, force)?,
+        Action::Import {
+            file,
+            dry_run,
+            require_checksum,
+        } => {
+            inventory::import(&store, &file, dry_run, require_checksum)?;
         }
         Action::Freeze { file, force } => {
             let path = file.unwrap_or_else(|| {
