@@ -31,6 +31,8 @@ pub struct Release {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sha256: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sha512: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub filename: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub core: Option<String>,
@@ -57,6 +59,21 @@ impl Release {
     pub fn checked(mut self, hash: Option<&str>) -> Self {
         self.sha256 = hash.filter(|s| !s.is_empty()).map(str::to_owned);
         self
+    }
+
+    /// Microsoft publishes the same SDK under the release index's Blob origin.
+    /// Keep the original URL for a retry if that storage endpoint is unavailable.
+    pub fn dotnet_blob(&self) -> Option<String> {
+        self.sha512.as_ref()?;
+        let file = self
+            .url
+            .strip_prefix("https://builds.dotnet.microsoft.com/dotnet/Sdk/")?;
+        if file.contains(['?', '#', '\\']) || file.contains("..") {
+            return None;
+        }
+        Some(format!(
+            "https://dotnetcli.blob.core.windows.net/dotnet/Sdk/{file}"
+        ))
     }
 }
 
@@ -234,7 +251,7 @@ impl Tool {
     pub fn cache(&self, store: &Store, target: Target) -> Result<PathBuf> {
         let key = hex::encode(Sha256::digest(serde_json::to_vec(self)?));
         Ok(store.cache.join(format!(
-            "{}-{}-{}.json",
+            "{}-{}-v2-{}.json",
             self.id,
             target.triple(),
             &key[..16]
@@ -258,6 +275,14 @@ impl Tool {
         }
         let mut rows = self.resolve(&Net::new()?, target)?;
         normalize(&mut rows);
+        // Keep the official stable bootstrap at the existing first position.
+        // Historical rustup tags can precede publication of the signed binary.
+        if self.id == "rustup"
+            && self.kind == "builtin"
+            && !rows.iter().any(|r| r.version == "latest")
+        {
+            rows.splice(0..0, sources::fixed(self, target));
+        }
         ensure!(
             !rows.is_empty(),
             "{}: no published package matched {} (check upstream or platform)",

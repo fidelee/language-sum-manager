@@ -109,7 +109,7 @@ enum Action {
         pixi: bool,
         #[arg(short = 'n', long)]
         no_cache: bool,
-        /// Refuse packages without a published SHA-256
+        /// Refuse packages without a published SHA-256 or SHA-512 checksum
         #[arg(long)]
         require_checksum: bool,
     },

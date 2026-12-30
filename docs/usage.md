@@ -36,7 +36,7 @@ lsm exec -- node --version
 ```
 
 1. `plugins` 列出工具 ID、来源和名称。`search` 列出可下载的版本和网址，`0,4` 表示从第 0 项到第 4 项，最多五条。
-2. `use` 下载并选择版本，已有相同安装时可直接切换。`--require-checksum` 要求能验证发布摘要。缺少摘要时安装会停止。
+2. `use` 下载并选择版本，已有相同安装时可直接切换。`--require-checksum` 要求能验证发布摘要。支持 SHA-256 和 SHA-512，缺少摘要或校验不符时停止安装。
 3. `local node -c` 应打印 `22.14.0`。最后一行启动 Node.js，应打印 `v22.14.0`。两者分别回答“lsm 选中了什么版本”和“实际启动了什么程序”。
 
 省略版本或写成 `node@latest` 会优先选择稳定版，实际候选受上游和平台影响。希望固定版本时，复制 `search` 列出的完整版本号。
@@ -190,7 +190,7 @@ lsm migrate --system
 
 `lsm template json -d ./examples` 会生成 `examples/json.json`。修改 `id`、`name`、`source` 后，将文件放入数据目录的 `plugins` 子目录。ID 需小写且不能与内置工具冲突。模板还支持 `github`、`html`、`static` 和 `pixi`。
 
-`json` 类型的 `source` 应指向可信的 HTTPS 版本列表。列表中的下载包需要匹配当前系统和 CPU。返回格式示意如下，正式使用时请发布每个文件的真实 SHA-256。
+`json` 类型的 `source` 应指向可信的 HTTPS 版本列表。列表中的下载包需要匹配当前系统和 CPU。请发布每个文件的真实 `sha256`（64 位十六进制）或 `sha512`（128 位十六进制）。若同时提供两者，两项都必须匹配。返回格式示意如下。
 
 ```json
 [

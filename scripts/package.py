@@ -140,7 +140,8 @@ def distribute(target,binary):
         shutil.copy2(ROOT/'src/tools.json',folder/'docs/tools.json')
         for rel in ('plugin-checks.json','dependencies.json','test-results.txt'):
             shutil.copy2(ROOT/'docs'/rel,folder/'docs'/rel)
-        for rel in ('install-results.json', 'platform-tests.txt', 'tools.md', 'usage.md'):
+        for rel in ('install-results.json', 'platform-tests.txt', 'tools.md', 'usage.md',
+                    'plugin-switch.md', 'switch-results.json'):
             if (ROOT/'docs'/rel).is_file():
                 shutil.copy2(ROOT/'docs'/rel,folder/'docs'/rel)
         images = ROOT/'docs/images'

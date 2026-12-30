@@ -32,12 +32,16 @@ xz2 = "0.1"
 bzip2 = "0.5"
 zstd = "0.13"
 zip = { version = "9", default-features = false, features = ["deflate"] }
+sevenz-rust2 = { version = "0.30", default-features = false, features = ["util"] }
 rattler = { version = "=0.56.0", default-features = false, features = ["rustls"] }
 rattler_conda_types = { version = "0.61", default-features = false }
 rattler_solve = { version = "17", default-features = false, features = ["resolvo"] }
 rattler_virtual_packages = "9"
 tokio = { version = "1", features = ["rt-multi-thread"] }
 jiff = "0.2"
+
+[dev-dependencies]
+sevenz-rust2 = { version = "0.30", default-features = false, features = ["compress"] }
 
 [profile.release]
 strip = "debuginfo"

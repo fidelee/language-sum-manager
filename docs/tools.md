@@ -12,7 +12,7 @@ lsm use github-cli
 lsm exec -- gh --version
 ```
 
-已加载 Shell 集成时，可直接运行表中的命令。未初始化时，在命令前加 `lsm exec --` 和一个空格。表中列出验证入口，数据库版本检查不会启动服务，安装器帮助也不会部署完整环境。
+已加载 Shell 集成时，可直接运行表中的命令。未初始化时，在命令前加 `lsm exec --` 和一个空格。Windows 批处理入口请带上 `.cmd` 或 `.bat` 扩展名，例如 `lsm exec -- clojure.cmd --version`。数据库版本检查不会启动服务，安装器帮助也不会部署完整环境。两个平台实际使用的版本见[切换实测表](plugin-switch.md)。
 
 [语言与运行时（31）](#语言与运行时) · [编译器与构建工具（16）](#编译器与构建工具) · [开发环境与编辑器（7）](#开发环境与编辑器) · [终端与运维（12）](#终端与运维) · [数据库与缓存（5）](#数据库与缓存) · [文档与语言服务（9）](#文档与语言服务) · [WebAssembly（3）](#webassembly)
 
@@ -90,7 +90,7 @@ lsm exec -- gh --version
 | 插件 ID | 工具与前置条件 | 验证命令 |
 | --- | --- | --- |
 | `agg` | asciinema agg，终端录像转 GIF | `agg --version` |
-| `asciinema` | asciinema，终端录制 | `acast --version` |
+| `asciinema` | asciinema，终端录制。用帮助输出验证启动 | `acast --help` |
 | `fd` | fd，文件查找 | `fd --version` |
 | `fzf` | fzf，模糊查找 | `fzf --version` |
 | `github-cli` | GitHub CLI，gh | `gh --version` |
@@ -136,12 +136,15 @@ lsm exec -- gh --version
 
 ## 需要额外步骤的工具
 
-- **Miniconda 和便携 Git**。运行 `lsm use miniconda --require-checksum`，再执行 `lsm setup miniconda`。Windows 便携 Git 同样先运行 `lsm use git-win --require-checksum`，再运行 `lsm setup git-win`。`setup` 会执行已下载的安装器，执行前请确认信任来源。Windows x64 的 Git 版本命令在 Wine 下通过，Git Bash 初始化仍未完整验证。
+- **Miniconda 和便携 Git**。运行 `lsm use miniconda --require-checksum`，再执行 `lsm setup miniconda`。Windows 便携 Git 同样先运行 `lsm use git-win --require-checksum`，再运行 `lsm setup git-win`。`setup` 会执行已下载的安装器，执行前请确认信任来源。每个版本需单独初始化。Wine 下直接运行 `git.exe --version` 能显示版本，完整的 `setup` 仍可能因 MSYS2 子进程异常而超时。
 - **MoonBit**。`lsm use moonbit` 后可执行 `moon version`。若要构建核心库，确认来源可信后运行 `lsm setup moonbit`。
 - **Rust**。要直接获得编译器可用 `lsm use rust`。`lsm use rustup` 只提供 `rustup-init`。继续执行安装向导会改变用户的 Rust 环境。
 - **JVM 工具**。先用 `lsm search jdk` 查找项目兼容的 Java 版本，再选 JDK 和相应工具。例如 `lsm use jdk`、`lsm use maven`、`lsm exec -- mvn --version`。
 - **Garnet**。Garnet 2.2.15 需要 .NET 10，可先运行 `lsm use dotnet@10.0.405`。
+- **.NET SDK**。版本来自微软的发行索引。对带官方 SHA-512 的 `builds.dotnet.microsoft.com/dotnet/Sdk/` 发行包，优先从微软 `dotnetcli.blob.core.windows.net` 的相同路径下载，传输失败后重试原地址。摘要不符时停止，安装清单保留实际下载来源和本地 SHA-256。
+- **R**。在 PowerShell 中请用 `R.exe --version` 或 `lsm exec -- R --version`，避免 `R` 命中 PowerShell 的命令别名。
 - **Cygwin 和 MSYS2**。lsm 只管理上游提供的安装程序。后续通过安装向导部署的内容由各自的工具管理。
+- **Windows x64**。Clojure CLI 使用 PowerShell 加载所选版本的模块。DMD 选择 `windows/bin64`。PHP 需要与其编译版本匹配的 Visual C++ x64 运行库，测试 PHP 8.6.1 时使用了 14.52。Elixir 需先选择与安装包匹配的 Erlang/OTP。
 
 ## 怎样确认目标平台有包？
 

@@ -107,6 +107,40 @@ class Commands(unittest.TestCase):
         self.run_cli('uninstall','demo@1.2.0')
         self.assertNotIn('1.2.0', self.run_cli('local','demo'))
 
+    @unittest.skipIf(os.name == 'nt', 'fixture uses a POSIX shell executable')
+    def test_matrix_installs_two_versions_and_switches_back(self):
+        from install_matrix import sample, version_cycle
+        self.fixture()
+        self.root.rename(self.home / 'lsm')
+        self.project.rename(self.home / 'work')
+        self.env['LSM_HOME'] = str(self.home / 'lsm')
+        self.assertEqual(('latest',), version_cycle(''))
+        for pair in ('1.2.0,1.2.0', 'latest,1.2.0', '1,', '1,2,3'):
+            with self.assertRaises(ValueError):
+                version_cycle(pair)
+        steps = version_cycle('1.2.0,1.10.0')
+        records = [sample(Path(BIN), self.home, 'demo', step, self.env, None, True)
+                   for step in steps]
+        self.assertTrue(all(r['launched'] for r in records), records)
+        self.assertEqual(['1.2.0', '1.10.0', '1.2.0'], [r['output'] for r in records])
+        self.assertEqual(records[0]['sha256'], records[2]['sha256'])
+        self.assertNotEqual(records[0]['sha256'], records[1]['sha256'])
+
+    def test_sha512_is_checked_before_installation(self):
+        self.fixture()
+        releases = json.loads(self.web.files['/list'])
+        for row in releases:
+            ver = row['version']
+            body = self.web.files['/' + ver + '.tar.gz']
+            del row['sha256']
+            row['sha512'] = hashlib.sha512(body).hexdigest().upper()
+        releases[1]['sha512'] = '0' * 128
+        self.web.files['/list'] = json.dumps(releases).encode()
+        self.run_cli('use', 'demo@1.2.0', '--require-checksum')
+        self.assertIn('SHA-512', self.run_cli('use', 'demo@1.10.0', ok=False))
+        self.assertEqual('1.2.0', self.run_cli('local', 'demo', '-c'))
+        self.assertFalse((self.root/'installed'/'demo'/'1.10.0').exists())
+
     def test_lock_preserves_other_tools(self):
         self.fixture()
         lock = self.project / '.lsm.lock'

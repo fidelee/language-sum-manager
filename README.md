@@ -13,6 +13,7 @@
   · <a href="#交互选版">交互选版</a>
   · <a href="docs/usage.md">使用手册</a>
   · <a href="docs/tools.md">83 项工具速查</a>
+  · <a href="docs/plugin-switch.md">Linux 与 Windows 实测</a>
   · <a href="#常见问题">常见问题</a>
 </p>
 
@@ -33,6 +34,8 @@ irm https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.
 ```
 
 看到 `Installed` 后，**重新打开同一种终端**。运行 `lsm --version` 查看版本，`lsm plugins` 列出可用工具，输入 `lsm` 打开交互菜单。
+
+> 安装命令跟随 GitHub 正式版。要立即使用 `main` 分支中尚未发布的插件修复，请按[源码安装说明](#验证和打包)构建。
 
 <details>
 <summary><strong>安装位置、环境要求和脚本说明</strong></summary>
@@ -127,6 +130,21 @@ lsm exec -- node -v
 
 [阅读使用手册](docs/usage.md)了解 Shell 初始化、项目锁、迁移、清理、自定义插件和 MCP。[工具速查表](docs/tools.md)按七类列出 83 个工具的安装 ID、实际命令和依赖。
 
+## 插件实测
+
+2026-12-30 在两个 x64 环境中分别检查了全部 83 个插件。对有发行包的项目，实际下载 A、B 两版并依次执行 `lsm use` 切换 **A → B → A**。启动检查还会核对所选版本的路径，运行对应的版本或帮助命令。
+
+| 测试环境 | 检查插件 | 两版下载并切回 A | 三次启动通过 | 无平台包 |
+| --- | ---: | ---: | ---: | ---: |
+| Debian 13.8 x64 · QEMU | 83 | 79 | 79 | 4 |
+| Windows x64 · Wine 11 | 83 | 82 | 80 | 1 |
+
+Linux 缺少 `cygwin`、`git-win`、`gsudo`、`msys2` 的平台包。Windows 未找到 `redka` 的对应发行包。Wine 测试运行的是 Windows 可执行文件，未覆盖原生 Windows 和 ARM64。
+
+**Linux 有包的 79 项均通过三次启动检查。** Wine 下的 Flutter 和 Git for Windows 已下载并能切回，但 Flutter 启动脚本与便携 Git 的初始化未通过。部分通过项依赖额外运行库、兼容参数或较早版本。Cygwin、MSYS2、Rustup 只验证了安装器。此表包含 `v0.1.2` 基线与 `main` 修复后的复测结果。
+
+[查看 83 项实测版本与环境要求](docs/plugin-switch.md) · [下载逐步检查结果 JSON](docs/switch-results.json)
+
 ## 常见问题
 
 ### 为什么输入 lsm 只看到一份清单？
@@ -182,6 +200,15 @@ python3 -B tests/release_test.py
 ```
 
 用 `LSM_BIN` 指定自定义构建路径。PowerShell 可运行 `tests/install_release_windows.ps1` 做下载助手离线测试。`tests/install_matrix.py` 会联网下载并执行上游程序，建议在独立测试环境中运行。示例及参数见 `python3 tests/install_matrix.py --help`。
+
+实测一对版本时，在 `--only` 后写 `插件ID@版本A,版本B`。下面的命令会在临时目录内依次选用 Node.js 22、20、22。每一步都检查当前选择、安装清单、可执行文件路径和实际运行结果。退出时移除临时目录，保留三条 JSONL 记录。
+
+```sh
+cargo build --locked
+python3 tests/install_matrix.py small --bin target/debug/lsm --only node@22.14.0,20.19.0 --output node-cycle.jsonl
+```
+
+Windows 使用 `python` 或 `py -3`，将二进制路径改为 `target\debug\lsm.exe`。输出文件按次追加。
 
 </details>
 

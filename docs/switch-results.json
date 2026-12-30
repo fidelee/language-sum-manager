@@ -1,0 +1,6205 @@
+{
+  "scope": {
+    "linux": "Debian 13.8 x64 (QEMU)",
+    "windows": "Windows x64 binaries (Wine 11.0 on macOS, Rosetta)"
+  },
+  "summary": {
+    "linux": {
+      "checked": 83,
+      "noPackage": 4,
+      "switched": 79,
+      "launched": 79
+    },
+    "windows": {
+      "checked": 83,
+      "noPackage": 1,
+      "switched": 82,
+      "launched": 80
+    }
+  },
+  "plugins": [
+    {
+      "id": "agg",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "1.9.0",
+          "1.8.1"
+        ],
+        "selected": [
+          "1.9.0",
+          "1.8.1",
+          "1.9.0"
+        ],
+        "command": "agg --version",
+        "checks": [
+          {
+            "version": "1.9.0",
+            "path": true,
+            "started": true,
+            "executable": "agg",
+            "verified": true,
+            "sha256": "f111e315cd71056b116302342553dd765b7297579ed511f111d0cedb442aeda6"
+          },
+          {
+            "version": "1.8.1",
+            "path": true,
+            "started": true,
+            "executable": "agg",
+            "verified": true,
+            "sha256": "b2f8c06e14f517bf73a4110c1a28c66353532df32dde87a9c2a3789006b00054"
+          },
+          {
+            "version": "1.9.0",
+            "path": true,
+            "started": true,
+            "executable": "agg"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "1.9.0",
+          "1.8.1"
+        ],
+        "selected": [
+          "1.9.0",
+          "1.8.1",
+          "1.9.0"
+        ],
+        "command": "agg --version",
+        "checks": [
+          {
+            "version": "1.9.0",
+            "path": true,
+            "started": true,
+            "executable": "agg.exe",
+            "verified": true,
+            "sha256": "810baf5506e74ca65d8ed85be3db58791086c8b7b0a17c9018d7fede473f0055"
+          },
+          {
+            "version": "1.8.1",
+            "path": true,
+            "started": true,
+            "executable": "agg.exe",
+            "verified": true,
+            "sha256": "31acc4629c9faab3a2465e5521ef8a2623076e99111f925c005c5673cd46ccc5"
+          },
+          {
+            "version": "1.9.0",
+            "path": true,
+            "started": true,
+            "executable": "agg.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "asciinema",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "0.4.0",
+          "0.3.9"
+        ],
+        "selected": [
+          "0.4.0",
+          "0.3.9",
+          "0.4.0"
+        ],
+        "command": "acast --help",
+        "checks": [
+          {
+            "version": "0.4.0",
+            "path": true,
+            "started": true,
+            "executable": "acast",
+            "verified": false,
+            "sha256": "eb13a86673dad149d0ab1a24206d558a37463a82e7ad2cd572429c8e038183e1"
+          },
+          {
+            "version": "0.3.9",
+            "path": true,
+            "started": true,
+            "executable": "acast",
+            "verified": false,
+            "sha256": "2484e4d2e18b5b7f963d248eb046183c2646c3506a9a8876d2facb84fe0bf75f"
+          },
+          {
+            "version": "0.4.0",
+            "path": true,
+            "started": true,
+            "executable": "acast"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "0.4.0",
+          "0.3.9"
+        ],
+        "selected": [
+          "0.4.0",
+          "0.3.9",
+          "0.4.0"
+        ],
+        "command": "acast --help",
+        "checks": [
+          {
+            "version": "0.4.0",
+            "path": true,
+            "started": true,
+            "executable": "acast.exe",
+            "verified": false,
+            "sha256": "707decdf057e21add955c09ccc4180bc66e84dcf0a8a4c5c10b20c32bde21ed0"
+          },
+          {
+            "version": "0.3.9",
+            "path": true,
+            "started": true,
+            "executable": "windows-amd64/acast.exe",
+            "verified": false,
+            "sha256": "87194ffb0a7ab63764a3b0fb150351a3feff4b33146e9b28c99db5555c22bc71"
+          },
+          {
+            "version": "0.4.0",
+            "path": true,
+            "started": true,
+            "executable": "acast.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bazel",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "9.4.0",
+          "9.3.3"
+        ],
+        "selected": [
+          "9.4.0",
+          "9.3.3",
+          "9.4.0"
+        ],
+        "command": "bazel --version",
+        "checks": [
+          {
+            "version": "9.4.0",
+            "path": true,
+            "started": true,
+            "executable": "bazel",
+            "verified": true,
+            "sha256": "f7d70d1e2a3d34957b5dfe9c6af5951d86067c3ae0da424bbd8418c01fad7685"
+          },
+          {
+            "version": "9.3.3",
+            "path": true,
+            "started": true,
+            "executable": "bazel",
+            "verified": true,
+            "sha256": "24f30faa845410547a4fdeaa8d083e2eb9e95438b996ca76a0102ff8ef171334"
+          },
+          {
+            "version": "9.4.0",
+            "path": true,
+            "started": true,
+            "executable": "bazel"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "9.4.0",
+          "9.3.3"
+        ],
+        "selected": [
+          "9.4.0",
+          "9.3.3",
+          "9.4.0"
+        ],
+        "command": "bazel --version",
+        "checks": [
+          {
+            "version": "9.4.0",
+            "path": true,
+            "started": true,
+            "executable": "bazel.exe",
+            "verified": true,
+            "sha256": "eedf161b141e1ba74122030fc3e2887f704b27020b0a57af9374d85bc0f0240e"
+          },
+          {
+            "version": "9.3.3",
+            "path": true,
+            "started": true,
+            "executable": "bazel.exe",
+            "verified": true,
+            "sha256": "9047d4453819a4215b7f95f97f38d084fc199a62dc961bce2244a4b0c975304b"
+          },
+          {
+            "version": "9.4.0",
+            "path": true,
+            "started": true,
+            "executable": "bazel.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bun",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "1.5.0",
+          "1.4.5"
+        ],
+        "selected": [
+          "1.5.0",
+          "1.4.5",
+          "1.5.0"
+        ],
+        "command": "bun --version",
+        "checks": [
+          {
+            "version": "1.5.0",
+            "path": true,
+            "started": true,
+            "executable": "bun-linux-x64-baseline/bun",
+            "verified": true,
+            "sha256": "95e57eecbe15d4570b0353bad0e9eee33656c8a4e533aee867781adbe2da701d"
+          },
+          {
+            "version": "1.4.5",
+            "path": true,
+            "started": true,
+            "executable": "bun-linux-x64-baseline/bun",
+            "verified": true,
+            "sha256": "dcb23a18a1c2fff12d57bcef696dbbb42eb67fde29f43816ecb595459a24c463"
+          },
+          {
+            "version": "1.5.0",
+            "path": true,
+            "started": true,
+            "executable": "bun-linux-x64-baseline/bun"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "1.5.0",
+          "1.4.5"
+        ],
+        "selected": [
+          "1.5.0",
+          "1.4.5",
+          "1.5.0"
+        ],
+        "command": "bun --version",
+        "checks": [
+          {
+            "version": "1.5.0",
+            "path": true,
+            "started": true,
+            "executable": "bun-windows-x64-baseline/bun.exe",
+            "verified": true,
+            "sha256": "b6f2774ac46a886adfc51882b1246fb2bc7ea54eda23de045877c09c65990238"
+          },
+          {
+            "version": "1.4.5",
+            "path": true,
+            "started": true,
+            "executable": "bun-windows-x64-baseline/bun.exe",
+            "verified": true,
+            "sha256": "3c081c73865e7a3453a9d514cc2ba3d699880621bcf67bb17241ff5194cb1d4b"
+          },
+          {
+            "version": "1.5.0",
+            "path": true,
+            "started": true,
+            "executable": "bun-windows-x64-baseline/bun.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cangjie",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "1.3.0-alpha.20261220001009",
+          "1.3.0-alpha.20261219001009"
+        ],
+        "selected": [
+          "1.3.0-alpha.20261220001009",
+          "1.3.0-alpha.20261219001009",
+          "1.3.0-alpha.20261220001009"
+        ],
+        "command": "cjc -v",
+        "checks": [
+          {
+            "version": "1.3.0-alpha.20261220001009",
+            "path": true,
+            "started": true,
+            "executable": "cangjie/bin/cjc",
+            "verified": true,
+            "sha256": "3153cb152968650e19e8b70b665e5f6a12e2e4f7a670f510d13a2ebd3aa4de3f"
+          },
+          {
+            "version": "1.3.0-alpha.20261219001009",
+            "path": true,
+            "started": true,
+            "executable": "cangjie/bin/cjc",
+            "verified": true,
+            "sha256": "80bb92a20bad7babe851dee45d5eafed1c3f76c28ef85edbb62aa2afc9ee1830"
+          },
+          {
+            "version": "1.3.0-alpha.20261220001009",
+            "path": true,
+            "started": true,
+            "executable": "cangjie/bin/cjc"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "1.3.0-alpha.20261220001009",
+          "1.3.0-alpha.20261219001009"
+        ],
+        "selected": [
+          "1.3.0-alpha.20261220001009",
+          "1.3.0-alpha.20261219001009",
+          "1.3.0-alpha.20261220001009"
+        ],
+        "command": "cjc -v",
+        "checks": [
+          {
+            "version": "1.3.0-alpha.20261220001009",
+            "path": true,
+            "started": true,
+            "executable": "cangjie/bin/cjc.exe",
+            "verified": true,
+            "sha256": "207ec6201e7133c3b626ded6d3a232b457b6289570561742e8ec2388d85b2703"
+          },
+          {
+            "version": "1.3.0-alpha.20261219001009",
+            "path": true,
+            "started": true,
+            "executable": "cangjie/bin/cjc.exe",
+            "verified": true,
+            "sha256": "5c46853bd1085f8713b307f733cf099b4c2e367330f14bf144315b2316e18943"
+          },
+          {
+            "version": "1.3.0-alpha.20261220001009",
+            "path": true,
+            "started": true,
+            "executable": "cangjie/bin/cjc.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "clang",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "23.1.7",
+          "23.1.6"
+        ],
+        "selected": [
+          "23.1.7",
+          "23.1.6",
+          "23.1.7"
+        ],
+        "command": "clang --version",
+        "checks": [
+          {
+            "version": "23.1.7",
+            "path": true,
+            "started": true,
+            "executable": "bin/clang",
+            "verified": true
+          },
+          {
+            "version": "23.1.6",
+            "path": true,
+            "started": true,
+            "executable": "bin/clang",
+            "verified": true
+          },
+          {
+            "version": "23.1.7",
+            "path": true,
+            "started": true,
+            "executable": "bin/clang"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "23.1.7",
+          "23.1.6"
+        ],
+        "selected": [
+          "23.1.7",
+          "23.1.6",
+          "23.1.7"
+        ],
+        "command": "clang --version",
+        "checks": [
+          {
+            "version": "23.1.7",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/clang.exe",
+            "verified": true
+          },
+          {
+            "version": "23.1.6",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/clang.exe",
+            "verified": true
+          },
+          {
+            "version": "23.1.7",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/clang.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "clojure",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "1.12.8.1691",
+          "1.12.8.1686"
+        ],
+        "selected": [
+          "1.12.8.1691",
+          "1.12.8.1686",
+          "1.12.8.1691"
+        ],
+        "command": "clojure -Sdescribe",
+        "checks": [
+          {
+            "version": "1.12.8.1691",
+            "path": true,
+            "started": true,
+            "executable": "clojure-tools/bin/clojure",
+            "verified": true,
+            "sha256": "73ca623357c1c55f1859b6e57bda9470d54589e406a82cbea378f3b1605c6316"
+          },
+          {
+            "version": "1.12.8.1686",
+            "path": true,
+            "started": true,
+            "executable": "clojure-tools/bin/clojure",
+            "verified": true,
+            "sha256": "0615476c9e4f36212169653b7023a9a9703133c32c98d386b187bfb0c8f8d059"
+          },
+          {
+            "version": "1.12.8.1691",
+            "path": true,
+            "started": true,
+            "executable": "clojure-tools/bin/clojure"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "1.12.8.1691",
+          "1.12.8.1686"
+        ],
+        "selected": [
+          "1.12.8.1691",
+          "1.12.8.1686",
+          "1.12.8.1691"
+        ],
+        "command": "clojure.cmd --version",
+        "checks": [
+          {
+            "version": "1.12.8.1691",
+            "path": true,
+            "started": true,
+            "executable": "ClojureTools/clojure.cmd",
+            "verified": true,
+            "sha256": "087ddda076ef59f39d41658eacc50507108515ae7fbd33f6768805cb42176822"
+          },
+          {
+            "version": "1.12.8.1686",
+            "path": true,
+            "started": true,
+            "executable": "ClojureTools/clojure.cmd",
+            "verified": true,
+            "sha256": "d54786e7bcf8c2980929e52b4145b06b3a3a502d2bbe30df3522424893a60c8a"
+          },
+          {
+            "version": "1.12.8.1691",
+            "path": true,
+            "started": true,
+            "executable": "ClojureTools/clojure.cmd",
+            "verified": true,
+            "sha256": "087ddda076ef59f39d41658eacc50507108515ae7fbd33f6768805cb42176822"
+          }
+        ],
+        "note": "使用 Windows 版 PowerShell 7.4.22，执行 clojure.cmd --version。"
+      }
+    },
+    {
+      "id": "cmake",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "4.5.2",
+          "4.5.1"
+        ],
+        "selected": [
+          "4.5.2",
+          "4.5.1",
+          "4.5.2"
+        ],
+        "command": "cmake --version",
+        "checks": [
+          {
+            "version": "4.5.2",
+            "path": true,
+            "started": true,
+            "executable": "cmake-4.5.2-linux-x86_64/bin/cmake",
+            "verified": true,
+            "sha256": "0a00a79ae6bf9f829d9b88a9b1a770db7a5d6fc188cc18cdec698916ec9c257a"
+          },
+          {
+            "version": "4.5.1",
+            "path": true,
+            "started": true,
+            "executable": "cmake-4.5.1-linux-x86_64/bin/cmake",
+            "verified": true,
+            "sha256": "83b71181fb62b4fe8f26067a9321448572e7a43bd04ff6c7f54a24c33698f16d"
+          },
+          {
+            "version": "4.5.2",
+            "path": true,
+            "started": true,
+            "executable": "cmake-4.5.2-linux-x86_64/bin/cmake"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "4.5.2",
+          "4.5.1"
+        ],
+        "selected": [
+          "4.5.2",
+          "4.5.1",
+          "4.5.2"
+        ],
+        "command": "cmake --version",
+        "checks": [
+          {
+            "version": "4.5.2",
+            "path": true,
+            "started": true,
+            "executable": "cmake-4.5.2-windows-x86_64/bin/cmake.exe",
+            "verified": true,
+            "sha256": "146cb18047db605762c0ac1297fc52236d6d03ac0b866a40bbd680534d96d01d"
+          },
+          {
+            "version": "4.5.1",
+            "path": true,
+            "started": true,
+            "executable": "cmake-4.5.1-windows-x86_64/bin/cmake.exe",
+            "verified": true,
+            "sha256": "bfe6eadb245dc8213e0d3feea316b520cb2aae92f5667ffd76059ba6b05c430c"
+          },
+          {
+            "version": "4.5.2",
+            "path": true,
+            "started": true,
+            "executable": "cmake-4.5.2-windows-x86_64/bin/cmake.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "codon",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "0.20.9",
+          "0.20.8"
+        ],
+        "selected": [
+          "0.20.9",
+          "0.20.8",
+          "0.20.9"
+        ],
+        "command": "codon --version",
+        "checks": [
+          {
+            "version": "0.20.9",
+            "path": true,
+            "started": true,
+            "executable": "codon-deploy-manylinux2014-x86_64/bin/codon",
+            "verified": true,
+            "sha256": "52435d062ff0cc06bc3a38895930687821add87fe874a6f7e7d8bc4bc4bc92d5"
+          },
+          {
+            "version": "0.20.8",
+            "path": true,
+            "started": true,
+            "executable": "codon-deploy-manylinux2014-x86_64/bin/codon",
+            "verified": true,
+            "sha256": "3f1d1bed08dc35762a7a959adef02ad20d4ce5672aef758f3e898258d3d31d36"
+          },
+          {
+            "version": "0.20.9",
+            "path": true,
+            "started": true,
+            "executable": "codon-deploy-manylinux2014-x86_64/bin/codon"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "0.20.9",
+          "0.20.8"
+        ],
+        "selected": [
+          "0.20.9",
+          "0.20.8",
+          "0.20.9"
+        ],
+        "command": "codon --version",
+        "checks": [
+          {
+            "version": "0.20.9",
+            "path": true,
+            "started": true,
+            "executable": "codon-deploy/bin/codon.exe",
+            "verified": true,
+            "sha256": "e7261281d0d33481d2dcadeca8d25dbc0046a9067dc388946e4d7fc45f314ebd"
+          },
+          {
+            "version": "0.20.8",
+            "path": true,
+            "started": true,
+            "executable": "codon-deploy/bin/codon.exe",
+            "verified": true,
+            "sha256": "34aa47db4a4f05bce3a14ba08fcad8cc73587c87f546e5f02f0e9af789696010"
+          },
+          {
+            "version": "0.20.9",
+            "path": true,
+            "started": true,
+            "executable": "codon-deploy/bin/codon.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "coursier",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "2.1.27",
+          "2.1.26"
+        ],
+        "selected": [
+          "2.1.27",
+          "2.1.26",
+          "2.1.27"
+        ],
+        "command": "cs version",
+        "checks": [
+          {
+            "version": "2.1.27",
+            "path": true,
+            "started": true,
+            "executable": "cs-x86_64-pc-linux-sdk/bin/cs",
+            "verified": true,
+            "sha256": "ce1f1ff775d7f7c23d89c3d55fd739a3195be916136870336868f909f47e5ea7"
+          },
+          {
+            "version": "2.1.26",
+            "path": true,
+            "started": true,
+            "executable": "cs-x86_64-pc-linux-sdk/bin/cs",
+            "verified": true,
+            "sha256": "d4edbf89acb78880b1d08fbce33d46b916b9137f9da8ff5ec4835ff18eaeae62"
+          },
+          {
+            "version": "2.1.27",
+            "path": true,
+            "started": true,
+            "executable": "cs-x86_64-pc-linux-sdk/bin/cs"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "2.1.9",
+          "2.1.8"
+        ],
+        "selected": [
+          "2.1.9",
+          "2.1.8",
+          "2.1.9"
+        ],
+        "command": "cs version",
+        "checks": [
+          {
+            "version": "2.1.9",
+            "path": true,
+            "started": true,
+            "executable": "cs-x86_64-pc-win32-sdk/bin/cs.exe",
+            "verified": false,
+            "sha256": "dad3f1cb1e18492b5e3b25d884542aedf36566822ac9583ac7547708a2c4d1cd"
+          },
+          {
+            "version": "2.1.8",
+            "path": true,
+            "started": true,
+            "executable": "cs-x86_64-pc-win32-sdk/bin/cs.exe",
+            "verified": false,
+            "sha256": "3ce0034ce59643b89581acc6e2287f41856306328c79c21dd40ef8b639a8b2f5"
+          },
+          {
+            "version": "2.1.9",
+            "path": true,
+            "started": true,
+            "executable": "cs-x86_64-pc-win32-sdk/bin/cs.exe"
+          }
+        ],
+        "note": "2.1.26 和 2.1.27 所需 CPU 指令在当前 Wine / Rosetta 下不全，改测表内版本。"
+      }
+    },
+    {
+      "id": "crystal",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "1.22.3",
+          "1.22.2"
+        ],
+        "selected": [
+          "1.22.3",
+          "1.22.2",
+          "1.22.3"
+        ],
+        "command": "crystal --version",
+        "checks": [
+          {
+            "version": "1.22.3",
+            "path": true,
+            "started": true,
+            "executable": "crystal-1.22.3-1/bin/crystal",
+            "verified": true,
+            "sha256": "a4dafcc638cb4581c77d711180f1116a9f41b420c071b7fc61cdc35381546ab5"
+          },
+          {
+            "version": "1.22.2",
+            "path": true,
+            "started": true,
+            "executable": "crystal-1.22.2-1/bin/crystal",
+            "verified": true,
+            "sha256": "0494f6ceeed73d1f7165499b9608ed9e32aba6d34bb0eb1d0db88916b3aa426b"
+          },
+          {
+            "version": "1.22.3",
+            "path": true,
+            "started": true,
+            "executable": "crystal-1.22.3-1/bin/crystal"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "1.22.3",
+          "1.22.2"
+        ],
+        "selected": [
+          "1.22.3",
+          "1.22.2",
+          "1.22.3"
+        ],
+        "command": "crystal --version",
+        "checks": [
+          {
+            "version": "1.22.3",
+            "path": true,
+            "started": true,
+            "executable": "crystal.exe",
+            "verified": true,
+            "sha256": "23342bbff1c60ec3cf4e2ffb0111fb842d5de71a0d7706f8df62985d709b7b78"
+          },
+          {
+            "version": "1.22.2",
+            "path": true,
+            "started": true,
+            "executable": "crystal.exe",
+            "verified": true,
+            "sha256": "0d9d7202d3fd3f95712a6137d0e5f3c866408ef65339acbb3d6c3a9dc2623fd1"
+          },
+          {
+            "version": "1.22.3",
+            "path": true,
+            "started": true,
+            "executable": "crystal.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cygwin",
+      "linux": {
+        "status": "no-package"
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "2.941",
+          "2.940"
+        ],
+        "selected": [
+          "2.941",
+          "2.940",
+          "2.941"
+        ],
+        "command": "setup-x86_64 --help",
+        "checks": [
+          {
+            "version": "2.941",
+            "path": true,
+            "started": true,
+            "executable": "setup-x86_64.exe",
+            "verified": false,
+            "sha256": "9d31ffc08b14eaaf5ddf15799a934f6bc1be3d87ed986736cb1980c508ed9502"
+          },
+          {
+            "version": "2.940",
+            "path": true,
+            "started": true,
+            "executable": "setup-x86_64.exe",
+            "verified": false,
+            "sha256": "39a89ee0017681c43cd9d676937f9f87e44c04133180c8a66213824cda71bc54"
+          },
+          {
+            "version": "2.941",
+            "path": true,
+            "started": true,
+            "executable": "setup-x86_64.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "deno",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "2.9.10",
+          "2.9.9"
+        ],
+        "selected": [
+          "2.9.10",
+          "2.9.9",
+          "2.9.10"
+        ],
+        "command": "deno --version",
+        "checks": [
+          {
+            "version": "2.9.10",
+            "path": true,
+            "started": true,
+            "executable": "deno",
+            "verified": true,
+            "sha256": "8ce63c0f2940d01c56d01c24669876398f2308ace98791f0648e882e09cb2b63"
+          },
+          {
+            "version": "2.9.9",
+            "path": true,
+            "started": true,
+            "executable": "deno",
+            "verified": true,
+            "sha256": "96d071a7efe3104f3aab665ea4cfd7be8268a9b0e1ecdb4648b0108da91dd909"
+          },
+          {
+            "version": "2.9.10",
+            "path": true,
+            "started": true,
+            "executable": "deno"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "2.9.10",
+          "2.9.9"
+        ],
+        "selected": [
+          "2.9.10",
+          "2.9.9",
+          "2.9.10"
+        ],
+        "command": "deno --version",
+        "checks": [
+          {
+            "version": "2.9.10",
+            "path": true,
+            "started": true,
+            "executable": "deno.exe",
+            "verified": true,
+            "sha256": "a450f28de01bcad49005eb4a1963883e871c19a0a1f642292882e5d079f3482d"
+          },
+          {
+            "version": "2.9.9",
+            "path": true,
+            "started": true,
+            "executable": "deno.exe",
+            "verified": true,
+            "sha256": "efdeb5d780faba02b4af2dddaaae6b360c188f97f0e43774df56e0240b7aeade"
+          },
+          {
+            "version": "2.9.10",
+            "path": true,
+            "started": true,
+            "executable": "deno.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dlang",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "2.114.0",
+          "2.113.1"
+        ],
+        "selected": [
+          "2.114.0",
+          "2.113.1",
+          "2.114.0"
+        ],
+        "command": "dmd --version",
+        "checks": [
+          {
+            "version": "2.114.0",
+            "path": true,
+            "started": true,
+            "executable": "dmd2/linux/bin64/dmd",
+            "verified": false,
+            "sha256": "9bf481ccf099e56d2acbde45fdcab8bcad86d7e134ad1fd1faa8e00b807e13e9"
+          },
+          {
+            "version": "2.113.1",
+            "path": true,
+            "started": true,
+            "executable": "dmd2/linux/bin64/dmd",
+            "verified": false,
+            "sha256": "12f575c7f037ecea1adbee0bbe4fee72b876cbbd080536ee4ebc8f61961bc0b7"
+          },
+          {
+            "version": "2.114.0",
+            "path": true,
+            "started": true,
+            "executable": "dmd2/linux/bin64/dmd"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "2.114.0",
+          "2.113.1"
+        ],
+        "selected": [
+          "2.114.0",
+          "2.113.1",
+          "2.114.0"
+        ],
+        "command": "dmd --version",
+        "checks": [
+          {
+            "version": "2.114.0",
+            "path": true,
+            "started": true,
+            "executable": "dmd2/windows/bin64/dmd.exe",
+            "verified": false,
+            "sha256": "e9f3664d070e2465e09e8e00979c9c4c136c7fff7ca94d73f6768aec50e7b4c1"
+          },
+          {
+            "version": "2.113.1",
+            "path": true,
+            "started": true,
+            "executable": "dmd2/windows/bin64/dmd.exe",
+            "verified": false,
+            "sha256": "b5aa9582da6be3bb87a804f95bb230460aa5763d52a56665e27d30482f0c236f"
+          },
+          {
+            "version": "2.114.0",
+            "path": true,
+            "started": true,
+            "executable": "dmd2/windows/bin64/dmd.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dotnet",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "10.0.405",
+          "10.0.404"
+        ],
+        "selected": [
+          "10.0.405",
+          "10.0.404",
+          "10.0.405"
+        ],
+        "command": "dotnet --version",
+        "checks": [
+          {
+            "version": "10.0.405",
+            "path": true,
+            "started": true,
+            "executable": "dotnet",
+            "verified": false,
+            "sha256": "503f51433c556f1e9c7dacfd2f30d0c77fa4a4d0d9fb0d80859255a15f7fd56f",
+            "sha512": "04194d97c08e371b9a91fa0617ad23dc6b228d3f7c776201c01af1433d569f95f3f30c88c6617c3bbc70f54eb8b4c4333a8b02bdb3ec80fb684dce54e2a37da5",
+            "sha512CheckedBy": "external"
+          },
+          {
+            "version": "10.0.404",
+            "path": true,
+            "started": true,
+            "executable": "dotnet",
+            "verified": false,
+            "sha256": "c0610757a818fde4b960d27a0ac421f273068a05dc5ec7abafc01dbf84e9cb4d",
+            "sha512": "577d0eb17fec33d029104c5c63a1ab0accc3e28776274abef2218dbac5af18d2109b5406d26b31d76f5c245215e3ba0926a94c20246c672c41847c9e1eb1dc50",
+            "sha512CheckedBy": "external"
+          },
+          {
+            "version": "10.0.405",
+            "path": true,
+            "started": true,
+            "executable": "dotnet"
+          }
+        ],
+        "note": "由 Linux lsm 下载、安装和切换。使用微软官方 Blob 直链，另行比对官方 SHA-512 成功，测试构建的安装清单仍保留 verified=false。"
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "10.0.405",
+          "10.0.404"
+        ],
+        "selected": [
+          "10.0.405",
+          "10.0.404",
+          "10.0.405"
+        ],
+        "command": "dotnet --version",
+        "checks": [
+          {
+            "version": "10.0.405",
+            "path": true,
+            "started": true,
+            "executable": "dotnet.exe",
+            "verified": true,
+            "sha256": "d88229e853e254122027af63a802d62bbc70e3e83779b1a7adfebb00def9c794",
+            "sha512": "0f6f74b00a3a610520f722ae54ef00fdd5039df797eae23f42ed705a0d7d156759ca4aedbf888f5039d60d75e9a547e330e03e3f73a567a06c519fb09237c282",
+            "sha512CheckedBy": "lsm"
+          },
+          {
+            "version": "10.0.404",
+            "path": true,
+            "started": true,
+            "executable": "dotnet.exe",
+            "verified": true,
+            "sha256": "f94f02eb8451605a893164bbd9c14e7f00ac8914c370c322822e6ac91b106bcc",
+            "sha512": "330ddd2665b43cd2e428216a0d8ea1ac7bb19b5434fdc530e62010dc3b52823a620bf95489d628e1ed6f5122401793ee4887cca4a019122361a1231497f632ee",
+            "sha512CheckedBy": "lsm"
+          },
+          {
+            "version": "10.0.405",
+            "path": true,
+            "started": true,
+            "executable": "dotnet.exe"
+          }
+        ],
+        "note": "Windows 修复构建使用微软官方 Blob 下载并由 lsm 核验微软发布的 SHA-512。在 Wine 中为 .NET 和 Garnet 启用内置 mscoree。"
+      }
+    },
+    {
+      "id": "elixir",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "1.21-latest",
+          "1.20.5"
+        ],
+        "selected": [
+          "1.21-latest",
+          "1.20.5",
+          "1.21-latest"
+        ],
+        "command": "elixir --version",
+        "checks": [
+          {
+            "version": "1.21-latest",
+            "path": true,
+            "started": true,
+            "executable": "bin/elixir",
+            "verified": true,
+            "sha256": "0170885381835067d2a915f0d5eba20c65b5d3ab723b239174a699fdd42708b9"
+          },
+          {
+            "version": "1.20.5",
+            "path": true,
+            "started": true,
+            "executable": "bin/elixir",
+            "verified": true,
+            "sha256": "f424d6f0bb710a1d4898f2645d8ad6cab3f5eab8d71848c0dda2579d3a8e8a06"
+          },
+          {
+            "version": "1.21-latest",
+            "path": true,
+            "started": true,
+            "executable": "bin/elixir"
+          }
+        ],
+        "note": "1.21-latest 实际输出为候选版。"
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "1.14.5",
+          "1.14.4"
+        ],
+        "selected": [
+          "1.14.5",
+          "1.14.4",
+          "1.14.5"
+        ],
+        "command": "elixir.bat -e IO.puts(System.version())",
+        "checks": [
+          {
+            "version": "1.14.5",
+            "path": true,
+            "started": true,
+            "executable": "bin/elixir.bat",
+            "verified": false,
+            "sha256": "f3b35d9fa61da7e93c9979cb8a08f64a9ce7074aeda66fae994f2a4ea2e4f82e"
+          },
+          {
+            "version": "1.14.4",
+            "path": true,
+            "started": true,
+            "executable": "bin/elixir.bat",
+            "verified": false,
+            "sha256": "a5b7aadfd896e691a6494f9079fcd6f1209adcbd93f2d40e5770d80edc0f33e6"
+          },
+          {
+            "version": "1.14.5",
+            "path": true,
+            "started": true,
+            "executable": "bin/elixir.bat"
+          }
+        ],
+        "note": "使用 OTP 25.3.2.21，为测试进程指定当前版本的 ERL_LIBS 并检查模块加载路径。"
+      }
+    },
+    {
+      "id": "erlang",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "29.2.1",
+          "29.2"
+        ],
+        "selected": [
+          "29.2.1",
+          "29.2",
+          "29.2.1"
+        ],
+        "command": "erl -noshell -eval erlang:display(erlang:system_info(otp_release)),halt().",
+        "checks": [
+          {
+            "version": "29.2.1",
+            "path": true,
+            "started": true,
+            "executable": "bin/erl",
+            "verified": true
+          },
+          {
+            "version": "29.2",
+            "path": true,
+            "started": true,
+            "executable": "bin/erl",
+            "verified": true
+          },
+          {
+            "version": "29.2.1",
+            "path": true,
+            "started": true,
+            "executable": "bin/erl"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "25.3.2.21",
+          "25.3.2.20"
+        ],
+        "selected": [
+          "25.3.2.21",
+          "25.3.2.20",
+          "25.3.2.21"
+        ],
+        "command": "erl -noshell -eval erlang:display(erlang:system_info(otp_release)),halt().",
+        "checks": [
+          {
+            "version": "25.3.2.21",
+            "path": true,
+            "started": true,
+            "executable": "bin/erl.exe",
+            "verified": false,
+            "sha256": "81c0a0424b359d44fe7fa775501fb202e5b1b15052ddd9afb9c38e7916a02546"
+          },
+          {
+            "version": "25.3.2.20",
+            "path": true,
+            "started": true,
+            "executable": "bin/erl.exe",
+            "verified": false,
+            "sha256": "c6b4f17c75583a56065f3ce23c26570bce481ce6392b23a099b156d55338e756"
+          },
+          {
+            "version": "25.3.2.21",
+            "path": true,
+            "started": true,
+            "executable": "bin/erl.exe"
+          }
+        ],
+        "note": "OTP 25 的非交互命令正常。另测 OTP 29 的 erl -version 正常，完整命令受 Wine 终端初始化限制。"
+      }
+    },
+    {
+      "id": "fd",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "10.5.2",
+          "10.5.1"
+        ],
+        "selected": [
+          "10.5.2",
+          "10.5.1",
+          "10.5.2"
+        ],
+        "command": "fd --version",
+        "checks": [
+          {
+            "version": "10.5.2",
+            "path": true,
+            "started": true,
+            "executable": "fd-v10.5.2-x86_64-unknown-linux-gnu/fd",
+            "verified": true,
+            "sha256": "985e24041e9ef6e9a38e9e088743405dde23d7220aa96740f091862167d9ff28"
+          },
+          {
+            "version": "10.5.1",
+            "path": true,
+            "started": true,
+            "executable": "fd-v10.5.1-x86_64-unknown-linux-gnu/fd",
+            "verified": true,
+            "sha256": "d0e2b438c8c4946955f05e4cf51452deada8f7ed509e1ccd60235a468622716f"
+          },
+          {
+            "version": "10.5.2",
+            "path": true,
+            "started": true,
+            "executable": "fd-v10.5.2-x86_64-unknown-linux-gnu/fd"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "10.5.2",
+          "10.5.1"
+        ],
+        "selected": [
+          "10.5.2",
+          "10.5.1",
+          "10.5.2"
+        ],
+        "command": "fd --version",
+        "checks": [
+          {
+            "version": "10.5.2",
+            "path": true,
+            "started": true,
+            "executable": "fd-v10.5.2-x86_64-pc-windows-msvc/fd.exe",
+            "verified": true,
+            "sha256": "7edac75ef96b7e9a01ebb251a21ee86ea365a09adcfb865f1ec3346a906153b6"
+          },
+          {
+            "version": "10.5.1",
+            "path": true,
+            "started": true,
+            "executable": "fd-v10.5.1-x86_64-pc-windows-msvc/fd.exe",
+            "verified": true,
+            "sha256": "e52306a600e60b7ba92019c81dc753e6ea6665379d005867d38215ffd14cf5c2"
+          },
+          {
+            "version": "10.5.2",
+            "path": true,
+            "started": true,
+            "executable": "fd-v10.5.2-x86_64-pc-windows-msvc/fd.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ffmpeg",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "9.1.0",
+          "9.0.2"
+        ],
+        "selected": [
+          "9.1.0",
+          "9.0.2",
+          "9.1.0"
+        ],
+        "command": "ffmpeg -version",
+        "checks": [
+          {
+            "version": "9.1.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/ffmpeg",
+            "verified": true
+          },
+          {
+            "version": "9.0.2",
+            "path": true,
+            "started": true,
+            "executable": "bin/ffmpeg",
+            "verified": true
+          },
+          {
+            "version": "9.1.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/ffmpeg"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "9.1.0",
+          "9.0.2"
+        ],
+        "selected": [
+          "9.1.0",
+          "9.0.2",
+          "9.1.0"
+        ],
+        "command": "ffmpeg -version",
+        "checks": [
+          {
+            "version": "9.1.0",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/ffmpeg.exe",
+            "verified": true
+          },
+          {
+            "version": "9.0.2",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/ffmpeg.exe",
+            "verified": true
+          },
+          {
+            "version": "9.1.0",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/ffmpeg.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "flutter",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "1.22.6",
+          "1.22.5"
+        ],
+        "selected": [
+          "1.22.6",
+          "1.22.5",
+          "1.22.6"
+        ],
+        "command": "flutter --version --no-version-check",
+        "checks": [
+          {
+            "version": "1.22.6",
+            "path": true,
+            "started": true,
+            "executable": "flutter/bin/flutter",
+            "verified": true,
+            "sha256": "282fc4b9c59a4e98c5e76a934ca804ea868f45b05c6255c85ee1065955dd7fa5"
+          },
+          {
+            "version": "1.22.5",
+            "path": true,
+            "started": true,
+            "executable": "flutter/bin/flutter",
+            "verified": true,
+            "sha256": "4a9624921f1130126c67411443ae1aaa5b1913bbd52adafb71d726c93e9b65b7"
+          },
+          {
+            "version": "1.22.6",
+            "path": true,
+            "started": true,
+            "executable": "flutter/bin/flutter"
+          }
+        ],
+        "note": "等待 Dart 引导完成后，为最小化 Debian 补充 which，三个步骤全部启动成功。"
+      },
+      "windows": {
+        "status": "switched",
+        "requested": [
+          "1.22.6",
+          "1.22.5"
+        ],
+        "selected": [
+          "1.22.6",
+          "1.22.5",
+          "1.22.6"
+        ],
+        "command": "flutter --version --no-version-check",
+        "checks": [
+          {
+            "version": "1.22.6",
+            "path": true,
+            "started": false,
+            "executable": "flutter/bin/flutter.bat",
+            "verified": true,
+            "sha256": "8a1bb036c8495c768b6d94855dcc4f603c7b1a76dceb70a15b2c48e0c9853ef3"
+          },
+          {
+            "version": "1.22.5",
+            "path": true,
+            "started": false,
+            "executable": "flutter/bin/flutter.bat",
+            "verified": true,
+            "sha256": "84f28062f15362934b9f427bb3312a010443f4ce663af465edf80be8a7099b8d"
+          },
+          {
+            "version": "1.22.6",
+            "path": true,
+            "started": false,
+            "executable": "flutter/bin/flutter.bat"
+          }
+        ],
+        "note": "切换时已逐次读出所选 SDK 版本。Wine where /q 无法查找 Git，补充兼容性测试仍卡在批处理文件锁。"
+      }
+    },
+    {
+      "id": "fzf",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "0.77.0",
+          "0.76.0"
+        ],
+        "selected": [
+          "0.77.0",
+          "0.76.0",
+          "0.77.0"
+        ],
+        "command": "fzf --version",
+        "checks": [
+          {
+            "version": "0.77.0",
+            "path": true,
+            "started": true,
+            "executable": "fzf",
+            "verified": true,
+            "sha256": "20d43040c0e5f188a0c7b24590dd77b7a8ad511dadd37407312ecbdeb7a28831"
+          },
+          {
+            "version": "0.76.0",
+            "path": true,
+            "started": true,
+            "executable": "fzf",
+            "verified": true,
+            "sha256": "7eb7b8db41cd3d996979cc816e79221613aa841ab895943b4156fca44177d4a5"
+          },
+          {
+            "version": "0.77.0",
+            "path": true,
+            "started": true,
+            "executable": "fzf"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "0.77.0",
+          "0.76.0"
+        ],
+        "selected": [
+          "0.77.0",
+          "0.76.0",
+          "0.77.0"
+        ],
+        "command": "fzf --version",
+        "checks": [
+          {
+            "version": "0.77.0",
+            "path": true,
+            "started": true,
+            "executable": "fzf.exe",
+            "verified": true,
+            "sha256": "1b2336e0bc52dad38772a1139f6fdd902cf8bd660f2fd0a955e4c504029b4dfc"
+          },
+          {
+            "version": "0.76.0",
+            "path": true,
+            "started": true,
+            "executable": "fzf.exe",
+            "verified": true,
+            "sha256": "5d6a8aa923a912ca29e06e954387f7fae12db33e65d8b3600e370c2657763c42"
+          },
+          {
+            "version": "0.77.0",
+            "path": true,
+            "started": true,
+            "executable": "fzf.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "garnet",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "2.2.15",
+          "2.2.14"
+        ],
+        "selected": [
+          "2.2.15",
+          "2.2.14",
+          "2.2.15"
+        ],
+        "command": "GarnetServer --help",
+        "checks": [
+          {
+            "version": "2.2.15",
+            "path": true,
+            "started": true,
+            "executable": "net10.0/GarnetServer",
+            "verified": true,
+            "sha256": "ba1628b89efc755395e2a98293ef37cc398d4b9074de25dbaf8a33eb6fa095e9"
+          },
+          {
+            "version": "2.2.14",
+            "path": true,
+            "started": true,
+            "executable": "net10.0/GarnetServer",
+            "verified": true,
+            "sha256": "b794cd59438d96d493f168af6514a1cc2cf101774aeb08f8be7818110dad6897"
+          },
+          {
+            "version": "2.2.15",
+            "path": true,
+            "started": true,
+            "executable": "net10.0/GarnetServer"
+          }
+        ],
+        "note": "使用 .NET SDK 10.0.405。"
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "2.2.15",
+          "2.2.14"
+        ],
+        "selected": [
+          "2.2.15",
+          "2.2.14",
+          "2.2.15"
+        ],
+        "command": "GarnetServer --help",
+        "checks": [
+          {
+            "version": "2.2.15",
+            "path": true,
+            "started": true,
+            "executable": "net10.0/GarnetServer.exe",
+            "verified": true,
+            "sha256": "4edb21afc42d036b2e7feca27e982377988097428e32d0cdf300c07ca822d42a"
+          },
+          {
+            "version": "2.2.14",
+            "path": true,
+            "started": true,
+            "executable": "net10.0/GarnetServer.exe",
+            "verified": true,
+            "sha256": "8d7a99ab34fce4ecdb6c63b54db03407fd442ac083514c752fe98328897e384a"
+          },
+          {
+            "version": "2.2.15",
+            "path": true,
+            "started": true,
+            "executable": "net10.0/GarnetServer.exe"
+          }
+        ],
+        "note": "使用 .NET SDK 10.0.405。Wine 进程启用内置 mscoree。"
+      }
+    },
+    {
+      "id": "gcc",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "16.2.0",
+          "16.1.0"
+        ],
+        "selected": [
+          "16.2.0",
+          "16.1.0",
+          "16.2.0"
+        ],
+        "command": "gcc --version",
+        "checks": [
+          {
+            "version": "16.2.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/gcc",
+            "verified": true
+          },
+          {
+            "version": "16.1.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/gcc",
+            "verified": true
+          },
+          {
+            "version": "16.2.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/gcc"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "16.2.0",
+          "16.1.0"
+        ],
+        "selected": [
+          "16.2.0",
+          "16.1.0",
+          "16.2.0"
+        ],
+        "command": "gcc --version",
+        "checks": [
+          {
+            "version": "16.2.0",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/gcc.exe",
+            "verified": true
+          },
+          {
+            "version": "16.1.0",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/gcc.exe",
+            "verified": true
+          },
+          {
+            "version": "16.2.0",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/gcc.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "git-win",
+      "linux": {
+        "status": "no-package"
+      },
+      "windows": {
+        "status": "switched",
+        "requested": [
+          "2.56.1.windows.2",
+          "2.56.1.windows.1"
+        ],
+        "selected": [
+          "2.56.1.windows.2",
+          "2.56.1.windows.1",
+          "2.56.1.windows.2"
+        ],
+        "command": "git --version",
+        "checks": [
+          {
+            "version": "2.56.1.windows.2",
+            "path": false,
+            "started": false,
+            "verified": true,
+            "sha256": "61c3b2828a05e801c8b0f70abfd6df3d8af8c25dfd117d96aadb28f6f326f391"
+          },
+          {
+            "version": "2.56.1.windows.1",
+            "path": false,
+            "started": false,
+            "verified": true,
+            "sha256": "9dd04a608ceb5f6ab32a73709e0ecb159d211da71b697c45ff81f6dd0c6b49c7"
+          },
+          {
+            "version": "2.56.1.windows.2",
+            "path": true,
+            "started": false
+          }
+        ],
+        "note": "已下载并切换两个校验通过的 PortableGit 包。setup 在 Wine 内超时，未生成可用的受管 Git 环境。"
+      }
+    },
+    {
+      "id": "github-cli",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "2.108.0",
+          "2.107.0"
+        ],
+        "selected": [
+          "2.108.0",
+          "2.107.0",
+          "2.108.0"
+        ],
+        "command": "gh --version",
+        "checks": [
+          {
+            "version": "2.108.0",
+            "path": true,
+            "started": true,
+            "executable": "gh_2.108.0_linux_amd64/bin/gh",
+            "verified": true,
+            "sha256": "09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f691e"
+          },
+          {
+            "version": "2.107.0",
+            "path": true,
+            "started": true,
+            "executable": "gh_2.107.0_linux_amd64/bin/gh",
+            "verified": true,
+            "sha256": "3ff57ee1d323cf8ccb836f8fa4e59b9490aec0ebf596478e90f2ddd796bbb270"
+          },
+          {
+            "version": "2.108.0",
+            "path": true,
+            "started": true,
+            "executable": "gh_2.108.0_linux_amd64/bin/gh"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "2.108.0",
+          "2.107.0"
+        ],
+        "selected": [
+          "2.108.0",
+          "2.107.0",
+          "2.108.0"
+        ],
+        "command": "gh --version",
+        "checks": [
+          {
+            "version": "2.108.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/gh.exe",
+            "verified": true,
+            "sha256": "fbf16c540c4c167fd0b55da15e52cd62ee47a36bdb54e3092583699eff301ef7"
+          },
+          {
+            "version": "2.107.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/gh.exe",
+            "verified": true,
+            "sha256": "c3614688f33174151507c695fecdcf6cb66455106a6c6bcd765d6b1ef71c2135"
+          },
+          {
+            "version": "2.108.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/gh.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gleam",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "1.19.2",
+          "1.19.1"
+        ],
+        "selected": [
+          "1.19.2",
+          "1.19.1",
+          "1.19.2"
+        ],
+        "command": "gleam --version",
+        "checks": [
+          {
+            "version": "1.19.2",
+            "path": true,
+            "started": true,
+            "executable": "gleam",
+            "verified": true,
+            "sha256": "2ba2afb66ca9f6dcc01a4a6e9169b6942963bad6483bec9571ddc078cfe6f41f"
+          },
+          {
+            "version": "1.19.1",
+            "path": true,
+            "started": true,
+            "executable": "gleam",
+            "verified": true,
+            "sha256": "221bff0758372aae76cfe440b7445f9f5c7ea67947297b1112115c798fd18385"
+          },
+          {
+            "version": "1.19.2",
+            "path": true,
+            "started": true,
+            "executable": "gleam"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "1.19.2",
+          "1.19.1"
+        ],
+        "selected": [
+          "1.19.2",
+          "1.19.1",
+          "1.19.2"
+        ],
+        "command": "gleam --version",
+        "checks": [
+          {
+            "version": "1.19.2",
+            "path": true,
+            "started": true,
+            "executable": "gleam.exe",
+            "verified": true,
+            "sha256": "21744a7fb040f64142c1b45b7a0149bf2c46b4aa46b435abd35848f9821ce729"
+          },
+          {
+            "version": "1.19.1",
+            "path": true,
+            "started": true,
+            "executable": "gleam.exe",
+            "verified": true,
+            "sha256": "b55d187912fe1e6938990343171f31318635dca52772679cbec438775e01df65"
+          },
+          {
+            "version": "1.19.2",
+            "path": true,
+            "started": true,
+            "executable": "gleam.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "go",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "1.27.5",
+          "1.27.4"
+        ],
+        "selected": [
+          "1.27.5",
+          "1.27.4",
+          "1.27.5"
+        ],
+        "command": "go version",
+        "checks": [
+          {
+            "version": "1.27.5",
+            "path": true,
+            "started": true,
+            "executable": "go/bin/go",
+            "verified": true,
+            "sha256": "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91"
+          },
+          {
+            "version": "1.27.4",
+            "path": true,
+            "started": true,
+            "executable": "go/bin/go",
+            "verified": true,
+            "sha256": "7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840"
+          },
+          {
+            "version": "1.27.5",
+            "path": true,
+            "started": true,
+            "executable": "go/bin/go"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "1.27.5",
+          "1.27.4"
+        ],
+        "selected": [
+          "1.27.5",
+          "1.27.4",
+          "1.27.5"
+        ],
+        "command": "go version",
+        "checks": [
+          {
+            "version": "1.27.5",
+            "path": true,
+            "started": true,
+            "executable": "go/bin/go.exe",
+            "verified": true,
+            "sha256": "d32fac0b088b92c35df5c230fd5e8a71f3b68c5196c5c53dd349cbcb989e1847"
+          },
+          {
+            "version": "1.27.4",
+            "path": true,
+            "started": true,
+            "executable": "go/bin/go.exe",
+            "verified": true,
+            "sha256": "178ab98950ac69ab25069307dc6ade79f3816e414cce95b4da166a115cde1e7e"
+          },
+          {
+            "version": "1.27.5",
+            "path": true,
+            "started": true,
+            "executable": "go/bin/go.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "goplus",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "1.8.0",
+          "1.7.5"
+        ],
+        "selected": [
+          "1.8.0",
+          "1.7.5",
+          "1.8.0"
+        ],
+        "command": "xgo version",
+        "checks": [
+          {
+            "version": "1.8.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/xgo",
+            "verified": true,
+            "sha256": "a7dfa467a14ce6a7fd6cf9514f4c6f6647ebaeff9ac07d78c54fa55d936bc8d0"
+          },
+          {
+            "version": "1.7.5",
+            "path": true,
+            "started": true,
+            "executable": "bin/xgo",
+            "verified": true,
+            "sha256": "0664322d7a145af772b291ab4b5a2d8e2045e5645dbd1a90354d4340f6ba9efe"
+          },
+          {
+            "version": "1.8.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/xgo"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "1.8.0",
+          "1.7.5"
+        ],
+        "selected": [
+          "1.8.0",
+          "1.7.5",
+          "1.8.0"
+        ],
+        "command": "xgo version",
+        "checks": [
+          {
+            "version": "1.8.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/xgo.exe",
+            "verified": true,
+            "sha256": "8dfc0f5d2853975c8b84b62e18da067595e199fb2bb96c3763e3d9c1617f5188"
+          },
+          {
+            "version": "1.7.5",
+            "path": true,
+            "started": true,
+            "executable": "bin/xgo.exe",
+            "verified": true,
+            "sha256": "4ab52efa94efaaf3a63dd8478ca9a7cb897ce9967f13f4338a7479ad699887e6"
+          },
+          {
+            "version": "1.8.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/xgo.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gradle",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "9.9.4",
+          "9.9.3"
+        ],
+        "selected": [
+          "9.9.4",
+          "9.9.3",
+          "9.9.4"
+        ],
+        "command": "gradle --version",
+        "checks": [
+          {
+            "version": "9.9.4",
+            "path": true,
+            "started": true,
+            "executable": "gradle-9.9.4/bin/gradle",
+            "verified": true,
+            "sha256": "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b"
+          },
+          {
+            "version": "9.9.3",
+            "path": true,
+            "started": true,
+            "executable": "gradle-9.9.3/bin/gradle",
+            "verified": true,
+            "sha256": "4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b"
+          },
+          {
+            "version": "9.9.4",
+            "path": true,
+            "started": true,
+            "executable": "gradle-9.9.4/bin/gradle"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "9.9.4",
+          "9.9.3"
+        ],
+        "selected": [
+          "9.9.4",
+          "9.9.3",
+          "9.9.4"
+        ],
+        "command": "gradle --version",
+        "checks": [
+          {
+            "version": "9.9.4",
+            "path": true,
+            "started": true,
+            "executable": "gradle-9.9.4/bin/gradle.bat",
+            "verified": true,
+            "sha256": "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b"
+          },
+          {
+            "version": "9.9.3",
+            "path": true,
+            "started": true,
+            "executable": "gradle-9.9.3/bin/gradle.bat",
+            "verified": true,
+            "sha256": "4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b"
+          },
+          {
+            "version": "9.9.4",
+            "path": true,
+            "started": true,
+            "executable": "gradle-9.9.4/bin/gradle.bat"
+          }
+        ]
+      }
+    },
+    {
+      "id": "groovy",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "6.0.2",
+          "6.0.1"
+        ],
+        "selected": [
+          "6.0.2",
+          "6.0.1",
+          "6.0.2"
+        ],
+        "command": "groovy --version",
+        "checks": [
+          {
+            "version": "6.0.2",
+            "path": true,
+            "started": true,
+            "executable": "groovy-6.0.2/bin/groovy",
+            "verified": false,
+            "sha256": "b8556abcdd2b9b397b0ae66ca60a9d6ef4ff8002b62dce4d6083964f29005ad2"
+          },
+          {
+            "version": "6.0.1",
+            "path": true,
+            "started": true,
+            "executable": "groovy-6.0.1/bin/groovy",
+            "verified": false,
+            "sha256": "aa04f3eded7761171c2d4260d352bd72ce742b2b6aa3284e5d531e5355ede881"
+          },
+          {
+            "version": "6.0.2",
+            "path": true,
+            "started": true,
+            "executable": "groovy-6.0.2/bin/groovy"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "6.0.2",
+          "6.0.1"
+        ],
+        "selected": [
+          "6.0.2",
+          "6.0.1",
+          "6.0.2"
+        ],
+        "command": "groovy --version",
+        "checks": [
+          {
+            "version": "6.0.2",
+            "path": true,
+            "started": true,
+            "executable": "groovy-6.0.2/bin/groovy.bat",
+            "verified": false,
+            "sha256": "b8556abcdd2b9b397b0ae66ca60a9d6ef4ff8002b62dce4d6083964f29005ad2"
+          },
+          {
+            "version": "6.0.1",
+            "path": true,
+            "started": true,
+            "executable": "groovy-6.0.1/bin/groovy.bat",
+            "verified": false,
+            "sha256": "aa04f3eded7761171c2d4260d352bd72ce742b2b6aa3284e5d531e5355ede881"
+          },
+          {
+            "version": "6.0.2",
+            "path": true,
+            "started": true,
+            "executable": "groovy-6.0.2/bin/groovy.bat"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gsudo",
+      "linux": {
+        "status": "no-package"
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "2.6.1",
+          "2.6.0"
+        ],
+        "selected": [
+          "2.6.1",
+          "2.6.0",
+          "2.6.1"
+        ],
+        "command": "gsudo --version",
+        "checks": [
+          {
+            "version": "2.6.1",
+            "path": true,
+            "started": true,
+            "executable": "x64/gsudo.exe",
+            "verified": true,
+            "sha256": "21130bf178d7b9891207f00bff56f05b6b363ce9cec7b2d084e45fb12ee51f44"
+          },
+          {
+            "version": "2.6.0",
+            "path": true,
+            "started": true,
+            "executable": "x64/gsudo.exe",
+            "verified": false,
+            "sha256": "fe3e65a43efbebb2abfcf4493ddbea3dcffe5eb2f5d852e355c69b947fad6c95"
+          },
+          {
+            "version": "2.6.1",
+            "path": true,
+            "started": true,
+            "executable": "x64/gsudo.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gxx",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "16.2.0",
+          "16.1.0"
+        ],
+        "selected": [
+          "16.2.0",
+          "16.1.0",
+          "16.2.0"
+        ],
+        "command": "g++ --version",
+        "checks": [
+          {
+            "version": "16.2.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/g++",
+            "verified": true
+          },
+          {
+            "version": "16.1.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/g++",
+            "verified": true
+          },
+          {
+            "version": "16.2.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/g++"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "16.2.0",
+          "16.1.0"
+        ],
+        "selected": [
+          "16.2.0",
+          "16.1.0",
+          "16.2.0"
+        ],
+        "command": "g++ --version",
+        "checks": [
+          {
+            "version": "16.2.0",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/g++.exe",
+            "verified": true
+          },
+          {
+            "version": "16.1.0",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/g++.exe",
+            "verified": true
+          },
+          {
+            "version": "16.2.0",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/g++.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "jdk",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "21.0.13.1+5",
+          "8u514+5"
+        ],
+        "selected": [
+          "21.0.13.1+5",
+          "8u514+5",
+          "21.0.13.1+5"
+        ],
+        "command": "java -version",
+        "checks": [
+          {
+            "version": "21.0.13.1+5",
+            "path": true,
+            "started": true,
+            "executable": "jdk-21.0.13.1/bin/java",
+            "verified": false,
+            "sha256": "ad39d5601f820cd99cf66ec8fc86cf1c504559613805ad18a0d64d4eb30537b5"
+          },
+          {
+            "version": "8u514+5",
+            "path": true,
+            "started": true,
+            "executable": "jdk8u514/bin/java",
+            "verified": false,
+            "sha256": "cc82f9e6cadb5172fc8d3826de1faef0ad283e2c58ea74b1a047f926d1310ac4"
+          },
+          {
+            "version": "21.0.13.1+5",
+            "path": true,
+            "started": true,
+            "executable": "jdk-21.0.13.1/bin/java"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "21.0.13.1+5",
+          "21.0.13.0.3+5"
+        ],
+        "selected": [
+          "21.0.13.1+5",
+          "21.0.13.0.3+5",
+          "21.0.13.1+5"
+        ],
+        "command": "java -version",
+        "checks": [
+          {
+            "version": "21.0.13.1+5",
+            "path": true,
+            "started": true,
+            "executable": "jdk-21.0.13.1/bin/java.exe",
+            "verified": false,
+            "sha256": "b4d68808004778046cf4b8ba45fe141261eca14498a6848fee8f25e85f55cb32"
+          },
+          {
+            "version": "21.0.13.0.3+5",
+            "path": true,
+            "started": true,
+            "executable": "jdk-21.0.13.0.3/bin/java.exe",
+            "verified": false,
+            "sha256": "d810b9ec45ce29a121fac5e60c77cad146929bce9ffdc0f7f0940581d9462abd"
+          },
+          {
+            "version": "21.0.13.1+5",
+            "path": true,
+            "started": true,
+            "executable": "jdk-21.0.13.1/bin/java.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "julia",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "1.6.7",
+          "1.6.6"
+        ],
+        "selected": [
+          "1.6.7",
+          "1.6.6",
+          "1.6.7"
+        ],
+        "command": "julia --version",
+        "checks": [
+          {
+            "version": "1.6.7",
+            "path": true,
+            "started": true,
+            "executable": "julia-1.6.7/bin/julia",
+            "verified": true,
+            "sha256": "6c4522d595e4cbcd00157ac458a72f8aec01757053d2073f99daa39e442b2a36"
+          },
+          {
+            "version": "1.6.6",
+            "path": true,
+            "started": true,
+            "executable": "julia-1.6.6/bin/julia",
+            "verified": true,
+            "sha256": "c25ff71a4242207ab2681a0fcc5df50014e9d99f814e77cacbc5027e20514945"
+          },
+          {
+            "version": "1.6.7",
+            "path": true,
+            "started": true,
+            "executable": "julia-1.6.7/bin/julia"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "1.6.7",
+          "1.6.6"
+        ],
+        "selected": [
+          "1.6.7",
+          "1.6.6",
+          "1.6.7"
+        ],
+        "command": "julia --version",
+        "checks": [
+          {
+            "version": "1.6.7",
+            "path": true,
+            "started": true,
+            "executable": "julia-1.6.7/bin/julia.exe",
+            "verified": true,
+            "sha256": "63e14aa2e056f76f4a8f79eb8b4ed6698e3817eb3584e12b030f26f36e70cce6"
+          },
+          {
+            "version": "1.6.6",
+            "path": true,
+            "started": true,
+            "executable": "julia-1.6.6/bin/julia.exe",
+            "verified": true,
+            "sha256": "bf73999f7d3ba768825b6376836cb428d6d1f51538bc8d72986b77291656189e"
+          },
+          {
+            "version": "1.6.7",
+            "path": true,
+            "started": true,
+            "executable": "julia-1.6.7/bin/julia.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "kotlin",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "2.5.0",
+          "2.4.21"
+        ],
+        "selected": [
+          "2.5.0",
+          "2.4.21",
+          "2.5.0"
+        ],
+        "command": "kotlinc -version",
+        "checks": [
+          {
+            "version": "2.5.0",
+            "path": true,
+            "started": true,
+            "executable": "kotlinc/bin/kotlinc",
+            "verified": true,
+            "sha256": "eed3e0c994d7588d27f74e80c5623a97118006d78ed2c5bb756af97903815a27"
+          },
+          {
+            "version": "2.4.21",
+            "path": true,
+            "started": true,
+            "executable": "kotlinc/bin/kotlinc",
+            "verified": true,
+            "sha256": "7cc140e76daf416a0424a5557f99afd7ca89ebd463ea1101261e3e01c33e75cd"
+          },
+          {
+            "version": "2.5.0",
+            "path": true,
+            "started": true,
+            "executable": "kotlinc/bin/kotlinc"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "2.5.0",
+          "2.4.21"
+        ],
+        "selected": [
+          "2.5.0",
+          "2.4.21",
+          "2.5.0"
+        ],
+        "command": "kotlinc -version",
+        "checks": [
+          {
+            "version": "2.5.0",
+            "path": true,
+            "started": true,
+            "executable": "kotlinc/bin/kotlinc.bat",
+            "verified": true,
+            "sha256": "eed3e0c994d7588d27f74e80c5623a97118006d78ed2c5bb756af97903815a27"
+          },
+          {
+            "version": "2.4.21",
+            "path": true,
+            "started": true,
+            "executable": "kotlinc/bin/kotlinc.bat",
+            "verified": true,
+            "sha256": "7cc140e76daf416a0424a5557f99afd7ca89ebd463ea1101261e3e01c33e75cd"
+          },
+          {
+            "version": "2.5.0",
+            "path": true,
+            "started": true,
+            "executable": "kotlinc/bin/kotlinc.bat"
+          }
+        ]
+      }
+    },
+    {
+      "id": "kubectl",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "1.38.0",
+          "1.37.4"
+        ],
+        "selected": [
+          "1.38.0",
+          "1.37.4",
+          "1.38.0"
+        ],
+        "command": "kubectl version --client",
+        "checks": [
+          {
+            "version": "1.38.0",
+            "path": true,
+            "started": true,
+            "executable": "kubectl",
+            "verified": true,
+            "sha256": "1926169e7cc6b4db41157ea544fb523ef2bf610602d2685839e5628fea9c6cdd"
+          },
+          {
+            "version": "1.37.4",
+            "path": true,
+            "started": true,
+            "executable": "kubectl",
+            "verified": true,
+            "sha256": "dbb78632a3ce9f64c5dbe98bf4200d3063ef67f806745cdf95caf0e1497f4ca8"
+          },
+          {
+            "version": "1.38.0",
+            "path": true,
+            "started": true,
+            "executable": "kubectl"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "1.38.0",
+          "1.37.4"
+        ],
+        "selected": [
+          "1.38.0",
+          "1.37.4",
+          "1.38.0"
+        ],
+        "command": "kubectl version --client",
+        "checks": [
+          {
+            "version": "1.38.0",
+            "path": true,
+            "started": true,
+            "executable": "kubectl.exe",
+            "verified": true,
+            "sha256": "c3e0e4e867cb37aa0e84cb40d7a371701381d9d456798d5fa723dc3b440fbd63"
+          },
+          {
+            "version": "1.37.4",
+            "path": true,
+            "started": true,
+            "executable": "kubectl.exe",
+            "verified": true,
+            "sha256": "f167b827e2592ab050128d6d73c6d369fad6e6092b89c27ef1c48b923688acee"
+          },
+          {
+            "version": "1.38.0",
+            "path": true,
+            "started": true,
+            "executable": "kubectl.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lazydocker",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "0.25.2",
+          "0.25.0"
+        ],
+        "selected": [
+          "0.25.2",
+          "0.25.0",
+          "0.25.2"
+        ],
+        "command": "lazydocker --version",
+        "checks": [
+          {
+            "version": "0.25.2",
+            "path": true,
+            "started": true,
+            "executable": "lazydocker",
+            "verified": true,
+            "sha256": "0d9dbfc26068b218e7ed84b104748cadc6e3cf733c0afd35465306fb39b9523c"
+          },
+          {
+            "version": "0.25.0",
+            "path": true,
+            "started": true,
+            "executable": "lazydocker",
+            "verified": true,
+            "sha256": "9c17b1458b214af50168f5f5e981f1f9c4b34d13a22734b7318bf9a05132ff3d"
+          },
+          {
+            "version": "0.25.2",
+            "path": true,
+            "started": true,
+            "executable": "lazydocker"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "0.25.2",
+          "0.25.0"
+        ],
+        "selected": [
+          "0.25.2",
+          "0.25.0",
+          "0.25.2"
+        ],
+        "command": "lazydocker --version",
+        "checks": [
+          {
+            "version": "0.25.2",
+            "path": true,
+            "started": true,
+            "executable": "lazydocker.exe",
+            "verified": true,
+            "sha256": "facae8869c1bf144468191c563002162273a2c2761f052659170530cae3fa8a9"
+          },
+          {
+            "version": "0.25.0",
+            "path": true,
+            "started": true,
+            "executable": "lazydocker.exe",
+            "verified": true,
+            "sha256": "2af0b2516cd006b1849f2cdae4cd82abbf5d1c2d49b88563daffaa1fb4ac46bb"
+          },
+          {
+            "version": "0.25.2",
+            "path": true,
+            "started": true,
+            "executable": "lazydocker.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lazygit",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "0.69.0",
+          "0.68.0"
+        ],
+        "selected": [
+          "0.69.0",
+          "0.68.0",
+          "0.69.0"
+        ],
+        "command": "lazygit --version",
+        "checks": [
+          {
+            "version": "0.69.0",
+            "path": true,
+            "started": true,
+            "executable": "lazygit",
+            "verified": true,
+            "sha256": "d4455e225c3bf0647175fec5469ba0bd0e356f165d6606c0ea7691d7d1f08108"
+          },
+          {
+            "version": "0.68.0",
+            "path": true,
+            "started": true,
+            "executable": "lazygit",
+            "verified": true,
+            "sha256": "a6d8b2b1e193f5a51cd69d7f33009d38842e57740a38099deb0a2865cd7c58a4"
+          },
+          {
+            "version": "0.69.0",
+            "path": true,
+            "started": true,
+            "executable": "lazygit"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "0.69.0",
+          "0.68.0"
+        ],
+        "selected": [
+          "0.69.0",
+          "0.68.0",
+          "0.69.0"
+        ],
+        "command": "lazygit --version",
+        "checks": [
+          {
+            "version": "0.69.0",
+            "path": true,
+            "started": true,
+            "executable": "lazygit.exe",
+            "verified": true,
+            "sha256": "b21659ec3ce50d03a357dcf07da1404ecea6cadf98af46672d299d46c0336a96"
+          },
+          {
+            "version": "0.68.0",
+            "path": true,
+            "started": true,
+            "executable": "lazygit.exe",
+            "verified": true,
+            "sha256": "b8268b59245b7c78267137000194ff23c9072c9d7797689b82f8c7f67e1687b8"
+          },
+          {
+            "version": "0.69.0",
+            "path": true,
+            "started": true,
+            "executable": "lazygit.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lfortran",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "0.71.0",
+          "0.70.1"
+        ],
+        "selected": [
+          "0.71.0",
+          "0.70.1",
+          "0.71.0"
+        ],
+        "command": "lfortran --version",
+        "checks": [
+          {
+            "version": "0.71.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/lfortran",
+            "verified": true
+          },
+          {
+            "version": "0.70.1",
+            "path": true,
+            "started": true,
+            "executable": "bin/lfortran",
+            "verified": true
+          },
+          {
+            "version": "0.71.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/lfortran"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "0.71.0",
+          "0.70.1"
+        ],
+        "selected": [
+          "0.71.0",
+          "0.70.1",
+          "0.71.0"
+        ],
+        "command": "lfortran --version",
+        "checks": [
+          {
+            "version": "0.71.0",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/lfortran.exe",
+            "verified": true
+          },
+          {
+            "version": "0.70.1",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/lfortran.exe",
+            "verified": true
+          },
+          {
+            "version": "0.71.0",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/lfortran.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "llvm-mingw",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "20261215",
+          "20261202"
+        ],
+        "selected": [
+          "20261215",
+          "20261202",
+          "20261215"
+        ],
+        "command": "aarch64-w64-mingw32-clang --version",
+        "checks": [
+          {
+            "version": "20261215",
+            "path": true,
+            "started": true,
+            "executable": "llvm-mingw-20261215-ucrt-ubuntu-22.04-x86_64/bin/aarch64-w64-mingw32-clang",
+            "verified": true,
+            "sha256": "7f4e94c4c3a22644d55d161c15c3c0cb4aae2373a83af87e460bb8c0af7058be"
+          },
+          {
+            "version": "20261202",
+            "path": true,
+            "started": true,
+            "executable": "llvm-mingw-20261202-ucrt-ubuntu-22.04-x86_64/bin/aarch64-w64-mingw32-clang",
+            "verified": true,
+            "sha256": "a6e2251b0e80035795726afe6b8f5be7c095826ff28434188ce18c4b82f0802b"
+          },
+          {
+            "version": "20261215",
+            "path": true,
+            "started": true,
+            "executable": "llvm-mingw-20261215-ucrt-ubuntu-22.04-x86_64/bin/aarch64-w64-mingw32-clang"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "20261215",
+          "20261202"
+        ],
+        "selected": [
+          "20261215",
+          "20261202",
+          "20261215"
+        ],
+        "command": "clang --version",
+        "checks": [
+          {
+            "version": "20261215",
+            "path": true,
+            "started": true,
+            "executable": "llvm-mingw-20261215-ucrt-x86_64/bin/clang.exe",
+            "verified": true,
+            "sha256": "3a8a99a53ba23f48e8f9c41214e3170a97aeb1b0b7d9dd2eb4e2c514669a2797"
+          },
+          {
+            "version": "20261202",
+            "path": true,
+            "started": true,
+            "executable": "llvm-mingw-20261202-ucrt-x86_64/bin/clang.exe",
+            "verified": true,
+            "sha256": "89853ceeae5863c9e69b13576d0da910b586aff5b250a3a4c2951cd71b497158"
+          },
+          {
+            "version": "20261215",
+            "path": true,
+            "started": true,
+            "executable": "llvm-mingw-20261215-ucrt-x86_64/bin/clang.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lua",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "5.5.0",
+          "5.4.8"
+        ],
+        "selected": [
+          "5.5.0",
+          "5.4.8",
+          "5.5.0"
+        ],
+        "command": "lua -v",
+        "checks": [
+          {
+            "version": "5.5.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/lua",
+            "verified": true
+          },
+          {
+            "version": "5.4.8",
+            "path": true,
+            "started": true,
+            "executable": "bin/lua",
+            "verified": true
+          },
+          {
+            "version": "5.5.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/lua"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "5.5.0",
+          "5.4.8"
+        ],
+        "selected": [
+          "5.5.0",
+          "5.4.8",
+          "5.5.0"
+        ],
+        "command": "lua -v",
+        "checks": [
+          {
+            "version": "5.5.0",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/lua.exe",
+            "verified": true
+          },
+          {
+            "version": "5.4.8",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/lua.exe",
+            "verified": true
+          },
+          {
+            "version": "5.5.0",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/lua.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "maven",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "3.10.3",
+          "3.10.2"
+        ],
+        "selected": [
+          "3.10.3",
+          "3.10.2",
+          "3.10.3"
+        ],
+        "command": "mvn --version",
+        "checks": [
+          {
+            "version": "3.10.3",
+            "path": true,
+            "started": true,
+            "executable": "apache-maven-3.10.3/bin/mvn",
+            "verified": false,
+            "sha256": "2de8fb0ea3128cf57d070602a2aa05821647943e1e09bd36f29eb1f7b2bd935d"
+          },
+          {
+            "version": "3.10.2",
+            "path": true,
+            "started": true,
+            "executable": "apache-maven-3.10.2/bin/mvn",
+            "verified": false,
+            "sha256": "7d69999d218e025cf1c14691ba748a09706e47999bd505009403cef9d757c2df"
+          },
+          {
+            "version": "3.10.3",
+            "path": true,
+            "started": true,
+            "executable": "apache-maven-3.10.3/bin/mvn"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "3.10.3",
+          "3.10.2"
+        ],
+        "selected": [
+          "3.10.3",
+          "3.10.2",
+          "3.10.3"
+        ],
+        "command": "mvn.cmd --version",
+        "checks": [
+          {
+            "version": "3.10.3",
+            "path": true,
+            "started": true,
+            "executable": "apache-maven-3.10.3/bin/mvn.cmd",
+            "verified": false,
+            "sha256": "2de8fb0ea3128cf57d070602a2aa05821647943e1e09bd36f29eb1f7b2bd935d"
+          },
+          {
+            "version": "3.10.2",
+            "path": true,
+            "started": true,
+            "executable": "apache-maven-3.10.2/bin/mvn.cmd",
+            "verified": false,
+            "sha256": "7d69999d218e025cf1c14691ba748a09706e47999bd505009403cef9d757c2df"
+          },
+          {
+            "version": "3.10.3",
+            "path": true,
+            "started": true,
+            "executable": "apache-maven-3.10.3/bin/mvn.cmd"
+          }
+        ],
+        "note": "JDK 21，额外传入选中版本 boot 目录下启动 JAR 的绝对路径 CLASSWORLDS_JAR。"
+      }
+    },
+    {
+      "id": "miniconda",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "py39_4.12.0",
+          "py39_4.11.0"
+        ],
+        "selected": [
+          "py39_4.12.0",
+          "py39_4.11.0",
+          "py39_4.12.0"
+        ],
+        "command": "conda --version",
+        "checks": [
+          {
+            "version": "py39_4.12.0",
+            "path": true,
+            "started": true,
+            "executable": "runtime/bin/conda",
+            "verified": true,
+            "sha256": "78f39f9bae971ec1ae7969f0516017f2413f17796670f7040725dd83fcff5689"
+          },
+          {
+            "version": "py39_4.11.0",
+            "path": true,
+            "started": true,
+            "executable": "runtime/bin/conda",
+            "verified": true,
+            "sha256": "4ee9c3aa53329cd7a63b49877c0babb49b19b7e5af29807b793a76bdb1d362b4"
+          },
+          {
+            "version": "py39_4.12.0",
+            "path": true,
+            "started": true,
+            "executable": "runtime/bin/conda"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "4.6.14",
+          "4.5.12"
+        ],
+        "selected": [
+          "4.6.14",
+          "4.5.12",
+          "4.6.14"
+        ],
+        "command": "conda --version",
+        "checks": [
+          {
+            "version": "4.6.14",
+            "path": true,
+            "started": true,
+            "executable": "runtime/condabin/conda.bat",
+            "verified": true,
+            "sha256": "142a80c6420617b2aab65c5c56517275023910dc56049255245714a34e550631"
+          },
+          {
+            "version": "4.5.12",
+            "path": true,
+            "started": true,
+            "executable": "runtime/Scripts/conda.exe",
+            "verified": true,
+            "sha256": "39880230ce0bb5f3b414979baf5dd804e1387a5ec3e7ab1ca3d20b800fe83fd4"
+          },
+          {
+            "version": "4.6.14",
+            "path": true,
+            "started": true,
+            "executable": "runtime/condabin/conda.bat"
+          }
+        ],
+        "note": "Wine null 图形驱动。两版均执行了 setup。py39_4.12.0 和 py39_4.11.0 另测遇到临时目录权限错误。"
+      }
+    },
+    {
+      "id": "mongodb",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "9.0.9",
+          "8.3.18"
+        ],
+        "selected": [
+          "9.0.9",
+          "8.3.18",
+          "9.0.9"
+        ],
+        "command": "mongod --version",
+        "checks": [
+          {
+            "version": "9.0.9",
+            "path": true,
+            "started": true,
+            "executable": "bin/mongod",
+            "verified": true
+          },
+          {
+            "version": "8.3.18",
+            "path": true,
+            "started": true,
+            "executable": "bin/mongod",
+            "verified": true
+          },
+          {
+            "version": "9.0.9",
+            "path": true,
+            "started": true,
+            "executable": "bin/mongod"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "9.0.9",
+          "8.3.18"
+        ],
+        "selected": [
+          "9.0.9",
+          "8.3.18",
+          "9.0.9"
+        ],
+        "command": "mongod --version",
+        "checks": [
+          {
+            "version": "9.0.9",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/mongod.exe",
+            "verified": true
+          },
+          {
+            "version": "8.3.18",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/mongod.exe",
+            "verified": true
+          },
+          {
+            "version": "9.0.9",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/mongod.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "moonbit",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "0.10.22+124d61d05",
+          "0.10.21+06da1ed44"
+        ],
+        "selected": [
+          "0.10.22+124d61d05",
+          "0.10.21+06da1ed44",
+          "0.10.22+124d61d05"
+        ],
+        "command": "moon version",
+        "checks": [
+          {
+            "version": "0.10.22+124d61d05",
+            "path": true,
+            "started": true,
+            "executable": "bin/moon",
+            "verified": false,
+            "sha256": "aeb78ded1d5e25185ed788328cacef5e843a9ab923145523b7652e8d082f74fb"
+          },
+          {
+            "version": "0.10.21+06da1ed44",
+            "path": true,
+            "started": true,
+            "executable": "bin/moon",
+            "verified": false,
+            "sha256": "32f74e33538911313acba366d4a06e7678296aa7737945f678ff1fbc7f9f7f82"
+          },
+          {
+            "version": "0.10.22+124d61d05",
+            "path": true,
+            "started": true,
+            "executable": "bin/moon"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "0.10.22+124d61d05",
+          "0.10.21+06da1ed44"
+        ],
+        "selected": [
+          "0.10.22+124d61d05",
+          "0.10.21+06da1ed44",
+          "0.10.22+124d61d05"
+        ],
+        "command": "moon version",
+        "checks": [
+          {
+            "version": "0.10.22+124d61d05",
+            "path": true,
+            "started": true,
+            "executable": "bin/moon.exe",
+            "verified": false,
+            "sha256": "8e552848a5c06dcce6bab725687562a689397948b7144e9087e9ffa4c1d38be4"
+          },
+          {
+            "version": "0.10.21+06da1ed44",
+            "path": true,
+            "started": true,
+            "executable": "bin/moon.exe",
+            "verified": false,
+            "sha256": "941b6596813861350d43e2fc92b4444f562f2b5589b07c1b82e5c62f07f47239"
+          },
+          {
+            "version": "0.10.22+124d61d05",
+            "path": true,
+            "started": true,
+            "executable": "bin/moon.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "msys2",
+      "linux": {
+        "status": "no-package"
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "2026-12-16",
+          "2026-11-20"
+        ],
+        "selected": [
+          "2026-12-16",
+          "2026-11-20",
+          "2026-12-16"
+        ],
+        "command": "msys2-installer --help",
+        "checks": [
+          {
+            "version": "2026-12-16",
+            "path": true,
+            "started": true,
+            "executable": "msys2-installer.exe",
+            "verified": true,
+            "sha256": "1d2718a8800fc9d4c8a366118d45ff522d642021b41b47874cdd62fe436886e1"
+          },
+          {
+            "version": "2026-11-20",
+            "path": true,
+            "started": true,
+            "executable": "msys2-installer.exe",
+            "verified": true,
+            "sha256": "8b715fa9e2a667f5c21b34a02d75185eead325370b9a7e5851cf56ae09160370"
+          },
+          {
+            "version": "2026-12-16",
+            "path": true,
+            "started": true,
+            "executable": "msys2-installer.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mysql",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "9.7.4",
+          "9.7.1"
+        ],
+        "selected": [
+          "9.7.4",
+          "9.7.1",
+          "9.7.4"
+        ],
+        "command": "mysql --version",
+        "checks": [
+          {
+            "version": "9.7.4",
+            "path": true,
+            "started": true,
+            "executable": "bin/mysql",
+            "verified": true
+          },
+          {
+            "version": "9.7.1",
+            "path": true,
+            "started": true,
+            "executable": "bin/mysql",
+            "verified": true
+          },
+          {
+            "version": "9.7.4",
+            "path": true,
+            "started": true,
+            "executable": "bin/mysql"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "9.7.4",
+          "9.7.2"
+        ],
+        "selected": [
+          "9.7.4",
+          "9.7.2",
+          "9.7.4"
+        ],
+        "command": "mysql --version",
+        "checks": [
+          {
+            "version": "9.7.4",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/mysql.exe",
+            "verified": true
+          },
+          {
+            "version": "9.7.2",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/mysql.exe",
+            "verified": true
+          },
+          {
+            "version": "9.7.4",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/mysql.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "neovim",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "0.13.0",
+          "0.12.7"
+        ],
+        "selected": [
+          "0.13.0",
+          "0.12.7",
+          "0.13.0"
+        ],
+        "command": "nvim --version",
+        "checks": [
+          {
+            "version": "0.13.0",
+            "path": true,
+            "started": true,
+            "executable": "nvim-linux-x86_64/bin/nvim",
+            "verified": true,
+            "sha256": "c5729f72f4e1928b5a986237f6b9e0751471724734389c3d6110dab857a805a0"
+          },
+          {
+            "version": "0.12.7",
+            "path": true,
+            "started": true,
+            "executable": "nvim-linux-x86_64/bin/nvim",
+            "verified": true,
+            "sha256": "bb488a65a18b75c4bf35f128ac91b962eab845ba0e89685f33609b70f6090a12"
+          },
+          {
+            "version": "0.13.0",
+            "path": true,
+            "started": true,
+            "executable": "nvim-linux-x86_64/bin/nvim"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "0.13.0",
+          "0.12.7"
+        ],
+        "selected": [
+          "0.13.0",
+          "0.12.7",
+          "0.13.0"
+        ],
+        "command": "nvim --version",
+        "checks": [
+          {
+            "version": "0.13.0",
+            "path": true,
+            "started": true,
+            "executable": "nvim-win64/bin/nvim.exe",
+            "verified": true,
+            "sha256": "9d740f043722c2c400d36d8ca3fd2e56b8b4438c2dc52e4070111a91194537b8"
+          },
+          {
+            "version": "0.12.7",
+            "path": true,
+            "started": true,
+            "executable": "nvim-win64/bin/nvim.exe",
+            "verified": true,
+            "sha256": "c487a2c4fbbe633b62e2c981dbd775c1fd01e11312043d15ca613532565e54ab"
+          },
+          {
+            "version": "0.13.0",
+            "path": true,
+            "started": true,
+            "executable": "nvim-win64/bin/nvim.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nim",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "2.4.4",
+          "2.4.2"
+        ],
+        "selected": [
+          "2.4.4",
+          "2.4.2",
+          "2.4.4"
+        ],
+        "command": "nim --version",
+        "checks": [
+          {
+            "version": "2.4.4",
+            "path": true,
+            "started": true,
+            "executable": "bin/nim",
+            "verified": true
+          },
+          {
+            "version": "2.4.2",
+            "path": true,
+            "started": true,
+            "executable": "bin/nim",
+            "verified": true
+          },
+          {
+            "version": "2.4.4",
+            "path": true,
+            "started": true,
+            "executable": "bin/nim"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "2.4.4",
+          "2.4.2"
+        ],
+        "selected": [
+          "2.4.4",
+          "2.4.2",
+          "2.4.4"
+        ],
+        "command": "nim --version",
+        "checks": [
+          {
+            "version": "2.4.4",
+            "path": true,
+            "started": true,
+            "executable": "nim-2.4.4/bin/nim.exe",
+            "verified": true,
+            "sha256": "72e44ea4d7e8f93211aa5e4e3f339eda1404f0d557691cf1934aac89e99909ea"
+          },
+          {
+            "version": "2.4.2",
+            "path": true,
+            "started": true,
+            "executable": "nim-2.4.2/bin/nim.exe",
+            "verified": true,
+            "sha256": "eb5345c78c989859c6642463069c1a389f83f6dc790a2283ba5931867e94daed"
+          },
+          {
+            "version": "2.4.4",
+            "path": true,
+            "started": true,
+            "executable": "nim-2.4.4/bin/nim.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ninja",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "1.13.2",
+          "1.13.1"
+        ],
+        "selected": [
+          "1.13.2",
+          "1.13.1",
+          "1.13.2"
+        ],
+        "command": "ninja --version",
+        "checks": [
+          {
+            "version": "1.13.2",
+            "path": true,
+            "started": true,
+            "executable": "ninja",
+            "verified": true,
+            "sha256": "5749cbc4e668273514150a80e387a957f933c6ed3f5f11e03fb30955e2bbead6"
+          },
+          {
+            "version": "1.13.1",
+            "path": true,
+            "started": true,
+            "executable": "ninja",
+            "verified": true,
+            "sha256": "0830252db77884957a1a4b87b05a1e2d9b5f658b8367f82999a941884cbe0238"
+          },
+          {
+            "version": "1.13.2",
+            "path": true,
+            "started": true,
+            "executable": "ninja"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "1.13.2",
+          "1.13.1"
+        ],
+        "selected": [
+          "1.13.2",
+          "1.13.1",
+          "1.13.2"
+        ],
+        "command": "ninja --version",
+        "checks": [
+          {
+            "version": "1.13.2",
+            "path": true,
+            "started": true,
+            "executable": "ninja.exe",
+            "verified": true,
+            "sha256": "07fc8261b42b20e71d1720b39068c2e14ffcee6396b76fb7a795fb460b78dc65"
+          },
+          {
+            "version": "1.13.1",
+            "path": true,
+            "started": true,
+            "executable": "ninja.exe",
+            "verified": true,
+            "sha256": "26a40fa8595694dec2fad4911e62d29e10525d2133c9a4230b66397774ae25bf"
+          },
+          {
+            "version": "1.13.2",
+            "path": true,
+            "started": true,
+            "executable": "ninja.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "node",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "26.15.1",
+          "26.15.0"
+        ],
+        "selected": [
+          "26.15.1",
+          "26.15.0",
+          "26.15.1"
+        ],
+        "command": "node --version",
+        "checks": [
+          {
+            "version": "26.15.1",
+            "path": true,
+            "started": true,
+            "executable": "node-v26.15.1-linux-x64/bin/node",
+            "verified": true,
+            "sha256": "1866b4e5a0116e006cdffd40c32980429760613406df18fa5e8900efd0a662cd"
+          },
+          {
+            "version": "26.15.0",
+            "path": true,
+            "started": true,
+            "executable": "node-v26.15.0-linux-x64/bin/node",
+            "verified": true,
+            "sha256": "a531f5c08156828506cb0db029ef0ed4c4411482a2961763bcb1408ff2dbc0c0"
+          },
+          {
+            "version": "26.15.1",
+            "path": true,
+            "started": true,
+            "executable": "node-v26.15.1-linux-x64/bin/node"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "26.15.1",
+          "26.15.0"
+        ],
+        "selected": [
+          "26.15.1",
+          "26.15.0",
+          "26.15.1"
+        ],
+        "command": "node --version",
+        "checks": [
+          {
+            "version": "26.15.1",
+            "path": true,
+            "started": true,
+            "executable": "node-v26.15.1-win-x64/node.exe",
+            "verified": true,
+            "sha256": "d2547f11d5f9b9d227c73ae32ce7c47ea9acfdf1fe77421268909c5e0c37de1e"
+          },
+          {
+            "version": "26.15.0",
+            "path": true,
+            "started": true,
+            "executable": "node-v26.15.0-win-x64/node.exe",
+            "verified": true,
+            "sha256": "879421a4c4fc4c77a55c8e12ac1e1dadb3c4d4a52292d89d86a853468ba97f53"
+          },
+          {
+            "version": "26.15.1",
+            "path": true,
+            "started": true,
+            "executable": "node-v26.15.1-win-x64/node.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "odin",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "0.10.0",
+          "2026-12a"
+        ],
+        "selected": [
+          "0.10.0",
+          "2026-12a",
+          "0.10.0"
+        ],
+        "command": "odin version",
+        "checks": [
+          {
+            "version": "0.10.0",
+            "path": true,
+            "started": true,
+            "executable": "odin-v0.10.0-linux-amd64/odin",
+            "verified": false,
+            "sha256": "d934d95a080cd24fcff67ede00117bd8fde4de7110214cbb7138b7a74b22b552"
+          },
+          {
+            "version": "2026-12a",
+            "path": true,
+            "started": true,
+            "executable": "odin-linux-amd64-nightly+2026-12-24/odin",
+            "verified": true,
+            "sha256": "891edd28dd430925b1d22de0d73e731eb9a74d049bf16ee50244e970b94c00c3"
+          },
+          {
+            "version": "0.10.0",
+            "path": true,
+            "started": true,
+            "executable": "odin-v0.10.0-linux-amd64/odin"
+          }
+        ],
+        "note": "包含 nightly 构建。"
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "0.11.0",
+          "0.10.0"
+        ],
+        "selected": [
+          "0.11.0",
+          "0.10.0",
+          "0.11.0"
+        ],
+        "command": "odin version",
+        "checks": [
+          {
+            "version": "0.11.0",
+            "path": true,
+            "started": true,
+            "executable": "odin-v0.11.0/odin.exe",
+            "verified": false,
+            "sha256": "5abf8974521809759e3face159ce030c74818103cd4f4923fcc4867a6d669ff9"
+          },
+          {
+            "version": "0.10.0",
+            "path": true,
+            "started": true,
+            "executable": "odin-v0.10.0/odin.exe",
+            "verified": false,
+            "sha256": "258fa2efe5872561844d3f4531ee7dfd5eee574352b73722a4b50fd11ab20a9e"
+          },
+          {
+            "version": "0.11.0",
+            "path": true,
+            "started": true,
+            "executable": "odin-v0.11.0/odin.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "perl",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "5.44.0",
+          "5.32.1"
+        ],
+        "selected": [
+          "5.44.0",
+          "5.32.1",
+          "5.44.0"
+        ],
+        "command": "perl --version",
+        "checks": [
+          {
+            "version": "5.44.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/perl",
+            "verified": true
+          },
+          {
+            "version": "5.32.1",
+            "path": true,
+            "started": true,
+            "executable": "bin/perl",
+            "verified": true
+          },
+          {
+            "version": "5.44.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/perl"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "5.44.0",
+          "5.32.1.1"
+        ],
+        "selected": [
+          "5.44.0",
+          "5.32.1.1",
+          "5.44.0"
+        ],
+        "command": "perl --version",
+        "checks": [
+          {
+            "version": "5.44.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/perl.exe",
+            "verified": true
+          },
+          {
+            "version": "5.32.1.1",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/perl.exe",
+            "verified": true
+          },
+          {
+            "version": "5.44.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/perl.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "php",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "8.6.1",
+          "8.6.0"
+        ],
+        "selected": [
+          "8.6.1",
+          "8.6.0",
+          "8.6.1"
+        ],
+        "command": "php -v",
+        "checks": [
+          {
+            "version": "8.6.1",
+            "path": true,
+            "started": true,
+            "executable": "bin/php",
+            "verified": true
+          },
+          {
+            "version": "8.6.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/php",
+            "verified": true
+          },
+          {
+            "version": "8.6.1",
+            "path": true,
+            "started": true,
+            "executable": "bin/php"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "8.6.1",
+          "8.6.0"
+        ],
+        "selected": [
+          "8.6.1",
+          "8.6.0",
+          "8.6.1"
+        ],
+        "command": "php -v",
+        "checks": [
+          {
+            "version": "8.6.1",
+            "path": true,
+            "started": true,
+            "executable": "php.exe",
+            "verified": true,
+            "sha256": "b58fccc4c81ef0e147a8e25f737a37911febdb8ace76408d3f0c867d849256a6"
+          },
+          {
+            "version": "8.6.0",
+            "path": true,
+            "started": true,
+            "executable": "php.exe",
+            "verified": false,
+            "sha256": "daf3639addc12197bfea7aff8797edc78939f5d8809e0cced49d899347c337b0"
+          },
+          {
+            "version": "8.6.1",
+            "path": true,
+            "started": true,
+            "executable": "php.exe"
+          }
+        ],
+        "note": "测试过程为 PHP 提供 VC 14.52 x64 运行库，Wine 内置版本不满足要求。"
+      }
+    },
+    {
+      "id": "postgresql",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "19.0",
+          "18.7"
+        ],
+        "selected": [
+          "19.0",
+          "18.7",
+          "19.0"
+        ],
+        "command": "psql --version",
+        "checks": [
+          {
+            "version": "19.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/psql",
+            "verified": true
+          },
+          {
+            "version": "18.7",
+            "path": true,
+            "started": true,
+            "executable": "bin/psql",
+            "verified": true
+          },
+          {
+            "version": "19.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/psql"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "19.0",
+          "18.7"
+        ],
+        "selected": [
+          "19.0",
+          "18.7",
+          "19.0"
+        ],
+        "command": "psql --version",
+        "checks": [
+          {
+            "version": "19.0",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/psql.exe",
+            "verified": true
+          },
+          {
+            "version": "18.7",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/psql.exe",
+            "verified": true
+          },
+          {
+            "version": "19.0",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/psql.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "protoc",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "37.1",
+          "37.0"
+        ],
+        "selected": [
+          "37.1",
+          "37.0",
+          "37.1"
+        ],
+        "command": "protoc --version",
+        "checks": [
+          {
+            "version": "37.1",
+            "path": true,
+            "started": true,
+            "executable": "bin/protoc",
+            "verified": true,
+            "sha256": "46f17ec11a31c78aee697c1e588924b8a3c85d72ffbd10690f6b617a331e4bd8"
+          },
+          {
+            "version": "37.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/protoc",
+            "verified": true,
+            "sha256": "afa8f4004b4c8f446c03359258f6819d57bf061e6a92d5d52b42949a28c6ba88"
+          },
+          {
+            "version": "37.1",
+            "path": true,
+            "started": true,
+            "executable": "bin/protoc"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "37.1",
+          "37.0"
+        ],
+        "selected": [
+          "37.1",
+          "37.0",
+          "37.1"
+        ],
+        "command": "protoc --version",
+        "checks": [
+          {
+            "version": "37.1",
+            "path": true,
+            "started": true,
+            "executable": "bin/protoc.exe",
+            "verified": true,
+            "sha256": "45c8ba4bd45cee831504da9a1bd410e5c50e3a48bf658553de5586071e7640c0"
+          },
+          {
+            "version": "37.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/protoc.exe",
+            "verified": true,
+            "sha256": "52c6d9c7e3172f1b4fdd4fe4701f6f743acd95a0cb8cbc8d780cf540ce98ec54"
+          },
+          {
+            "version": "37.1",
+            "path": true,
+            "started": true,
+            "executable": "bin/protoc.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pypy",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "8.1.1",
+          "8.0.1"
+        ],
+        "selected": [
+          "8.1.1",
+          "8.0.1",
+          "8.1.1"
+        ],
+        "command": "pypy3 --version",
+        "checks": [
+          {
+            "version": "8.1.1",
+            "path": true,
+            "started": true,
+            "executable": "pypy3.12-v8.1.1-linux64/bin/pypy3",
+            "verified": true,
+            "sha256": "19c877d8afcdf15bd7a05cb757ed7a8ad78a2f974cbbef942c3fc7b1c8586b99"
+          },
+          {
+            "version": "8.0.1",
+            "path": true,
+            "started": true,
+            "executable": "pypy3.12-v8.0.1-linux64/bin/pypy3",
+            "verified": true,
+            "sha256": "aeed27797777296d9c94e53bdfa608804696dbd4ff9f2213003cce064ee46ef8"
+          },
+          {
+            "version": "8.1.1",
+            "path": true,
+            "started": true,
+            "executable": "pypy3.12-v8.1.1-linux64/bin/pypy3"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "8.1.1",
+          "8.0.1"
+        ],
+        "selected": [
+          "8.1.1",
+          "8.0.1",
+          "8.1.1"
+        ],
+        "command": "pypy3 --version",
+        "checks": [
+          {
+            "version": "8.1.1",
+            "path": true,
+            "started": true,
+            "executable": "pypy3.12-v8.1.1-win64/pypy3.exe",
+            "verified": true,
+            "sha256": "39b99a9d44966eb7e3daddb62263667d36015d8a6cb781f66a98e9e5c6791db7"
+          },
+          {
+            "version": "8.0.1",
+            "path": true,
+            "started": true,
+            "executable": "pypy3.12-v8.0.1-win64/pypy3.exe",
+            "verified": true,
+            "sha256": "225aa62deed1a624c86d5ffd03cc34615ff927b095d8508ad82593ee23ddce91"
+          },
+          {
+            "version": "8.1.1",
+            "path": true,
+            "started": true,
+            "executable": "pypy3.12-v8.1.1-win64/pypy3.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "python",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "3.15.3",
+          "3.15.2"
+        ],
+        "selected": [
+          "3.15.3",
+          "3.15.2",
+          "3.15.3"
+        ],
+        "command": "python --version",
+        "checks": [
+          {
+            "version": "3.15.3",
+            "path": true,
+            "started": true,
+            "executable": "bin/python",
+            "verified": true
+          },
+          {
+            "version": "3.15.2",
+            "path": true,
+            "started": true,
+            "executable": "bin/python",
+            "verified": true
+          },
+          {
+            "version": "3.15.3",
+            "path": true,
+            "started": true,
+            "executable": "bin/python"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "3.15.3",
+          "3.15.2"
+        ],
+        "selected": [
+          "3.15.3",
+          "3.15.2",
+          "3.15.3"
+        ],
+        "command": "python --version",
+        "checks": [
+          {
+            "version": "3.15.3",
+            "path": true,
+            "started": true,
+            "executable": "python.exe",
+            "verified": true
+          },
+          {
+            "version": "3.15.2",
+            "path": true,
+            "started": true,
+            "executable": "python.exe",
+            "verified": true
+          },
+          {
+            "version": "3.15.3",
+            "path": true,
+            "started": true,
+            "executable": "python.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "r",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "4.6",
+          "4.5"
+        ],
+        "selected": [
+          "4.6",
+          "4.5",
+          "4.6"
+        ],
+        "command": "R --version",
+        "checks": [
+          {
+            "version": "4.6",
+            "path": true,
+            "started": true,
+            "executable": "bin/R",
+            "verified": true
+          },
+          {
+            "version": "4.5",
+            "path": true,
+            "started": true,
+            "executable": "bin/R",
+            "verified": true
+          },
+          {
+            "version": "4.6",
+            "path": true,
+            "started": true,
+            "executable": "bin/R"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "4.6",
+          "4.5"
+        ],
+        "selected": [
+          "4.6",
+          "4.5",
+          "4.6"
+        ],
+        "command": "R --version",
+        "checks": [
+          {
+            "version": "4.6",
+            "path": true,
+            "started": true,
+            "executable": "Scripts/R.exe",
+            "verified": true
+          },
+          {
+            "version": "4.5",
+            "path": true,
+            "started": true,
+            "executable": "Scripts/R.exe",
+            "verified": true
+          },
+          {
+            "version": "4.6",
+            "path": true,
+            "started": true,
+            "executable": "Scripts/R.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "redka",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "1.0.1",
+          "0.6.0"
+        ],
+        "selected": [
+          "1.0.1",
+          "0.6.0",
+          "1.0.1"
+        ],
+        "command": "redka --help",
+        "checks": [
+          {
+            "version": "1.0.1",
+            "path": true,
+            "started": true,
+            "executable": "redka",
+            "verified": true,
+            "sha256": "a2fed0597c4ff3282a590624c5f046f067fc823b3fd3e06dc45ed6ed3b80ba8a"
+          },
+          {
+            "version": "0.6.0",
+            "path": true,
+            "started": true,
+            "executable": "redka",
+            "verified": true,
+            "sha256": "659b361e235d1f2cefbde1320818eaa9be67f8af67fb928c571b7e94482ef504"
+          },
+          {
+            "version": "1.0.1",
+            "path": true,
+            "started": true,
+            "executable": "redka"
+          }
+        ]
+      },
+      "windows": {
+        "status": "no-package"
+      }
+    },
+    {
+      "id": "ripgrep",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "16.0.0",
+          "15.2.0"
+        ],
+        "selected": [
+          "16.0.0",
+          "15.2.0",
+          "16.0.0"
+        ],
+        "command": "rg --version",
+        "checks": [
+          {
+            "version": "16.0.0",
+            "path": true,
+            "started": true,
+            "executable": "ripgrep-16.0.0-x86_64-unknown-linux-gnu/rg",
+            "verified": true,
+            "sha256": "165451eaf35f977c0bd6cff1fb93e4fcce0ebd87e90a4b5e976507baf50f4a03"
+          },
+          {
+            "version": "15.2.0",
+            "path": true,
+            "started": true,
+            "executable": "ripgrep-15.2.0-x86_64-unknown-linux-musl/rg",
+            "verified": true,
+            "sha256": "33e15bcf1624b25cdd2a55813a47a2f95dbe126268203e76aa6a585d1e7b149c"
+          },
+          {
+            "version": "16.0.0",
+            "path": true,
+            "started": true,
+            "executable": "ripgrep-16.0.0-x86_64-unknown-linux-gnu/rg"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "16.0.0",
+          "15.2.0"
+        ],
+        "selected": [
+          "16.0.0",
+          "15.2.0",
+          "16.0.0"
+        ],
+        "command": "rg --version",
+        "checks": [
+          {
+            "version": "16.0.0",
+            "path": true,
+            "started": true,
+            "executable": "ripgrep-16.0.0-x86_64-pc-windows-gnu/rg.exe",
+            "verified": true,
+            "sha256": "4167eae8ee118ac3b16e95685cdce1f2d90f4f1e30110685c15310d63cf32144"
+          },
+          {
+            "version": "15.2.0",
+            "path": true,
+            "started": true,
+            "executable": "ripgrep-15.2.0-x86_64-pc-windows-gnu/rg.exe",
+            "verified": true,
+            "sha256": "5dbdc225a3ce064314fc05b6de8423a08a7b681764c1a276ff8263feaf68c7d6"
+          },
+          {
+            "version": "16.0.0",
+            "path": true,
+            "started": true,
+            "executable": "ripgrep-16.0.0-x86_64-pc-windows-gnu/rg.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ruby",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "4.0.10",
+          "4.0.9"
+        ],
+        "selected": [
+          "4.0.10",
+          "4.0.9",
+          "4.0.10"
+        ],
+        "command": "ruby --version",
+        "checks": [
+          {
+            "version": "4.0.10",
+            "path": true,
+            "started": true,
+            "executable": "bin/ruby",
+            "verified": true
+          },
+          {
+            "version": "4.0.9",
+            "path": true,
+            "started": true,
+            "executable": "bin/ruby",
+            "verified": true
+          },
+          {
+            "version": "4.0.10",
+            "path": true,
+            "started": true,
+            "executable": "bin/ruby"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "4.0.10",
+          "4.0.9"
+        ],
+        "selected": [
+          "4.0.10",
+          "4.0.9",
+          "4.0.10"
+        ],
+        "command": "ruby --version",
+        "checks": [
+          {
+            "version": "4.0.10",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/ruby.exe",
+            "verified": true
+          },
+          {
+            "version": "4.0.9",
+            "path": true,
+            "started": true,
+            "executable": "bin/ruby.exe",
+            "verified": true
+          },
+          {
+            "version": "4.0.10",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/ruby.exe"
+          }
+        ],
+        "note": "独立 Wine 副本使用 conda-forge 包中的 UCRT 10.0.28000.0，默认 Wine UCRT 无法启动。"
+      }
+    },
+    {
+      "id": "rust",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "1.101.0",
+          "1.100.1"
+        ],
+        "selected": [
+          "1.101.0",
+          "1.100.1",
+          "1.101.0"
+        ],
+        "command": "rustc -V",
+        "checks": [
+          {
+            "version": "1.101.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/rustc",
+            "verified": true
+          },
+          {
+            "version": "1.100.1",
+            "path": true,
+            "started": true,
+            "executable": "bin/rustc",
+            "verified": true
+          },
+          {
+            "version": "1.101.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/rustc"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "1.101.0",
+          "1.100.1"
+        ],
+        "selected": [
+          "1.101.0",
+          "1.100.1",
+          "1.101.0"
+        ],
+        "command": "rustc -V",
+        "checks": [
+          {
+            "version": "1.101.0",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/rustc.exe",
+            "verified": true
+          },
+          {
+            "version": "1.100.1",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/rustc.exe",
+            "verified": true
+          },
+          {
+            "version": "1.101.0",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/rustc.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rustup",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "1.29.4",
+          "1.29.3"
+        ],
+        "selected": [
+          "1.29.4",
+          "1.29.3",
+          "1.29.4"
+        ],
+        "command": "rustup-init --version",
+        "checks": [
+          {
+            "version": "1.29.4",
+            "path": true,
+            "started": true,
+            "executable": "rustup-init",
+            "verified": true,
+            "sha256": "dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13"
+          },
+          {
+            "version": "1.29.3",
+            "path": true,
+            "started": true,
+            "executable": "rustup-init",
+            "verified": true,
+            "sha256": "b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55"
+          },
+          {
+            "version": "1.29.4",
+            "path": true,
+            "started": true,
+            "executable": "rustup-init"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "1.29.4",
+          "1.29.3"
+        ],
+        "selected": [
+          "1.29.4",
+          "1.29.3",
+          "1.29.4"
+        ],
+        "command": "rustup-init --version",
+        "checks": [
+          {
+            "version": "1.29.4",
+            "path": true,
+            "started": true,
+            "executable": "rustup-init.exe",
+            "verified": true,
+            "sha256": "0dc87b5146cae6cc2f7dd73ba0c44d5937cdbb50b3937d6a5bb3b9a8f303876b"
+          },
+          {
+            "version": "1.29.3",
+            "path": true,
+            "started": true,
+            "executable": "rustup-init.exe",
+            "verified": true,
+            "sha256": "38027d51d69a5d05493627a0634dbea52d6cd793c8f072d2373d3f4163eec7db"
+          },
+          {
+            "version": "1.29.4",
+            "path": true,
+            "started": true,
+            "executable": "rustup-init.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "scala",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "2.13.16",
+          "2.13.15"
+        ],
+        "selected": [
+          "2.13.16",
+          "2.13.15",
+          "2.13.16"
+        ],
+        "command": "scala -version",
+        "checks": [
+          {
+            "version": "2.13.16",
+            "path": true,
+            "started": true,
+            "executable": "scala-2.13.16/bin/scala",
+            "verified": false,
+            "sha256": "937f743be315302caad15be99ab1ca425ff7e63f15ef5790db6c81bb49543256"
+          },
+          {
+            "version": "2.13.15",
+            "path": true,
+            "started": true,
+            "executable": "scala-2.13.15/bin/scala",
+            "verified": false,
+            "sha256": "8d7219d2ad881c81cf7709a9e49534e6ce12d017ede1473eafd1e9bb287c39b1"
+          },
+          {
+            "version": "2.13.16",
+            "path": true,
+            "started": true,
+            "executable": "scala-2.13.16/bin/scala"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "2.13.16",
+          "2.13.15"
+        ],
+        "selected": [
+          "2.13.16",
+          "2.13.15",
+          "2.13.16"
+        ],
+        "command": "scala.bat -toolcp %SCALA_HOME%\\lib\\scala-compiler.jar -version",
+        "checks": [
+          {
+            "version": "2.13.16",
+            "path": true,
+            "started": true,
+            "executable": "scala-2.13.16/bin/scala.bat",
+            "verified": false,
+            "sha256": "638b1c747c6933bf3e632c8677904eb84ff07c8cebec41b70d092d3f6d7fe67f"
+          },
+          {
+            "version": "2.13.15",
+            "path": true,
+            "started": true,
+            "executable": "scala-2.13.15/bin/scala.bat",
+            "verified": false,
+            "sha256": "b0d0f2528423dbc30e34af060fea22d311b384969efe1cda2880d52850435199"
+          },
+          {
+            "version": "2.13.16",
+            "path": true,
+            "started": true,
+            "executable": "scala-2.13.16/bin/scala.bat"
+          }
+        ],
+        "note": "JDK 21，原始 scala.bat 需用 -toolcp 指定所选版本的 scala-compiler.jar。"
+      }
+    },
+    {
+      "id": "sdkmanager",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "9.0",
+          "8.0"
+        ],
+        "selected": [
+          "9.0",
+          "8.0",
+          "9.0"
+        ],
+        "command": "sdkmanager --version --sdk_root=<temporary-directory>",
+        "checks": [
+          {
+            "version": "9.0",
+            "path": true,
+            "started": true,
+            "executable": "cmdline-tools/bin/sdkmanager",
+            "verified": false,
+            "sha256": "bd1aa17c7ef10066949c88dc6c9c8d536be27f992a1f3b5a584f9bd2ba5646a0"
+          },
+          {
+            "version": "8.0",
+            "path": true,
+            "started": true,
+            "executable": "cmdline-tools/bin/sdkmanager",
+            "verified": false,
+            "sha256": "0bebf59339eaa534f4217f8aa0972d14dc49e7207be225511073c661ae01da0a"
+          },
+          {
+            "version": "9.0",
+            "path": true,
+            "started": true,
+            "executable": "cmdline-tools/bin/sdkmanager"
+          }
+        ],
+        "note": "使用 JDK 21。"
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "9.0",
+          "8.0"
+        ],
+        "selected": [
+          "9.0",
+          "8.0",
+          "9.0"
+        ],
+        "command": "sdkmanager.bat --version --sdk_root=<temporary-directory>",
+        "checks": [
+          {
+            "version": "9.0",
+            "path": true,
+            "started": true,
+            "executable": "cmdline-tools/bin/sdkmanager.bat",
+            "verified": false,
+            "sha256": "696431978daadd33a28841320659835ba8db8080a535b8f35e9e60701ab8b491"
+          },
+          {
+            "version": "8.0",
+            "path": true,
+            "started": true,
+            "executable": "cmdline-tools/bin/sdkmanager.bat",
+            "verified": false,
+            "sha256": "8a90e6a3deb2fa13229b2e335efd07687dcc8a55a3c544da9f40b41404993e7d"
+          },
+          {
+            "version": "9.0",
+            "path": true,
+            "started": true,
+            "executable": "cmdline-tools/bin/sdkmanager.bat"
+          }
+        ],
+        "note": "使用 JDK 21。24.0 和 23.0 能安装与切换，批处理启动超时。"
+      }
+    },
+    {
+      "id": "served",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "0.9.1",
+          "0.9.0"
+        ],
+        "selected": [
+          "0.9.1",
+          "0.9.0",
+          "0.9.1"
+        ],
+        "command": "serve-d --version",
+        "checks": [
+          {
+            "version": "0.9.1",
+            "path": true,
+            "started": true,
+            "executable": "serve-d",
+            "verified": true,
+            "sha256": "b7bc5a97b8ead313a68374a65f9ce529f51ed5d373c9eb4c62fec522603d95ab"
+          },
+          {
+            "version": "0.9.0",
+            "path": true,
+            "started": true,
+            "executable": "serve-d",
+            "verified": true,
+            "sha256": "29d4e10aacb081a80fb01bd43eefb172768ac15b47897bab45cf295570f2bf9c"
+          },
+          {
+            "version": "0.9.1",
+            "path": true,
+            "started": true,
+            "executable": "serve-d"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "0.9.1",
+          "0.9.0"
+        ],
+        "selected": [
+          "0.9.1",
+          "0.9.0",
+          "0.9.1"
+        ],
+        "command": "serve-d --version",
+        "checks": [
+          {
+            "version": "0.9.1",
+            "path": true,
+            "started": true,
+            "executable": "serve-d.exe",
+            "verified": true,
+            "sha256": "0ec4f993b5a45e7b516a14fea5f595cbb3df276564a53a4590086398970c83dc"
+          },
+          {
+            "version": "0.9.0",
+            "path": true,
+            "started": true,
+            "executable": "serve-d.exe",
+            "verified": true,
+            "sha256": "f20cc13fc7194f65392057c49c38b1bce7cb31cba5c884b2ce2a85e2f2235382"
+          },
+          {
+            "version": "0.9.1",
+            "path": true,
+            "started": true,
+            "executable": "serve-d.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "thrift-compiler",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "0.25.0",
+          "0.22.0"
+        ],
+        "selected": [
+          "0.25.0",
+          "0.22.0",
+          "0.25.0"
+        ],
+        "command": "thrift --version",
+        "checks": [
+          {
+            "version": "0.25.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/thrift",
+            "verified": true
+          },
+          {
+            "version": "0.22.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/thrift",
+            "verified": true
+          },
+          {
+            "version": "0.25.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/thrift"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "0.25.0",
+          "0.22.0"
+        ],
+        "selected": [
+          "0.25.0",
+          "0.22.0",
+          "0.25.0"
+        ],
+        "command": "thrift --version",
+        "checks": [
+          {
+            "version": "0.25.0",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/thrift.exe",
+            "verified": true
+          },
+          {
+            "version": "0.22.0",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/thrift.exe",
+            "verified": true
+          },
+          {
+            "version": "0.25.0",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/thrift.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tinymist",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "0.15.14",
+          "0.15.12"
+        ],
+        "selected": [
+          "0.15.14",
+          "0.15.12",
+          "0.15.14"
+        ],
+        "command": "tinymist --version",
+        "checks": [
+          {
+            "version": "0.15.14",
+            "path": true,
+            "started": true,
+            "executable": "tinymist-x86_64-unknown-linux-gnu/tinymist",
+            "verified": true,
+            "sha256": "579f2c647097190906b0bc2a4b6b118331bf461addcb644676fc1d6e0571f7c6"
+          },
+          {
+            "version": "0.15.12",
+            "path": true,
+            "started": true,
+            "executable": "tinymist-x86_64-unknown-linux-gnu/tinymist",
+            "verified": true,
+            "sha256": "95f98715f2bc3ecff528124dd691db074c15de1fe0ed2dfa8be43dda6dbbb967"
+          },
+          {
+            "version": "0.15.14",
+            "path": true,
+            "started": true,
+            "executable": "tinymist-x86_64-unknown-linux-gnu/tinymist"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "0.15.14",
+          "0.15.12"
+        ],
+        "selected": [
+          "0.15.14",
+          "0.15.12",
+          "0.15.14"
+        ],
+        "command": "tinymist --version",
+        "checks": [
+          {
+            "version": "0.15.14",
+            "path": true,
+            "started": true,
+            "executable": "tinymist.exe",
+            "verified": true,
+            "sha256": "be57e4a5776ebebc231e9562f67454bf65f77633f5c29951e9c4dba9a83a99d1"
+          },
+          {
+            "version": "0.15.12",
+            "path": true,
+            "started": true,
+            "executable": "tinymist.exe",
+            "verified": true,
+            "sha256": "7dfa68a764363bf825871c7d0ea302b6590a33b5b3ae43585e34d04296e987b1"
+          },
+          {
+            "version": "0.15.14",
+            "path": true,
+            "started": true,
+            "executable": "tinymist.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tree-sitter",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "0.27.3",
+          "0.27.2"
+        ],
+        "selected": [
+          "0.27.3",
+          "0.27.2",
+          "0.27.3"
+        ],
+        "command": "tree-sitter --version",
+        "checks": [
+          {
+            "version": "0.27.3",
+            "path": true,
+            "started": true,
+            "executable": "tree-sitter",
+            "verified": true,
+            "sha256": "7e2749220beb2aa6cfdde777b71539bd6dfbbcaf6ad5ecf5c2fe19eeeabb2c6e"
+          },
+          {
+            "version": "0.27.2",
+            "path": true,
+            "started": true,
+            "executable": "tree-sitter",
+            "verified": true,
+            "sha256": "7ed56d152c52437397b9fcaa43cf341f49933cecc1ca291843f0d347c6e2cb3a"
+          },
+          {
+            "version": "0.27.3",
+            "path": true,
+            "started": true,
+            "executable": "tree-sitter"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "0.27.3",
+          "0.27.2"
+        ],
+        "selected": [
+          "0.27.3",
+          "0.27.2",
+          "0.27.3"
+        ],
+        "command": "tree-sitter --version",
+        "checks": [
+          {
+            "version": "0.27.3",
+            "path": true,
+            "started": true,
+            "executable": "tree-sitter.exe",
+            "verified": true,
+            "sha256": "a4f2bfb505eb1eb0bbf77fcc18201208f29eda3302c33d0177e19e990e2efbf6"
+          },
+          {
+            "version": "0.27.2",
+            "path": true,
+            "started": true,
+            "executable": "tree-sitter.exe",
+            "verified": true,
+            "sha256": "230779ee4a729e3044d4a8ed57490b776ea1bac0671d12afbd6f5b4d1878f1d0"
+          },
+          {
+            "version": "0.27.3",
+            "path": true,
+            "started": true,
+            "executable": "tree-sitter.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typst",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "0.15.1",
+          "0.15.0"
+        ],
+        "selected": [
+          "0.15.1",
+          "0.15.0",
+          "0.15.1"
+        ],
+        "command": "typst --version",
+        "checks": [
+          {
+            "version": "0.15.1",
+            "path": true,
+            "started": true,
+            "executable": "bin/typst",
+            "verified": true
+          },
+          {
+            "version": "0.15.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/typst",
+            "verified": true
+          },
+          {
+            "version": "0.15.1",
+            "path": true,
+            "started": true,
+            "executable": "bin/typst"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "0.15.1",
+          "0.15.0"
+        ],
+        "selected": [
+          "0.15.1",
+          "0.15.0",
+          "0.15.1"
+        ],
+        "command": "typst --version",
+        "checks": [
+          {
+            "version": "0.15.1",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/typst.exe",
+            "verified": true
+          },
+          {
+            "version": "0.15.0",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/typst.exe",
+            "verified": true
+          },
+          {
+            "version": "0.15.1",
+            "path": true,
+            "started": true,
+            "executable": "Library/bin/typst.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typst-lsp",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "0.13.0",
+          "0.12.1"
+        ],
+        "selected": [
+          "0.13.0",
+          "0.12.1",
+          "0.13.0"
+        ],
+        "command": "typst-lsp --version",
+        "checks": [
+          {
+            "version": "0.13.0",
+            "path": true,
+            "started": true,
+            "executable": "typst-lsp",
+            "verified": false,
+            "sha256": "c1253466314466529b74fe58258faafc1a2c3eb0fe36209a7161b1956d5e330a"
+          },
+          {
+            "version": "0.12.1",
+            "path": true,
+            "started": true,
+            "executable": "typst-lsp",
+            "verified": false,
+            "sha256": "3ff1865d1159ea65f188e15961be984374d7f894a8dfefbe26a3c3be67015019"
+          },
+          {
+            "version": "0.13.0",
+            "path": true,
+            "started": true,
+            "executable": "typst-lsp"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "0.13.0",
+          "0.12.1"
+        ],
+        "selected": [
+          "0.13.0",
+          "0.12.1",
+          "0.13.0"
+        ],
+        "command": "typst-lsp --version",
+        "checks": [
+          {
+            "version": "0.13.0",
+            "path": true,
+            "started": true,
+            "executable": "typst-lsp.exe",
+            "verified": false,
+            "sha256": "8dd872bdefc0575db7de5457eca2722d71af13b2e889288828052b791760842d"
+          },
+          {
+            "version": "0.12.1",
+            "path": true,
+            "started": true,
+            "executable": "typst-lsp.exe",
+            "verified": false,
+            "sha256": "5508e06cd388981bad579e2828a7b838dc5122d1828852ed1d02dbda1e1739bd"
+          },
+          {
+            "version": "0.13.0",
+            "path": true,
+            "started": true,
+            "executable": "typst-lsp.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typst-preview",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "0.11.7",
+          "0.11.6"
+        ],
+        "selected": [
+          "0.11.7",
+          "0.11.6",
+          "0.11.7"
+        ],
+        "command": "typst-preview --version",
+        "checks": [
+          {
+            "version": "0.11.7",
+            "path": true,
+            "started": true,
+            "executable": "typst-preview",
+            "verified": false,
+            "sha256": "97beebc78921e80abaa02819b7c7face29ba54fbec175dce3f87a5575f5b3857"
+          },
+          {
+            "version": "0.11.6",
+            "path": true,
+            "started": true,
+            "executable": "typst-preview",
+            "verified": false,
+            "sha256": "cfe11b07ce06aadfc2be3127b859325bd84aa7ea5a35c603f19ba391d60dd91e"
+          },
+          {
+            "version": "0.11.7",
+            "path": true,
+            "started": true,
+            "executable": "typst-preview"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "0.11.7",
+          "0.11.6"
+        ],
+        "selected": [
+          "0.11.7",
+          "0.11.6",
+          "0.11.7"
+        ],
+        "command": "typst-preview --version",
+        "checks": [
+          {
+            "version": "0.11.7",
+            "path": true,
+            "started": true,
+            "executable": "typst-preview.exe",
+            "verified": false,
+            "sha256": "eeeb57142292ac224eaff4028d37e165b850f42098a04488c8aa9f2bbf689932"
+          },
+          {
+            "version": "0.11.6",
+            "path": true,
+            "started": true,
+            "executable": "typst-preview.exe",
+            "verified": false,
+            "sha256": "29e3b1dbbcdd6133b3ee81b6b9a419e916bc8029bbf2bde49d368628b354444f"
+          },
+          {
+            "version": "0.11.7",
+            "path": true,
+            "started": true,
+            "executable": "typst-preview.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "upx",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "5.3.1",
+          "5.3.0"
+        ],
+        "selected": [
+          "5.3.1",
+          "5.3.0",
+          "5.3.1"
+        ],
+        "command": "upx --version",
+        "checks": [
+          {
+            "version": "5.3.1",
+            "path": true,
+            "started": true,
+            "executable": "upx-5.3.1-amd64_linux/upx",
+            "verified": true,
+            "sha256": "a559745c9de96101f77cab4a71c396556181b748fcade73e51cc5a6268dcecad"
+          },
+          {
+            "version": "5.3.0",
+            "path": true,
+            "started": true,
+            "executable": "upx-5.3.0-amd64_linux/upx",
+            "verified": true,
+            "sha256": "79cea8a50b6fa102d10c7b79a419cd77dead3cc2d78661de2dc5e5815dc505c1"
+          },
+          {
+            "version": "5.3.1",
+            "path": true,
+            "started": true,
+            "executable": "upx-5.3.1-amd64_linux/upx"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "5.3.1",
+          "5.3.0"
+        ],
+        "selected": [
+          "5.3.1",
+          "5.3.0",
+          "5.3.1"
+        ],
+        "command": "upx --version",
+        "checks": [
+          {
+            "version": "5.3.1",
+            "path": true,
+            "started": true,
+            "executable": "upx-5.3.1-win64/upx.exe",
+            "verified": true,
+            "sha256": "9ff51d1646153b33e8c595b02a4f042fe76be6e7f0abcb752918373ac1f9af04"
+          },
+          {
+            "version": "5.3.0",
+            "path": true,
+            "started": true,
+            "executable": "upx-5.3.0-win64/upx.exe",
+            "verified": true,
+            "sha256": "d127996c76615e431be810e9c8d2910dbe3dd400600c5c0c50276fc5a17a9705"
+          },
+          {
+            "version": "5.3.1",
+            "path": true,
+            "started": true,
+            "executable": "upx-5.3.1-win64/upx.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "v",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "0.5.3",
+          "0.5.2"
+        ],
+        "selected": [
+          "0.5.3",
+          "0.5.2",
+          "0.5.3"
+        ],
+        "command": "v version",
+        "checks": [
+          {
+            "version": "0.5.3",
+            "path": true,
+            "started": true,
+            "executable": "v/v",
+            "verified": true,
+            "sha256": "e4af4b5a14bba7c070e1a0fdf504b28e96ed9a040a7c6ffdbe7d4c9fed7501e7"
+          },
+          {
+            "version": "0.5.2",
+            "path": true,
+            "started": true,
+            "executable": "v/v",
+            "verified": true,
+            "sha256": "86caf9e70c3342d48ef19eb4f6c47b709f18c90ae86255520d5c29df6b482e23"
+          },
+          {
+            "version": "0.5.3",
+            "path": true,
+            "started": true,
+            "executable": "v/v"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "0.5.3",
+          "0.5.2"
+        ],
+        "selected": [
+          "0.5.3",
+          "0.5.2",
+          "0.5.3"
+        ],
+        "command": "v version",
+        "checks": [
+          {
+            "version": "0.5.3",
+            "path": true,
+            "started": true,
+            "executable": "v/v.exe",
+            "verified": true,
+            "sha256": "a77196c097ca6a720c4d03bb46fc398429afc2dc05a25bf597972f9ff41d7274"
+          },
+          {
+            "version": "0.5.2",
+            "path": true,
+            "started": true,
+            "executable": "v/v.exe",
+            "verified": true,
+            "sha256": "5f1d619b6b04a2b54b4ad21826a25bdcba2acf75a941c8f72fc95672b6b064ca"
+          },
+          {
+            "version": "0.5.3",
+            "path": true,
+            "started": true,
+            "executable": "v/v.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "v-analyzer",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "0.0.6",
+          "0.0.5"
+        ],
+        "selected": [
+          "0.0.6",
+          "0.0.5",
+          "0.0.6"
+        ],
+        "command": "v-analyzer --version",
+        "checks": [
+          {
+            "version": "0.0.6",
+            "path": true,
+            "started": true,
+            "executable": "v-analyzer",
+            "verified": false,
+            "sha256": "bc0a2af95005f83279595553591ff146232dc5f59727709263687577cd6f2514"
+          },
+          {
+            "version": "0.0.5",
+            "path": true,
+            "started": true,
+            "executable": "v-analyzer",
+            "verified": false,
+            "sha256": "53f45f4a20246a3508c8d53bfa953a8510be28d5f07bfac39aa5bb3c23196fe0"
+          },
+          {
+            "version": "0.0.6",
+            "path": true,
+            "started": true,
+            "executable": "v-analyzer"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "0.0.6",
+          "0.0.5"
+        ],
+        "selected": [
+          "0.0.6",
+          "0.0.5",
+          "0.0.6"
+        ],
+        "command": "v-analyzer --version",
+        "checks": [
+          {
+            "version": "0.0.6",
+            "path": true,
+            "started": true,
+            "executable": "v-analyzer.exe",
+            "verified": false,
+            "sha256": "c0d77cbe6581be0313f99e0c5e4eac3a9675d30cb1a87f04fa6ad6f42692526c"
+          },
+          {
+            "version": "0.0.5",
+            "path": true,
+            "started": true,
+            "executable": "v-analyzer.exe",
+            "verified": false,
+            "sha256": "af4624e66ee4075bdd2cb787b5e64f38284a09beea8bcfd7be0b938f84b9747c"
+          },
+          {
+            "version": "0.0.6",
+            "path": true,
+            "started": true,
+            "executable": "v-analyzer.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vhs",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "2.0.1",
+          "2.0.0"
+        ],
+        "selected": [
+          "2.0.1",
+          "2.0.0",
+          "2.0.1"
+        ],
+        "command": "vhs --version",
+        "checks": [
+          {
+            "version": "2.0.1",
+            "path": true,
+            "started": true,
+            "executable": "vhs_2.0.1_Linux_x86_64/vhs",
+            "verified": true,
+            "sha256": "3924d3e9fc9ae84704171475c4bc3d139a22b292025ed9d1c26dca1bd73ae9f2"
+          },
+          {
+            "version": "2.0.0",
+            "path": true,
+            "started": true,
+            "executable": "vhs_2.0.0_Linux_x86_64/vhs",
+            "verified": true,
+            "sha256": "d6c9a967824f4e324194c042f40bc692dc8441c0d60028d38ec8cb6f4924293b"
+          },
+          {
+            "version": "2.0.1",
+            "path": true,
+            "started": true,
+            "executable": "vhs_2.0.1_Linux_x86_64/vhs"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "2.0.1",
+          "2.0.0"
+        ],
+        "selected": [
+          "2.0.1",
+          "2.0.0",
+          "2.0.1"
+        ],
+        "command": "vhs --version",
+        "checks": [
+          {
+            "version": "2.0.1",
+            "path": true,
+            "started": true,
+            "executable": "vhs_2.0.1_Windows_x86_64/vhs.exe",
+            "verified": true,
+            "sha256": "b2177702508861425704e7ee8d1bc815f6f4dbd98267030ad06fa0491cedd077"
+          },
+          {
+            "version": "2.0.0",
+            "path": true,
+            "started": true,
+            "executable": "vhs_2.0.0_Windows_x86_64/vhs.exe",
+            "verified": true,
+            "sha256": "e05f5f7d84a848573f70d774c4a1343195056ef2109bb233dbe543341c1a5736"
+          },
+          {
+            "version": "2.0.1",
+            "path": true,
+            "started": true,
+            "executable": "vhs_2.0.1_Windows_x86_64/vhs.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vscode",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "1.82.3",
+          "1.82.2"
+        ],
+        "selected": [
+          "1.82.3",
+          "1.82.2",
+          "1.82.3"
+        ],
+        "command": "code --version",
+        "checks": [
+          {
+            "version": "1.82.3",
+            "path": true,
+            "started": true,
+            "executable": "VSCode-linux-x64/bin/code",
+            "verified": false,
+            "sha256": "214e4209040927f7d08819c680bc46b2282fe4a789f917a58dd3240003fe4336"
+          },
+          {
+            "version": "1.82.2",
+            "path": true,
+            "started": true,
+            "executable": "VSCode-linux-x64/bin/code",
+            "verified": false,
+            "sha256": "9fe02b93c6f2b2f414d4310ebcd64959d913b8b67b9f07bfa585333e3f99df44"
+          },
+          {
+            "version": "1.82.3",
+            "path": true,
+            "started": true,
+            "executable": "VSCode-linux-x64/bin/code"
+          }
+        ],
+        "note": "最小化 Debian 补充了 GTK、NSS 等动态库，仅测试命令行。"
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "1.82.3",
+          "1.82.2"
+        ],
+        "selected": [
+          "1.82.3",
+          "1.82.2",
+          "1.82.3"
+        ],
+        "command": "code.cmd --version",
+        "checks": [
+          {
+            "version": "1.82.3",
+            "path": true,
+            "started": true,
+            "executable": "bin/code.cmd",
+            "verified": false,
+            "sha256": "8721f6c826a1f8b55fa6b00a1f499d497cb652dc92078e7e964e434f954fa0c9"
+          },
+          {
+            "version": "1.82.2",
+            "path": true,
+            "started": true,
+            "executable": "bin/code.cmd",
+            "verified": false,
+            "sha256": "97fd904621855f2694475a99a9781ca4882777648f49b015a365e28249a7de02"
+          },
+          {
+            "version": "1.82.3",
+            "path": true,
+            "started": true,
+            "executable": "bin/code.cmd"
+          }
+        ],
+        "note": "使用伪终端运行命令，未测试图形界面。"
+      }
+    },
+    {
+      "id": "wasmedge",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "0.19.0",
+          "0.18.2"
+        ],
+        "selected": [
+          "0.19.0",
+          "0.18.2",
+          "0.19.0"
+        ],
+        "command": "wasmedge --version",
+        "checks": [
+          {
+            "version": "0.19.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/wasmedge",
+            "verified": true,
+            "sha256": "ab3c7bb23df495a49c74f6824916eaf2b07a3cea54f035bc9ed18463fa690eb9"
+          },
+          {
+            "version": "0.18.2",
+            "path": true,
+            "started": true,
+            "executable": "bin/wasmedge",
+            "verified": true,
+            "sha256": "0586caf6c0f59747f6da2465808fe4160f61a5dbe71eaad0287b384ff49e0452"
+          },
+          {
+            "version": "0.19.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/wasmedge"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "0.19.0",
+          "0.18.2"
+        ],
+        "selected": [
+          "0.19.0",
+          "0.18.2",
+          "0.19.0"
+        ],
+        "command": "wasmedge --version",
+        "checks": [
+          {
+            "version": "0.19.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/wasmedge.exe",
+            "verified": true,
+            "sha256": "a5240c7dafbb70c970e2fa56c047103638e04e22d1963d7d6405738db5d893e8"
+          },
+          {
+            "version": "0.18.2",
+            "path": true,
+            "started": true,
+            "executable": "bin/wasmedge.exe",
+            "verified": true,
+            "sha256": "ba99595f8b8fb8bc1c679276e8780c8bfdc82d86bf26a96cbc13f2ffb6b46d23"
+          },
+          {
+            "version": "0.19.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/wasmedge.exe"
+          }
+        ],
+        "note": "版本正确，另有 Wine 的 LookupPrivilegeValueW 警告。"
+      }
+    },
+    {
+      "id": "wasmer",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "4.3.7",
+          "4.3.6"
+        ],
+        "selected": [
+          "4.3.7",
+          "4.3.6",
+          "4.3.7"
+        ],
+        "command": "wasmer --version",
+        "checks": [
+          {
+            "version": "4.3.7",
+            "path": true,
+            "started": true,
+            "executable": "bin/wasmer",
+            "verified": false,
+            "sha256": "455846fad98fd461edc28eabe7289140e9c0dca3dc39406cf6ec5d6ccfc3e630"
+          },
+          {
+            "version": "4.3.6",
+            "path": true,
+            "started": true,
+            "executable": "bin/wasmer",
+            "verified": false,
+            "sha256": "03a02f7120ee808206e0814e6b5e20fa27ec7c035129529345181fa89c593694"
+          },
+          {
+            "version": "4.3.7",
+            "path": true,
+            "started": true,
+            "executable": "bin/wasmer"
+          }
+        ],
+        "note": "选择 4.3.7、4.3.6。2.x 的部分运行库在最小化 Debian 中不存在。"
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "7.6.0",
+          "7.5.0"
+        ],
+        "selected": [
+          "7.6.0",
+          "7.5.0",
+          "7.6.0"
+        ],
+        "command": "wasmer --version",
+        "checks": [
+          {
+            "version": "7.6.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/wasmer.exe",
+            "verified": true,
+            "sha256": "0b30ee80ea6e629d4fc9160dd5fbbb40ecd1ecb964edba5d9ca07c43f591a8f5"
+          },
+          {
+            "version": "7.5.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/wasmer.exe",
+            "verified": true,
+            "sha256": "05ed663fd0db01d5a690e151c976c384d035a8acac7a7710ffb5fcc9d54c917f"
+          },
+          {
+            "version": "7.6.0",
+            "path": true,
+            "started": true,
+            "executable": "bin/wasmer.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wasmtime",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "52.0.1",
+          "52.0.0"
+        ],
+        "selected": [
+          "52.0.1",
+          "52.0.0",
+          "52.0.1"
+        ],
+        "command": "wasmtime --version",
+        "checks": [
+          {
+            "version": "52.0.1",
+            "path": true,
+            "started": true,
+            "executable": "wasmtime-v52.0.1-x86_64-linux/wasmtime",
+            "verified": true,
+            "sha256": "d9ba28a44c5eef07c6ca9290264433087895a601aef48ba7ea37d92922fdca9b"
+          },
+          {
+            "version": "52.0.0",
+            "path": true,
+            "started": true,
+            "executable": "wasmtime-v52.0.0-x86_64-linux/wasmtime",
+            "verified": true,
+            "sha256": "40b9eea23f28010d0de957433dd90bb55e00f985a130b96eb4c4255c8328dab7"
+          },
+          {
+            "version": "52.0.1",
+            "path": true,
+            "started": true,
+            "executable": "wasmtime-v52.0.1-x86_64-linux/wasmtime"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "52.0.1",
+          "52.0.0"
+        ],
+        "selected": [
+          "52.0.1",
+          "52.0.0",
+          "52.0.1"
+        ],
+        "command": "wasmtime --version",
+        "checks": [
+          {
+            "version": "52.0.1",
+            "path": true,
+            "started": true,
+            "executable": "wasmtime-v52.0.1-x86_64-windows/wasmtime.exe",
+            "verified": true,
+            "sha256": "7dd398f6c5347d5f0b421fb13c3805ee0e1c08198d2fc499cdcedb539bb986c6"
+          },
+          {
+            "version": "52.0.0",
+            "path": true,
+            "started": true,
+            "executable": "wasmtime-v52.0.0-x86_64-windows/wasmtime.exe",
+            "verified": true,
+            "sha256": "8e7d9921675dd35baaec80fc61a3b822d3d09dfea6164af7d923653363c7000b"
+          },
+          {
+            "version": "52.0.1",
+            "path": true,
+            "started": true,
+            "executable": "wasmtime-v52.0.1-x86_64-windows/wasmtime.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "zig",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "0.17.1",
+          "0.17.0"
+        ],
+        "selected": [
+          "0.17.1",
+          "0.17.0",
+          "0.17.1"
+        ],
+        "command": "zig version",
+        "checks": [
+          {
+            "version": "0.17.1",
+            "path": true,
+            "started": true,
+            "executable": "zig-x86_64-linux-0.17.1/zig",
+            "verified": true,
+            "sha256": "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a"
+          },
+          {
+            "version": "0.17.0",
+            "path": true,
+            "started": true,
+            "executable": "zig-x86_64-linux-0.17.0/zig",
+            "verified": true,
+            "sha256": "1cbe9df9f27e6b78d14ccbca43b6703a404ef79ef1c463de901d7f088d4e2026"
+          },
+          {
+            "version": "0.17.1",
+            "path": true,
+            "started": true,
+            "executable": "zig-x86_64-linux-0.17.1/zig"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "0.17.1",
+          "0.17.0"
+        ],
+        "selected": [
+          "0.17.1",
+          "0.17.0",
+          "0.17.1"
+        ],
+        "command": "zig version",
+        "checks": [
+          {
+            "version": "0.17.1",
+            "path": true,
+            "started": true,
+            "executable": "zig-x86_64-windows-0.17.1/zig.exe",
+            "verified": true,
+            "sha256": "b03f477a1943673e02aca0f570e8030dffd536ce1f45cbc4d3326ec31159562e"
+          },
+          {
+            "version": "0.17.0",
+            "path": true,
+            "started": true,
+            "executable": "zig-x86_64-windows-0.17.0/zig.exe",
+            "verified": true,
+            "sha256": "b5663f69581dcf391293fbf16c06cb80d81d806545ce618b4d0bab7f0eb8c428"
+          },
+          {
+            "version": "0.17.1",
+            "path": true,
+            "started": true,
+            "executable": "zig-x86_64-windows-0.17.1/zig.exe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "zls",
+      "linux": {
+        "status": "launched",
+        "requested": [
+          "0.17.1",
+          "0.17.0"
+        ],
+        "selected": [
+          "0.17.1",
+          "0.17.0",
+          "0.17.1"
+        ],
+        "command": "zls --version",
+        "checks": [
+          {
+            "version": "0.17.1",
+            "path": true,
+            "started": true,
+            "executable": "zls",
+            "verified": true,
+            "sha256": "ea33f60cf1dc01bffd8c3894ebbef1979268b4e3377851fa1beb5366d369c183"
+          },
+          {
+            "version": "0.17.0",
+            "path": true,
+            "started": true,
+            "executable": "zls",
+            "verified": true,
+            "sha256": "dfa4514e1868803fdf2ae56832c88b9d400094d70ea6bb136b57bcc91af10258"
+          },
+          {
+            "version": "0.17.1",
+            "path": true,
+            "started": true,
+            "executable": "zls"
+          }
+        ]
+      },
+      "windows": {
+        "status": "launched",
+        "requested": [
+          "0.17.1",
+          "0.17.0"
+        ],
+        "selected": [
+          "0.17.1",
+          "0.17.0",
+          "0.17.1"
+        ],
+        "command": "zls --version",
+        "checks": [
+          {
+            "version": "0.17.1",
+            "path": true,
+            "started": true,
+            "executable": "zls.exe",
+            "verified": true,
+            "sha256": "4944ca5a49d77f9728ed3e30eb052e91e102daab4f70c8a2399e12fabe86533f"
+          },
+          {
+            "version": "0.17.0",
+            "path": true,
+            "started": true,
+            "executable": "zls.exe",
+            "verified": true,
+            "sha256": "b0e557b13032322f530a818ea4eb899a51a2e738808397a8cf3868fd56b73972"
+          },
+          {
+            "version": "0.17.1",
+            "path": true,
+            "started": true,
+            "executable": "zls.exe"
+          }
+        ]
+      }
+    }
+  ],
+  "testedOn": "2026-12-30"
+}

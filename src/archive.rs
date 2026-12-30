@@ -10,6 +10,26 @@ use std::{
 const MAX_BYTES: u64 = 12 << 30;
 const MAX_ENTRIES: usize = 300_000;
 
+#[cfg(any(windows, test))]
+fn reserved_windows_name(name: &str) -> bool {
+    let stem = name
+        .split('.')
+        .next()
+        .unwrap_or("")
+        .trim_end_matches(' ')
+        .to_ascii_uppercase();
+    if matches!(
+        stem.as_str(),
+        "NUL" | "CON" | "AUX" | "PRN" | "CONIN$" | "CONOUT$"
+    ) {
+        return true;
+    }
+    // DOS device names also recognize superscript 1, 2 and 3 as port numbers.
+    stem.strip_prefix("COM")
+        .or_else(|| stem.strip_prefix("LPT"))
+        .is_some_and(|n| matches!(n.as_bytes(), [b'0'..=b'9']) || matches!(n, "¹" | "²" | "³"))
+}
+
 fn relative(path: &Path) -> Result<PathBuf> {
     let mut clean = PathBuf::new();
     for c in path.components() {
@@ -23,14 +43,10 @@ fn relative(path: &Path) -> Result<PathBuf> {
                     "unsafe archive filename: {path:?}"
                 );
                 #[cfg(windows)]
-                {
-                    let b = s.split('.').next().unwrap_or("").to_ascii_uppercase();
-                    ensure!(
-                        !matches!(b.as_str(), "NUL" | "CON" | "AUX" | "PRN")
-                            && !((b.starts_with("COM") || b.starts_with("LPT")) && b.len() == 4),
-                        "reserved Windows filename"
-                    );
-                }
+                ensure!(
+                    !reserved_windows_name(s),
+                    "reserved Windows filename: {path:?}"
+                );
                 clean.push(x);
             }
             _ => bail!("unsafe archive path: {path:?}"),
@@ -176,6 +192,39 @@ impl Output<'_> {
         }
         Ok(())
     }
+
+    fn sevenz(&mut self, f: File) -> Result<()> {
+        // Bound the header and decoder dictionaries as well as the unpacked files.
+        let limits = sevenz_rust2::ExtractLimits::new()
+            .max_entries(MAX_ENTRIES)
+            .max_total_size(self.left)
+            .max_memory_kb(256 * 1024);
+        sevenz_rust2::decompress_with_extract_fn_and_limits(
+            f,
+            self.base,
+            limits,
+            |entry, data, path| {
+                let name = relative(path.strip_prefix(self.base).map_err(io::Error::other)?)
+                    .map_err(io::Error::other)?;
+                let attr = entry.windows_attributes();
+                let mode = attr >> 16;
+                // Reject Windows reparse points, Unix links/devices and 7z deletion records.
+                if entry.is_anti_item()
+                    || attr & 0x400 != 0
+                    || !matches!(mode & 0o170000, 0 | 0o040000 | 0o100000)
+                {
+                    return Err(io::Error::other("unsupported 7z entry type").into());
+                }
+                if entry.is_directory() {
+                    fs::create_dir_all(self.base.join(name))?;
+                } else {
+                    self.file(&name, data, mode).map_err(io::Error::other)?;
+                }
+                Ok(true)
+            },
+        )?;
+        Ok(())
+    }
 }
 
 pub fn unpack(file: &Path, filename: &str, executable: &str, base: &Path) -> Result<()> {
@@ -189,6 +238,8 @@ pub fn unpack(file: &Path, filename: &str, executable: &str, base: &Path) -> Res
     let name = filename.to_ascii_lowercase();
     if name.ends_with(".zip") {
         out.zip(f)?;
+    } else if name.ends_with(".7z") {
+        out.sevenz(f)?;
     } else if name.ends_with(".tar.gz") || name.ends_with(".tgz") {
         out.tar(GzDecoder::new(f))?;
     } else if name.ends_with(".tar.xz") || name.ends_with(".txz") {
@@ -201,7 +252,7 @@ pub fn unpack(file: &Path, filename: &str, executable: &str, base: &Path) -> Res
         out.tar(f)?;
     } else {
         ensure!(
-            !name.ends_with(".7z") && !name.ends_with(".dmg") && !name.ends_with(".pkg"),
+            !name.ends_with(".dmg") && !name.ends_with(".pkg"),
             "unsupported format {name}"
         );
         crate::state::component(executable)?;
@@ -275,4 +326,100 @@ pub fn unpack(file: &Path, filename: &str, executable: &str, base: &Path) -> Res
         }
     }
     out.finish()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use sevenz_rust2::{ArchiveEntry, ArchiveWriter};
+
+    #[test]
+    fn windows_devices_are_not_ordinary_filenames() {
+        for name in ["comp.blue.gif", "comp.gray.gif", "comm", "com", "lptx.txt"] {
+            assert!(!reserved_windows_name(name), "{name}");
+        }
+        for name in [
+            "CoM1.exe",
+            "LPT9",
+            "NUL.txt",
+            "aux",
+            "PRN.log",
+            "con .zip",
+            "COM¹",
+            "lpt².txt",
+            "COM³",
+            "CONIN$",
+            "conout$.txt",
+        ] {
+            assert!(reserved_windows_name(name), "{name}");
+        }
+    }
+
+    fn fixture(file: &Path, entries: &[(&str, u32)]) -> Result<()> {
+        let mut archive = ArchiveWriter::create(file)?;
+        for &(name, attributes) in entries {
+            let mut entry = ArchiveEntry::new_file(name);
+            entry.has_windows_attributes = true;
+            entry.windows_attributes = attributes;
+            archive.push_archive_entry(entry, Some(&b"test"[..]))?;
+        }
+        archive.finish()?;
+        Ok(())
+    }
+
+    #[test]
+    fn sevenz_unpacks_dmd_layout() -> Result<()> {
+        let tmp = tempfile::tempdir()?;
+        let archive = tmp.path().join("download");
+        let out = tmp.path().join("payload");
+        let name = "dmd2/windows/bin64/dmd.exe";
+        fixture(&archive, &[(name, 0x20)])?;
+        unpack(&archive, "dmd.2.114.0.windows.7z", "dmd", &out)?;
+        assert_eq!(fs::read(out.join(name))?, b"test");
+        Ok(())
+    }
+
+    #[test]
+    fn sevenz_checks_remaining_budget_before_writing() -> Result<()> {
+        let tmp = tempfile::tempdir()?;
+        let archive = tmp.path().join("download");
+        fixture(&archive, &[("one", 0), ("two", 0)])?;
+        let mut out = Output {
+            base: tmp.path(),
+            left: 7,
+            links: vec![],
+            files: 0,
+        };
+        let error = out.sevenz(File::open(archive)?).unwrap_err();
+        assert!(matches!(
+            error.downcast_ref::<sevenz_rust2::Error>(),
+            Some(sevenz_rust2::Error::TotalSizeLimitExceeded { max: 7, actual: 8 })
+        ));
+        assert!(!tmp.path().join("one").exists());
+        Ok(())
+    }
+
+    #[test]
+    fn sevenz_rejects_unsafe_paths_links_and_duplicates() -> Result<()> {
+        for entries in [
+            vec![("../outside", 0)],
+            vec![(r"..\outside", 0)],
+            vec![("file:stream", 0)],
+            vec![("link", 0x400)],
+            vec![("link", (0o120777 << 16) | 0x8000)],
+            vec![("same", 0), ("same", 0)],
+        ] {
+            let tmp = tempfile::tempdir()?;
+            let archive = tmp.path().join("download");
+            let out = tmp.path().join("payload");
+            fixture(&archive, &entries)?;
+            assert!(
+                unpack(&archive, "a.7z", "dmd", &out).is_err(),
+                "{entries:?}"
+            );
+            assert!(!tmp.path().join("outside").exists());
+            assert!(!out.join("link").exists());
+        }
+        Ok(())
+    }
 }

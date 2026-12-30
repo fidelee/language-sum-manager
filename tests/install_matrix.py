@@ -3,6 +3,7 @@
 Run with an unprivileged account in a disposable machine. Package binaries are
 executed. On macOS the launch step has no network or writes outside the lab.
 Use --only dotnet@10.0.405 garnet --keep to test Garnet with .NET 10.
+Use --only node@22.14.0,20.19.0 to install both versions and return to 22.14.0.
 The java group starts with the JDK. Set TMPDIR on a volume with space for
 both the Flutter archive and the unpacked SDK.
 """
@@ -30,7 +31,7 @@ GROUPS = {
     'windows': 'gsudo git-win cygwin msys2',
 }
 COMMANDS = {
-    'asciinema':'acast --version','bazel':'bazel --version','cangjie':'cjc -v',
+    'asciinema':'acast --help','bazel':'bazel --version','cangjie':'cjc -v',
     'coursier':'cs version','cygwin':'setup-x86_64 --help','dlang':'dmd --version',
     'erlang':"erl -noshell -eval erlang:display(erlang:system_info(otp_release)),halt().",
     'flutter':'flutter --version --no-version-check','garnet':'GarnetServer --help',
@@ -80,6 +81,15 @@ def run(args, env, work, timeout, launch=False):
     return subprocess.run(args,cwd=work,env=env,timeout=timeout,stdin=subprocess.DEVNULL,
                           stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,errors='replace')
 
+def version_cycle(requested):
+    """A pair requests a real A -> B -> A test in one private installation."""
+    if ',' not in requested:
+        return (requested or 'latest',)
+    pair = requested.split(',')
+    if len(pair) != 2 or pair[0] == pair[1] or any(v in ('', 'latest') for v in pair):
+        raise ValueError('provide two distinct, explicit versions separated by a comma')
+    return pair[0], pair[1], pair[0]
+
 def sample(binary, base, name, requested, env, add, keep):
     home=base/'lsm'
     work=base/'work'
@@ -107,11 +117,16 @@ def sample(binary, base, name, requested, env, add, keep):
         payload=prefix/'payload'
         if not payload.is_dir() or not any(payload.iterdir()):
             raise RuntimeError('empty installation')
-        record.update(version=v,installed=True,verified=meta['verified'],sha256=meta['sha256'])
+        record.update(version=v,installed=True,verified=meta['verified'],sha256=meta.get('sha256'))
         if name in ('git-win','miniconda') and not (payload/'.ready').exists():
             call('setup',name)
         paths=json.loads(call('env','--json'))['PATH']
         cmd=(add or COMMANDS.get(name,name+' --version')).split()
+        if os.name=='nt' and not add:
+            if name=='clojure':
+                cmd=['clojure','--version']
+            elif name=='llvm-mingw':
+                cmd=['clang','--version']
         if name=='sdkmanager' and not add:
             cmd.append('--sdk_root='+str(base/'home'/'android'))
         located=shutil.which(cmd[0],path=paths)
@@ -121,6 +136,8 @@ def sample(binary, base, name, requested, env, add, keep):
                 if path.is_file() and (os.access(path,os.X_OK) or path.suffix in ('.cmd','.exe','.bat')) and len(options)<32:
                     options.append(str(path.relative_to(payload)))
             raise RuntimeError('no managed '+cmd[0]+' in PATH: '+str(options))
+        if os.name=='nt' and Path(located).suffix.lower() in ('.bat','.cmd'):
+            cmd[0]=Path(located).name
         record.update(executable=str(Path(located).relative_to(payload)),command=cmd)
         with launch_directories(name):
             result=run([str(binary),'exec','--',*cmd],env,work,70,True)
@@ -128,6 +145,8 @@ def sample(binary, base, name, requested, env, add, keep):
         record.update(exit_code=result.returncode,output=data[:460])
         if result.returncode:
             raise RuntimeError('launch failed: '+data[-640:])
+        if name == 'asciinema' and ('unknown flag:' in data or 'Usage:' not in data):
+            raise RuntimeError('acast did not display its help: '+data[-360:])
         record['launched']=True
     except (OSError,RuntimeError,ValueError,subprocess.SubprocessError) as ex:
         record['error']=str(ex)
@@ -192,14 +211,21 @@ def main():
             if name not in available:
                 parser.error('unknown tool '+name)
             print('START',key,flush=True)
-            keep=args.keep or (name=='dotnet' and 'garnet' in tools)
-            r=sample(binary,base,name,version or 'latest',env,args.command,keep)
-            with args.output.open('a',encoding='utf-8') as log:
-                log.write(json.dumps(r,ensure_ascii=False)+'\n')
-            passed=r['launched'] and r.get('removed', True) and 'cleanup_error' not in r
-            failed |= not passed
-            print('PASS' if passed else 'FAIL',name,r.get('version','-'),
-                  (r.get('error') or r.get('cleanup_error') or '')[:190],flush=True)
+            try:
+                steps=version_cycle(version)
+            except ValueError as exc:
+                parser.error(str(exc))
+            keep=args.keep or len(steps)>1 or (name=='dotnet' and 'garnet' in tools)
+            for index,step in enumerate(steps,1):
+                r=sample(binary,base,name,step,env,args.command,keep)
+                if len(steps)>1:
+                    r.update(cycle=key,step=index)
+                with args.output.open('a',encoding='utf-8') as log:
+                    log.write(json.dumps(r,ensure_ascii=False)+'\n')
+                passed=r['launched'] and r.get('removed', True) and 'cleanup_error' not in r
+                failed |= not passed
+                print('PASS' if passed else 'FAIL',name,r.get('version','-'),
+                      (r.get('error') or r.get('cleanup_error') or '')[:190],flush=True)
             if args.group=='conda' and name not in ('erlang','elixir','gcc'):
                 shutil.rmtree(base/'lsm/cache/packages',ignore_errors=True)
     return int(failed)

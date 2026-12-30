@@ -106,8 +106,15 @@ impl Environment {
             } else {
                 root(&payload, &id)?
             };
-            let os =
-                crate::registry::Target::host().os_name("osx/bin", "linux/bin64", "windows/bin");
+            let windows = if id == "dlang"
+                && cfg!(target_arch = "x86_64")
+                && home.join("windows/bin64/dmd.exe").is_file()
+            {
+                "windows/bin64"
+            } else {
+                "windows/bin"
+            };
+            let os = crate::registry::Target::host().os_name("osx/bin", "linux/bin64", windows);
             for sub in [
                 "bin",
                 "sbin",

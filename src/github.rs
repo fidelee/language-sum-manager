@@ -50,6 +50,7 @@ fn score(id: &str, raw: &str, t: Target) -> Option<i32> {
         ".appimage",
         ".txt",
         ".pdb",
+        ".debug",
         ".json",
         ".toml",
         ".md",
@@ -139,6 +140,7 @@ fn score(id: &str, raw: &str, t: Target) -> Option<i32> {
     let windows = !mac
         && !linux
         && (has(&["windows", "-win", "_win", "win64", "mingw64", "msvc"])
+            || s.starts_with("win-")
             || (id == "llvm-mingw" && zipped));
     if !match t.os {
         "macos" => mac,
@@ -151,7 +153,11 @@ fn score(id: &str, raw: &str, t: Target) -> Option<i32> {
     let x86 = has(&["x86_64", "x86-64", "amd64", "x64", "win64", "-64-bit"]);
     let universal =
         has(&["universal"]) || (!x86 && !arm && mac && matches!(id, "ninja" | "neovim"));
-    let implicit_x86 = matches!(id, "ninja" | "v" | "neovim" | "served")
+    // WasmEdge publishes its Windows x64 runtime ZIPs without a CPU suffix.
+    let wasmedge_x64 = id == "wasmedge"
+        && s.starts_with("wasmedge-")
+        && end(&["-windows.zip", "-windows-msvc.zip"]);
+    let implicit_x86 = (wasmedge_x64 || matches!(id, "ninja" | "v" | "neovim" | "served"))
         && !arm
         && !has(&["32-bit", "win32.zip", "armhf"]);
     if !(universal
@@ -345,4 +351,75 @@ fn recent(net: &Net, repo: &str, id: &str, t: Target) -> Result<Vec<Release>> {
         }
     }
     Ok(rows)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn selected(id: &str, os: &'static str, arm: bool, files: &[&str]) -> Option<String> {
+        let assets = files
+            .iter()
+            .map(|name| json!({"name": name, "browser_download_url": format!("https://example.org/{name}")}))
+            .collect::<Vec<_>>();
+        let data = json!([{"tag_name": "v1", "assets": assets}]);
+        parse(&data, id, Target { os, arm })
+            .unwrap()
+            .into_iter()
+            .next()?
+            .filename
+    }
+
+    #[test]
+    fn typst_preview_ignores_linux_debug_symbols() {
+        let files = ["typst-preview-linux-x64", "typst-preview-linux-x64.debug"];
+        assert_eq!(
+            selected("typst-preview", "linux", false, &files).as_deref(),
+            Some(files[0])
+        );
+        assert!(selected("typst-preview", "linux", false, &files[1..]).is_none());
+    }
+
+    #[test]
+    fn garnet_windows_assets_start_with_win() {
+        let files = [
+            "win-x64-based-readytorun.zip",
+            "win-arm64-based-readytorun.zip",
+        ];
+        for (arm, expected) in [(false, files[0]), (true, files[1])] {
+            assert_eq!(
+                selected("garnet", "windows", arm, &files).as_deref(),
+                Some(expected)
+            );
+        }
+        assert!(selected("garnet", "linux", false, &files).is_none());
+    }
+
+    #[test]
+    fn wasmedge_windows_runtime_zips_are_x64_only() {
+        for name in [
+            "WasmEdge-0.19.0-windows.zip",
+            "WasmEdge-0.19.0-windows-msvc.zip",
+        ] {
+            let files = [
+                name,
+                "WasmEdge-plugin-wasi_nn-ggml-0.19.0-windows_x86_64.zip",
+            ];
+            assert_eq!(
+                selected("wasmedge", "windows", false, &files).as_deref(),
+                Some(name)
+            );
+            assert!(selected("wasmedge", "windows", true, &files).is_none());
+        }
+        assert!(
+            selected(
+                "wasmedge",
+                "windows",
+                false,
+                &["WasmEdge-0.19.0-windows-arm64.zip"]
+            )
+            .is_none()
+        );
+    }
 }

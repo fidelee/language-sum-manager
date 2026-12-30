@@ -1,5 +1,9 @@
 # lsm 验证记录
 
+## 插件下载安装与版本切换
+
+查看[83 个插件的 Linux 和 Windows 逐项实测](plugin-switch.md)。记录涵盖实际选用的两个版本、切回结果、运行依赖及平台限制。[JSON 明细](switch-results.json)可用于复核每一步。下文的历史发版验证保留当时的测试范围。
+
 ## 一键安装实测
 
 2026-12-30 在本地使用 [README 的两条一键安装命令](../README.md#一键安装)访问 GitHub。测试时 `main` 为 [77e86cb](https://github.com/fidelee/language-sum-manager/commit/77e86cb3216f4498ada30e154e5a59e2ea987bb0)，最新正式版为 [v0.1.2](https://github.com/fidelee/language-sum-manager/releases/tag/v0.1.2)。脚本、清单和安装包均从公开地址在线获取。安装后将可执行文件的 SHA-256 与本地保留的对应发行包核对。

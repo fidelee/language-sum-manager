@@ -6,6 +6,7 @@ use crate::{
 };
 use anyhow::{Context, Result, ensure};
 use reqwest::Url;
+use sha2::{Digest, Sha512};
 use std::{fs, io::Read, path::Path};
 
 pub fn resolve(store: &Store, tool: &Tool, version: &str, fresh: bool) -> Result<Release> {
@@ -79,7 +80,7 @@ fn expected(net: &Net, id: &str, release: &Release, file: &str) -> Result<Option
             .context("missing publisher checksum")?;
         return Ok(Some(sum));
     }
-    if matches!(id, "kubectl" | "rustup" | "gradle") {
+    if matches!(id, "kubectl" | "rustup" | "gradle" | "nim") {
         let text = net.text(&format!("{}.sha256", release.url))?;
         return Ok(Some(
             text.split_whitespace()
@@ -91,7 +92,13 @@ fn expected(net: &Net, id: &str, release: &Release, file: &str) -> Result<Option
     Ok(None)
 }
 
-fn fetch(tool: &Tool, release: &Release, payload: &Path, strict: bool) -> Result<String> {
+struct Download {
+    source: String,
+    sha256: String,
+    verified: bool,
+}
+
+fn fetch(tool: &Tool, release: &Release, payload: &Path, strict: bool) -> Result<Download> {
     let net = Net::new()?;
     let url = Url::parse(&release.url)?;
     let name = release
@@ -100,20 +107,50 @@ fn fetch(tool: &Tool, release: &Release, payload: &Path, strict: bool) -> Result
         .or_else(|| url.path_segments()?.next_back())
         .context("missing filename")?;
     let checksum = expected(&net, &tool.id, release, name)?;
-    if checksum.is_none() {
-        ensure!(!strict, "no published SHA-256 for {}", tool.id);
+    if let Some(hash) = &release.sha512 {
+        ensure!(
+            hash.len() == 128 && hash.bytes().all(|b| b.is_ascii_hexdigit()),
+            "invalid SHA-512 for {}",
+            tool.id
+        );
+    }
+    let verified = checksum.is_some() || release.sha512.is_some();
+    if !verified {
+        ensure!(!strict, "no published SHA-256 or SHA-512 for {}", tool.id);
         eprintln!(
             "warning: {}@{} has no verified publisher SHA-256",
             tool.id, release.version
         );
     }
-    let mut temp =
-        tempfile::NamedTempFile::new_in(payload.parent().context("payload missing parent")?)?;
-    let actual = net.download(url.as_str(), &mut temp)?;
+    let parent = payload.parent().context("payload missing parent")?;
+    let download = |source: &str| -> Result<_> {
+        let mut temp = tempfile::NamedTempFile::new_in(parent)?;
+        let sha256 = net.download(source, &mut temp)?;
+        Ok((temp, sha256, source.to_owned()))
+    };
+    let (temp, actual, source) = if tool.id == "dotnet"
+        && tool.kind == "builtin"
+        && let Some(blob) = release.dotnet_blob()
+    {
+        download(&blob).or_else(|_| download(url.as_str()))?
+    } else {
+        download(url.as_str())?
+    };
     if let Some(sum) = checksum {
         ensure!(
             sum.eq_ignore_ascii_case(&actual),
             "SHA-256 mismatch for {}@{}",
+            tool.id,
+            release.version
+        );
+    }
+    // A failed integrity check must not trigger a retry against a different URL.
+    if let Some(sum) = &release.sha512 {
+        let mut hash = Sha512::new();
+        std::io::copy(&mut temp.reopen()?, &mut hash)?;
+        ensure!(
+            sum.eq_ignore_ascii_case(&hex::encode(hash.finalize())),
+            "SHA-512 mismatch for {}@{}",
             tool.id,
             release.version
         );
@@ -143,7 +180,11 @@ fn fetch(tool: &Tool, release: &Release, payload: &Path, strict: bool) -> Result
         net.download(core, &mut bundle)?;
         archive::unpack(bundle.path(), "core.zip", "core", &dest)?;
     }
-    Ok(actual)
+    Ok(Download {
+        source,
+        sha256: actual,
+        verified,
+    })
 }
 
 fn provision(
@@ -194,7 +235,7 @@ fn provision(
     let payload = stage.path().join("payload");
     fs::create_dir(&payload)?;
     let pixi = tool.is_conda(Target::host());
-    let sha256 = if pixi {
+    let (source, sha256, verified) = if pixi {
         conda::install(
             store,
             &tool,
@@ -202,9 +243,10 @@ fn provision(
             &payload,
             &store.dir(id, version)?.join("payload"),
         )?;
-        None
+        (format!("conda-forge/{}", tool.source), None, true)
     } else {
-        Some(fetch(&tool, &release, &payload, strict)?)
+        let file = fetch(&tool, &release, &payload, strict)?;
+        (file.source, Some(file.sha256), file.verified)
     };
     if !pixi {
         crate::layout::prepare(&payload, id)?;
@@ -212,16 +254,10 @@ fn provision(
     let manifest = Installed {
         id: id.into(),
         version: version.into(),
-        source: if pixi {
-            format!("conda-forge/{}", tool.source)
-        } else {
-            release.url
-        },
+        source,
         sha256,
         pixi,
-        verified: pixi
-            || release.sha256.is_some()
-            || matches!(id, "node" | "fzf" | "rustup" | "kubectl" | "gradle"),
+        verified,
         platform: Target::host().triple(),
     };
     store.commit(stage, &manifest)?;
