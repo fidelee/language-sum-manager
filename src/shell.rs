@@ -96,6 +96,9 @@ impl Environment {
             let Some(m) = store.get(&id, &v)? else {
                 continue;
             };
+            if m.manual_env {
+                continue;
+            }
             ensure!(
                 m.platform == crate::registry::Target::host().triple(),
                 "wrong host for {id}@{v}"
@@ -227,6 +230,30 @@ fn quote(shell: &str, s: &str) -> String {
     format!("'{escaped}'")
 }
 
+/// Reuse the PowerShell edition that loaded our integration, including pwsh 7.
+pub fn powershell() -> OsString {
+    if let Some(path) = env::var_os("LSM_POWERSHELL") {
+        let executable = Path::new(&path);
+        if executable.is_absolute()
+            && executable.is_file()
+            && executable.file_name().is_some_and(|name| {
+                name.eq_ignore_ascii_case("pwsh.exe") || name.eq_ignore_ascii_case("powershell.exe")
+            })
+        {
+            return path;
+        }
+    }
+    if env::var("SHELL")
+        .unwrap_or_default()
+        .to_lowercase()
+        .contains("pwsh")
+    {
+        "pwsh".into()
+    } else {
+        "powershell.exe".into()
+    }
+}
+
 pub fn default_shell() -> String {
     let path = env::var("LSM_SHELL")
         .or_else(|_| env::var("SHELL"))
@@ -263,9 +290,10 @@ _lsm_refresh() {{
   _lsm_pwd="$PWD"
 }}
 _lsm_prompt() {{ if [ "$PWD" != "${{_lsm_pwd:-}}" ]; then _lsm_refresh; fi; }}
+slsm() {{ eval "$({exe} init {shell})"; }}
 lsm() {{
   {exe} "$@" || return $?
-  case "${{1:-}}" in ''|use|u|h|install|uninstall|uni|r|cdhook|setup) _lsm_refresh ;; esac
+  case "${{1:-}}" in ''|use|u|h|install|uninstall|uni|r|remove|cdhook|setup) _lsm_refresh ;; esac
 }}
 {hook}
 _lsm_refresh
@@ -277,10 +305,13 @@ _lsm_refresh
 function __lsm_refresh --on-variable PWD
   {exe} env fish | source
 end
+function slsm
+  {exe} init fish | source
+end
 function lsm
   {exe} $argv
   or return $status
-  if not set -q argv[1]; or contains -- "$argv[1]" use u h install uninstall uni r cdhook setup
+  if not set -q argv[1]; or contains -- "$argv[1]" use u h install uninstall uni r remove cdhook setup
     __lsm_refresh
   end
 end
@@ -289,13 +320,14 @@ __lsm_refresh
         ),
         "powershell" => format!(
             r#"$env:LSM_SHELL = 'powershell'
+$env:LSM_POWERSHELL = [System.Diagnostics.Process]::GetCurrentProcess().MainModule.FileName
 function global:Update-LsmEnvironment {{
   $lsmValues = & {exe} env powershell | Out-String
   if ($LASTEXITCODE -eq 0) {{ Invoke-Expression $lsmValues }}
 }}
 function global:lsm {{
   & {exe} @args
-  if ($LASTEXITCODE -eq 0 -and ($args.Count -eq 0 -or $args[0] -in @('use','u','h','install','uninstall','uni','r','cdhook','setup'))) {{ Update-LsmEnvironment }}
+  if ($LASTEXITCODE -eq 0 -and ($args.Count -eq 0 -or $args[0] -in @('use','u','h','install','uninstall','uni','r','remove','cdhook','setup'))) {{ Update-LsmEnvironment }}
 }}
 Update-LsmEnvironment
 "#

@@ -82,3 +82,9 @@ if ($Setup) {
 }
 Write-Host "Installed $dest ($target)"
 Write-Host 'In PowerShell, run Invoke-Expression (& lsm init powershell | Out-String)'
+if (-not ($env:LSM_HOME -or $env:CI -or $env:LSM_NONINTERACTIVE) -and
+    -not [Console]::IsInputRedirected -and -not [Console]::IsOutputRedirected -and
+    -not ([Environment]::GetCommandLineArgs() -match '^-(?:NonI|NonInteractive)$')) {
+    & $dest __setup-home
+    if ($LASTEXITCODE -ne 0) { throw 'Could not configure the lsm data directory.' }
+}

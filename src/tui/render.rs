@@ -1,4 +1,4 @@
-use super::Browser;
+use super::{Browser, Page};
 use crossterm::{
     cursor::{Hide, MoveTo, Show},
     execute, queue,
@@ -33,7 +33,7 @@ impl Drop for Terminal {
 
 // Width is measured in terminal cells, not UTF-8 bytes. Strip terminal control
 // characters and bidirectional overrides from remote errors and custom plugins.
-fn clip(text: &str, width: usize) -> String {
+pub(crate) fn clip(text: &str, width: usize) -> String {
     let mut left = width;
     text.chars()
         .filter(|c| {
@@ -55,34 +55,68 @@ fn columns(first: &str, second: &str, split: usize) -> String {
     format!("{}{}{}", value, " ".repeat(split - value.width()), second)
 }
 
-fn help(versions: bool, search: bool, width: usize, height: usize) -> Vec<&'static str> {
-    if width < 48 {
-        return vec![match (versions, search) {
-            (_, true) => "Enter 列表  Esc 退出",
-            (false, _) => "→ 版本  Tab 搜索  Esc 退出",
-            (true, _) => "i 安装  b 返回  Tab 搜索",
-        }];
-    }
-    if height < 9 {
-        return vec![match (versions, search) {
-            (_, true) => "Enter / Tab 列表    ↑ ↓ 移动    Esc 退出",
-            (false, _) => "→ / Space 版本    Tab 搜索    Esc 退出",
-            (true, _) => "i 用户默认  l 项目  s 会话  b 返回  Tab 搜索  Esc 退出",
-        }];
-    }
-    let mut lines = vec![if search {
-        "Enter / Tab  聚焦列表     ↑ ↓  移动     Esc / Ctrl+C  退出"
+// Keep action names in a fixed terminal column even when a key contains arrows.
+fn help(page: Page, read_only: bool, search: bool, width: usize, height: usize) -> Vec<String> {
+    let mut keys = Vec::new();
+    if search {
+        keys.extend([("enter", "搜索并聚焦列表"), ("tab", "切换到列表")]);
     } else {
-        "Enter / Tab  聚焦搜索     ↑ ↓ / k j  移动     g G  首末行     PgUp PgDn  翻页"
-    }];
-    lines.push(match (versions, search) {
-        (false, true) => "输入插件名过滤，切换到列表后按 → 或 Space 查看版本",
-        (false, false) => "→ / Space  查看版本     Esc / Ctrl+C  退出",
-        (true, true) => "输入版本号过滤，切换到列表后按 i 安装，按 b 返回",
-        (true, false) => "i  安装为用户默认     l  项目锁定     s  临时会话",
-    });
-    if versions && !search {
-        lines.push("b / ←  返回插件     r  刷新版本     Esc / Ctrl+C  退出");
+        match (page, read_only) {
+            (Page::Tools, false) => keys.extend([
+                ("s", "查询可用版本"),
+                ("l", "查看本地版本"),
+                ("w", "已安装 / 全部工具"),
+                ("o", "打开官网"),
+                ("c", "清除工具缓存"),
+                ("r", "卸载全部版本"),
+            ]),
+            (Page::Tools, true) => keys.push(("o", "打开官网")),
+            (Page::Remote, false) => keys.extend([
+                ("i", "安装为用户默认"),
+                ("b / ←", "返回插件列表"),
+                ("l", "锁定到当前项目"),
+                ("s", "仅在临时会话使用"),
+                ("R / F5", "刷新版本"),
+            ]),
+            (Page::Local, false) => keys.extend([
+                ("u", "切换用户默认版本"),
+                ("b / ←", "返回插件列表"),
+                ("l", "锁定到当前项目"),
+                ("s", "仅在临时会话使用"),
+                ("c", "清除此版本缓存"),
+                ("r", "卸载此版本"),
+            ]),
+            _ => (),
+        }
+        keys.extend([
+            ("enter / tab", "切换到搜索框"),
+            ("↑ / k", "向上移动"),
+            ("↓ / j", "向下移动"),
+            ("g / G", "首行 / 末行"),
+            ("pgup / pgdn", "向上 / 向下翻页"),
+            ("ctrl+u / d", "上移 / 下移半页"),
+        ]);
+    }
+    keys.extend([("esc", "退出"), ("ctrl+c", "退出")]);
+    let docs = "See docs: https://github.com/fidelee/language-sum-manager#readme";
+    let budget = height.saturating_sub(9).max(1);
+    let show_docs = budget > keys.len() && docs.len() <= width;
+    if height < 12 || width < 34 {
+        let (first, action) = keys[0];
+        return vec![match first {
+            "i" => "i 安装  b 返回  esc 退出".into(),
+            "s" => "s 版本  l 本地  esc 退出".into(),
+            "u" => "u 切换  b 返回  esc 退出".into(),
+            _ => format!("{first} {action}  esc 退出"),
+        }];
+    }
+    let mut lines: Vec<_> = keys
+        .into_iter()
+        .take(budget)
+        .map(|(key, action)| format!("➜ {}", columns(key, action, 14)))
+        .collect();
+    if show_docs {
+        lines.push(docs.to_owned());
     }
     lines
 }
@@ -111,7 +145,11 @@ pub(super) fn draw(browser: &mut Browser, loading: bool) -> io::Result<(usize, b
         } else {
             0
         };
-        queue!(out, Print(visible), Print(" ".repeat(pad)), ResetColor)
+        queue!(out, Print(visible), Print(" ".repeat(pad)))?;
+        if colors {
+            queue!(out, ResetColor)?;
+        }
+        Ok(())
     };
 
     let versions = browser.versions.is_some();
@@ -122,10 +160,22 @@ pub(super) fn draw(browser: &mut Browser, loading: bool) -> io::Result<(usize, b
                 .selected()
                 .map(|row| row.value.clone())
                 .unwrap_or_else(|| "version".into()),
-            "installer",
+            if browser.page == Page::Local {
+                "installed versions"
+            } else {
+                "installer"
+            },
         )
     } else {
-        ("sdkname".to_owned(), "homepage")
+        (
+            (if browser.installed_only {
+                "installed sdk"
+            } else {
+                "sdkname"
+            })
+            .to_owned(),
+            "homepage",
+        )
     };
     let table = browser.versions.as_mut().unwrap_or(&mut browser.plugins);
     let focus = if table.search_focus {
@@ -133,13 +183,31 @@ pub(super) fn draw(browser: &mut Browser, loading: bool) -> io::Result<(usize, b
     } else {
         "列表"
     };
-    let mut help = help(versions, table.search_focus, width, height);
+    let mut help = help(
+        browser.page,
+        browser.read_only,
+        table.search_focus,
+        width,
+        height,
+    );
     // Never install a version whose distinguishing suffix is off-screen.
-    let readable = table
+    let mut readable = table
         .selected()
         .is_none_or(|row| row.value.width() + 2 <= width);
     if !readable {
-        help[0] = "请加宽终端查看完整名称";
+        help[0] = "请加宽终端查看完整名称".into();
+    }
+    let confirm = browser
+        .confirm
+        .as_ref()
+        .map(|spec| format!("确认卸载 {spec}  [y] 确认  其他键取消"));
+    if let Some(prompt) = &confirm {
+        readable = readable && prompt.width() <= width && height >= 5;
+        help = vec![if readable {
+            "➜ y             确认卸载".to_owned()
+        } else {
+            "窗口太窄，已禁用卸载".to_owned()
+        }];
     }
     let footer = if height >= 9 {
         help.len() + 1
@@ -180,8 +248,10 @@ pub(super) fn draw(browser: &mut Browser, loading: bool) -> io::Result<(usize, b
     if first >= 1 {
         line(
             0,
-            &heading,
-            if table.search_focus {
+            confirm.as_deref().unwrap_or(&heading),
+            if confirm.is_some() {
+                Color::Red
+            } else if table.search_focus {
                 Color::Cyan
             } else {
                 Color::Grey
@@ -220,13 +290,18 @@ pub(super) fn draw(browser: &mut Browser, loading: bool) -> io::Result<(usize, b
         if page > 1 {
             line(
                 first + 1,
-                "  在列表按 r 重试，按 b 返回",
+                "  在列表按 R 重试，按 b 返回",
                 Color::Yellow,
                 false,
             )?;
         }
     } else if total == 0 {
-        line(first, "  没有匹配项，请修改搜索内容", Color::Yellow, false)?;
+        let empty = if browser.page == Page::Local && table.rows.is_empty() {
+            "  暂无本地版本，按 Esc 退出"
+        } else {
+            "  没有匹配项，请修改搜索内容"
+        };
+        line(first, empty, Color::Yellow, false)?;
     } else {
         for (i, &index) in table
             .matches
@@ -252,12 +327,12 @@ pub(super) fn draw(browser: &mut Browser, loading: bool) -> io::Result<(usize, b
     if footer > 1 {
         line(
             height - footer,
-            "────── 快捷键 ──────",
+            "-----------key map-----------",
             Color::Yellow,
             false,
         )?;
         for (i, text) in help.iter().enumerate() {
-            line(height - footer + 1 + i, text, Color::AnsiValue(214), false)?;
+            line(height - footer + 1 + i, text, Color::AnsiValue(208), false)?;
         }
     } else if footer == 1 {
         line(height - 1, help.last().unwrap(), Color::Yellow, false)?;
@@ -271,7 +346,16 @@ mod tests {
     use super::*;
     #[test]
     fn compact_guide_includes_install_key() {
-        assert!(help(true, false, 79, 8)[0].contains("i 用户默认"));
+        assert!(help(Page::Remote, false, false, 79, 8)[0].contains("i 安装"));
+        for rows in 12..=30 {
+            let lines = help(Page::Remote, false, false, 79, rows);
+            assert!(lines.len() <= rows - 9);
+            assert!(lines[0].starts_with("➜ i "));
+            assert!(lines.iter().any(|s| s.contains("返回插件")));
+        }
+        let lines = help(Page::Remote, false, false, 79, 28);
+        assert!(lines[0].starts_with("➜ i             安装"));
+        assert!(lines.last().unwrap().contains("github.com/fidelee/"));
     }
     #[test]
     fn clips_by_cell_and_removes_terminal_controls() {

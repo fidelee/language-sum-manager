@@ -62,7 +62,8 @@ fn index(store: &Store, net: &Net, subdir: &str) -> Result<Vec<u8>> {
             >= 86400
     {
         let mut tmp = tempfile::NamedTempFile::new_in(&store.cache)?;
-        net.download(&format!("{BASE}{subdir}/repodata.json.zst"), &mut tmp)?;
+        let name = format!("{subdir}/repodata.json.zst");
+        net.download(&format!("{BASE}{name}"), &name, &mut tmp)?;
         tmp.persist(&file)?;
     }
     let mut data = Vec::new();
@@ -138,7 +139,7 @@ pub fn install(
     final_dir: &Path,
 ) -> Result<()> {
     state::component(&tool.source)?;
-    let net = Net::new()?;
+    let net = Net::new(store)?;
     let data = [
         index(store, &net, Target::host().conda())?,
         index(store, &net, "noarch")?,
@@ -165,16 +166,32 @@ pub fn install(
                 .all(|r| r.url.as_str().starts_with(BASE) && r.package_record.sha256.is_some()),
         "missing SHA-256 or unexpected conda channel"
     );
+    let mut solved = solved;
+    for record in &mut solved {
+        record.url = net.config.route(&record.url)?;
+    }
     let cache = store.cache.join("packages");
-    state::real(&cache, true)?;
+    if !state::real(&cache, true)? {
+        std::fs::create_dir(&cache)?;
+        state::write(&cache.join(".lsm-owned"), b"lsm\n", false)?;
+    }
     let runtime = tokio::runtime::Runtime::new()?;
-    runtime.block_on(async {
-        Installer::new()
+    let label = format!("{}@{} · {} 个包", tool.id, version, solved.len());
+    runtime.block_on(crate::progress::track(&label, &Default::default(), async {
+        let mut installer = Installer::new().with_max_concurrent_requests(net.config.threads);
+        if let Some(proxy) = &net.config.proxy {
+            let client = reqwest_conda::Client::builder()
+                .proxy(reqwest_conda::Proxy::all(proxy)?)
+                .build()?;
+            installer = installer.with_download_client(client);
+        }
+        installer
             .with_package_cache(PackageCache::new(cache))
             .with_execute_link_scripts(false)
             .with_alternative_target_prefix(final_dir)
             .install(stage, solved)
-            .await
-    })?;
+            .await?;
+        Ok(())
+    }))?;
     Ok(())
 }

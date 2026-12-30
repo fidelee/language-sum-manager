@@ -140,6 +140,9 @@ install_latest() {
             case "${login_shell##*/}" in
                 bash|zsh|fish) default_shell=${login_shell##*/} ;;
             esac
+            if [ "$platform" = apple-darwin ] && [ -f "${ZDOTDIR:-$HOME}/.zshrc" ]; then
+                default_shell=zsh
+            fi
             set -- --setup "$default_shell"
         fi
         command -v tar >/dev/null 2>&1 || fail 'Missing command: tar'

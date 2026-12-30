@@ -66,6 +66,138 @@ class Commands(unittest.TestCase):
         self.assertIn('latest', self.run_cli('search', 'rustup'))
         self.assertIn('latest', self.run_cli('s', 'rustup', '--range', '0,0'))
 
+    def test_reference_command_names_and_flags(self):
+        aliases = {'version': ['v'], 'use': ['u', 'h'], 'show': ['S'], 'search': ['s'],
+                   'local': ['l'], 'installed-sdks': ['in'], 'installed-info': ['ii', 'list'],
+                   'uninstall': ['uni', 'r', 'remove'], 'add-completions': ['ac'],
+                   'nested-sessions': ['ns'], 'is-session-mode': ['ism', 'session-mode'],
+                   'install-self': ['i', 'is'], 'uninstall-self': ['Uins'],
+                   'set-proxy': ['sp'], 'set-reverse-proxy': ['sr', 'srp'],
+                   'set-download-threads': ['st', 'sdt'], 'toggle-customed-mirrors': ['tm', 'tcm']}
+        for name, commands in aliases.items():
+            help_text = self.run_cli(name, '--help')
+            for command in commands:
+                self.assertEqual(help_text, self.run_cli(command, '--help'))
+        for flag in ('--install-by-conda', '--enable-locked-version', '--lock-version', '--session-only'):
+            self.assertIn(flag, self.run_cli('u', '--help'))
+        self.assertIn('--search-by-conda', self.run_cli('s', '--help'))
+        self.assertIn('https://nodejs.org', self.run_cli('S'))
+        self.assertIn('global mode', self.run_cli('ism'))
+        self.assertEqual('enabled', self.run_cli('ns'))
+        self.assertEqual('disabled', self.run_cli('nested'))
+        self.assertEqual('', self.run_cli('h', '-E'))
+
+    def test_reference_switch_and_inventory(self):
+        self.fixture()
+        self.assertIn('installer', self.run_cli('s', 'demo'))
+        self.run_cli('u', 'demo@1.2.0')
+        self.run_cli('h', 'demo@1.10.0', '--lock-version')
+        self.assertIn('1.10.0<current>', self.run_cli('l', 'demo'))
+        self.assertEqual('demo', self.run_cli('in'))
+        self.assertEqual('demo', self.run_cli('local'))
+        self.assertEqual(self.run_cli('ii'), self.run_cli('list'))
+        self.assertIn(self.run_cli('ii'), ['demo: 1.10.0, 1.2.0', 'demo: 1.2.0, 1.10.0'])
+        self.run_cli('remove', 'demo@1.2.0')
+        self.run_cli('uni', 'demo@all')
+        self.assertEqual('', self.run_cli('in'))
+
+    def test_reference_network_configuration(self):
+        self.run_cli('st', '3')
+        self.run_cli('sp', 'http://127.0.0.1:1234')
+        self.run_cli('srp', 'https://mirror.example.org/files/')
+        self.run_cli('sr', 'http://insecure.invalid/', ok=False)
+        self.run_cli('sp', 'http://user:password@example.org/', ok=False)
+        self.assertIn('enabled', self.run_cli('tcm'))
+        self.assertIn('disabled', self.run_cli('tm'))
+        cfg = json.loads((self.root/'network.json').read_text())
+        self.assertEqual(3, cfg['threads'])
+        self.assertEqual('http://127.0.0.1:1234', cfg['proxy'])
+        self.assertEqual('https://mirror.example.org/files/', cfg['reverse_proxy'])
+        self.run_cli('sp', 'off')
+        self.run_cli('sr', 'off')
+        self.run_cli('sdt', '1')
+        self.fixture()
+        self.run_cli('u', 'demo@1.2.0')
+
+    @unittest.skipUnless(os.name == 'posix', 'temporary Unix shell profile')
+    def test_reference_self_install_and_completions(self):
+        self.env.update(SHELL='/bin/zsh', ZDOTDIR=str(self.home/'zsh'))
+        self.run_cli('i')
+        exe = self.home/'.local/bin/lsm'
+        self.assertTrue(exe.is_file())
+        self.run_cli('ac')
+        self.run_cli('add-completions')
+        profile = self.home/'zsh/.zshrc'
+        self.assertEqual(profile.read_text().count('lsm completion zsh'), 1)
+        self.assertIn('lsm init zsh', profile.read_text())
+        profile.write_text('export KEEP=1\n' + profile.read_text())
+        self.fixture()
+        self.run_cli('u','demo@1.2.0')
+        (self.root/'cache'/'unmanaged.txt').write_text('keep')
+        downloads = self.root/'cache/downloads/demo'
+        (downloads/'notes.txt').write_text('keep')
+        if sys.platform == 'darwin':
+            self.env['SHELL'] = '/bin/bash'
+        self.run_cli('Uins')
+        self.assertFalse(exe.exists())
+        self.assertEqual(profile.read_text().strip(), 'export KEEP=1')
+        self.assertTrue((self.root/'plugins').is_dir())
+        self.assertFalse((self.root/'installed/demo/1.2.0').exists())
+        self.assertEqual([file.name for file in downloads.iterdir()], ['notes.txt'])
+        self.assertEqual((self.root/'cache'/'unmanaged.txt').read_text(),'keep')
+
+    def test_help_groups_update_and_noninteractive_output(self):
+        help_text=self.run_cli('--help')
+        self.assertIn('工具与版本',help_text)
+        self.assertIn('lsm update',help_text)
+        self.assertIn('--check',self.run_cli('update','--help'))
+        self.assertNotIn('\x1b',help_text)
+        self.assertIn('tool@version',self.run_cli('use','demo',ok=False))
+        self.fixture()
+        proc = subprocess.run([BIN,'u','demo@1.2.0'],env=self.env,cwd=self.project,
+                              stdin=subprocess.DEVNULL,capture_output=True,check=True)
+        self.assertNotIn(b'\x1b', proc.stdout + proc.stderr)
+        self.assertNotIn('取消下载'.encode(), proc.stdout + proc.stderr)
+
+    def test_parallel_download_and_range_fallback(self):
+        self.fixture()
+        self.run_cli('st','3')
+        requests=[]
+        bad=False
+        class Parts(Fixture):
+            def do_GET(handler):
+                data=handler.server.files[handler.path]
+                byte_range=handler.headers.get('Range')
+                if byte_range:
+                    requests.append(byte_range)
+                if byte_range and not bad:
+                    start,end=map(int,byte_range.split('=')[1].split('-'))
+                    handler.send_response(206)
+                    handler.send_header('Content-Range',f'bytes {start}-{end}/{len(data)}')
+                    data=data[start:end+1]
+                else:
+                    handler.send_response(200)
+                handler.send_header('ETag','"immutable"')
+                handler.send_header('Accept-Ranges','bytes')
+                handler.send_header('Content-Length',str(len(data)))
+                handler.end_headers()
+                try:
+                    handler.wfile.write(data)
+                except (BrokenPipeError,ConnectionResetError):
+                    pass
+        self.web.RequestHandlerClass=Parts
+        releases=json.loads(self.web.files['/list'])
+        for row in releases[:2]:
+            path='/'+row['version']+'.tar.gz'
+            self.web.files[path]+=b'\x00'*(3*1024*1024)
+            row['sha256']=hashlib.sha256(self.web.files[path]).hexdigest()
+        self.web.files['/list']=json.dumps(releases).encode()
+        for bad,version in [(False,'1.2.0'),(True,'1.10.0')]:
+            requests.clear()
+            self.run_cli('u','demo@'+version)
+            self.assertEqual(version,self.run_cli('l','demo','-c'))
+            self.assertGreaterEqual(len(requests),1)
+
     def fixture(self):
         web = ThreadingHTTPServer(('127.0.0.1', 0), Fixture)
         web.files = {}

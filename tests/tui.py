@@ -5,6 +5,7 @@ import re
 import select
 import struct
 import subprocess
+import threading
 import time
 import unittest
 from unittest.mock import Mock
@@ -41,14 +42,14 @@ class Interactive(unittest.TestCase):
         self.lock = self.workspace.project / '.lsm.lock'
         self.active = self.workspace.root / 'active.json'
 
-    def start(self, rows=28, cols=88, marker=b'agg'):
+    def start(self, rows=28, cols=88, marker=b'agg', args=()):
         self.master, self.slave = pty.openpty()
         self.addCleanup(os.close, self.master)
         self.addCleanup(os.close, self.slave)
         fcntl.ioctl(self.slave, termios.TIOCSWINSZ, struct.pack('HHHH', rows, cols, 0, 0))
         self.original = termios.tcgetattr(self.slave)
         self.child = subprocess.Popen(
-            [cli.BIN], cwd=self.workspace.project, env=self.workspace.env,
+            [cli.BIN, *args], cwd=self.workspace.project, env=self.workspace.env,
             stdin=self.slave, stdout=self.slave, stderr=self.slave, start_new_session=True)
         self.addCleanup(self.child.wait)
         self.addCleanup(self.child.kill)
@@ -87,7 +88,7 @@ class Interactive(unittest.TestCase):
 
     def versions(self):
         self.start()
-        self.send(b'demo\r' + RIGHT)
+        self.send(b'demo\rs')
         self.check_versions()
 
     def check_versions(self):
@@ -142,6 +143,96 @@ class Interactive(unittest.TestCase):
         self.send(ESC)
         self.finish()
 
+    def test_only_s_in_plugin_table_opens_versions(self):
+        self.workspace.fixture()
+        web = self.workspace.web
+        web.files = Mock(wraps=web.files)
+        self.start()
+        self.send(b'demos')
+        self.read_until(b'demos')
+        self.send(b'\x7f\t' + RIGHT + b' \rz')
+        self.read_until(b'demoz', stop_on=b'2.0.0-rc1')
+        web.files.get.assert_not_called()
+        self.send(b'\x7f\rs')
+        self.check_versions()
+        self.send(ESC)
+        self.finish()
+        self.assertFalse(self.active.exists())
+
+    def test_read_only_tables_and_prefix_search(self):
+        self.workspace.fixture()
+        self.run_cli('u', 'demo@1.2.0')
+        for args, marker in [(('S',), b'sdkname'), (('local',), b'homepage'), (('s','demo'), b'1.10.0'),
+                             (('l','demo'), b'<current>')]:
+            self.start(args=args, marker=marker)
+            self.send(b'\tiursy' + ESC)
+            self.finish()
+            self.assertEqual('1.2.0', self.run_cli('local','demo','-c'))
+        self.start()
+        self.send(b'emo\r')
+        self.read_until('没有匹配项'.encode())
+        self.send(b'\t\x7f\x7f\x7fdemo\rs')
+        self.check_versions()
+        self.send(ESC)
+        self.finish()
+
+    def test_installed_filter_local_switch_and_confirmed_removal(self):
+        self.workspace.fixture()
+        for version in ['1.10.0','1.2.0']:
+            self.run_cli('u', 'demo@'+version)
+        self.start()
+        self.send(b'\tw')
+        self.read_until(b'installed sdk')
+        self.send(b'l')
+        self.read_until(b'<current>')
+        self.send(b'\tu')
+        self.selected('1.10.0')
+        self.start()
+        self.send(b'demo\rl\tr')
+        self.read_until('确认卸载 demo@1.10.0'.encode())
+        self.send(b'n' + ESC)
+        self.finish()
+        self.assertEqual('1.10.0', self.run_cli('l','demo','-c'))
+        self.start()
+        self.send(b'demo\rl\tr')
+        self.read_until('确认卸载 demo@1.10.0'.encode())
+        self.send(b'y')
+        self.assertIn(b'removed demo@1.10.0', self.finish())
+        self.assertEqual('1.2.0', self.run_cli('l','demo'))
+        self.start()
+        self.send(b'demo\rr')
+        self.read_until('确认卸载 demo@all'.encode())
+        self.send(b'\ry' + ESC)
+        self.finish()
+        self.assertEqual('1.2.0', self.run_cli('l','demo'))
+        self.start()
+        self.send(b'demo\rry')
+        self.assertIn(b'removed demo@1.2.0', self.finish())
+        self.assertEqual('', self.run_cli('in'))
+
+    def test_cache_actions_do_not_uninstall(self):
+        self.workspace.fixture()
+        self.run_cli('u','demo@1.2.0')
+        for keys in [b'demo\rl\tc', b'demo\rc']:
+            self.start()
+            self.send(keys)
+            self.assertIn('已清理'.encode(), self.finish())
+            self.assertEqual('1.2.0', self.run_cli('exec','--','demo'))
+        self.assertFalse(list((self.workspace.root/'cache').glob('demo-*.json')))
+
+    def test_locked_session_and_enable_locked_version(self):
+        self.workspace.fixture()
+        probe = self.workspace.home / 'locked-shell'
+        probe.write_text('#!/bin/sh\nprintf "locked child: %s\\n" "$(demo)"\n')
+        probe.chmod(0o700)
+        self.workspace.env['SHELL'] = str(probe)
+        self.versions()
+        self.send(b'\tl')
+        self.assertIn(b'locked child: 1.10.0',self.finish())
+        self.assertIn(b'locked child: 1.10.0', subprocess.check_output(
+            [cli.BIN, 'use', '-E'], stdin=self.slave,
+            env=self.workspace.env, cwd=self.workspace.project))
+
     def test_arrow_selects_non_default_and_installs_globally(self):
         self.workspace.fixture()
         self.versions()
@@ -150,11 +241,63 @@ class Interactive(unittest.TestCase):
         self.assertEqual({'demo': '1.2.0'}, json.loads(self.active.read_text()))
         self.assertFalse(self.lock.exists())
 
+    def test_key_map_has_aligned_columns_and_project_docs(self):
+        self.workspace.fixture()
+        frame = self.start(marker=b'github.com/fidelee/language-sum-manager')
+        self.assertIn(b'key map', frame)
+        self.assertIn('➜ enter'.encode(), frame)
+        self.assertIn('➜ tab'.encode(), frame)
+        self.send(b'demo\rs')
+        self.check_versions()
+        self.send(b'\t\t')
+        frame = self.read_until(b'github.com/fidelee/language-sum-manager')
+        self.assertIn('➜ i '.encode(), frame)
+        self.assertIn('➜ b'.encode(), frame)
+        self.send(ESC)
+        self.finish()
+
+    def test_q_cancels_stalled_download_without_switching(self):
+        self.workspace.fixture()
+        self.run_cli('use', 'demo@1.10.0')
+        gate = threading.Event()
+        self.addCleanup(gate.set)
+
+        class Paused(cli.Fixture):
+            def do_GET(handler):
+                if handler.path != '/1.2.0.tar.gz':
+                    return super().do_GET()
+                handler.send_response(200)
+                handler.send_header('Content-Length', '2000000')
+                handler.end_headers()
+                handler.wfile.write(b'x' * 100000)
+                gate.wait(12)
+
+        self.workspace.web.RequestHandlerClass = Paused
+        self.start(marker=b'0.10/2.00 MB', args=('use', 'demo@1.2.0'))
+        self.send(b'q')
+        output = self.finish()
+        self.assertIn('取消'.encode(), output)
+        self.assertNotEqual(self.child.returncode, 0)
+        self.assertEqual('1.10.0', self.run_cli('local', 'demo', '-c'))
+        self.assertFalse((self.workspace.root/'installed/demo/1.2.0').exists())
+        self.assertEqual([], list(self.workspace.root.glob('.install-*')))
+
+    def test_menu_shows_filename_and_real_progress(self):
+        self.workspace.fixture()
+        self.versions()
+        self.send(b'\ti')
+        output = self.finish()
+        self.assertIn(b'1.10.0.tar.gz', output)
+        self.assertIn('按 q 取消下载'.encode(), output)
+        self.assertIn(b'selected demo@1.10.0', output)
+        self.assertEqual({'demo': '1.10.0'}, json.loads(self.active.read_text()))
+        self.assertFalse(self.lock.exists())
+
     def test_empty_search_and_enter_only_change_focus(self):
         self.workspace.fixture()
         self.start()
         # No matches, then recover with backspace. Enter twice returns to search.
-        self.send(b'demox\r \r\x7f\r\r\t ')
+        self.send(b'demox\rs\r\x7f\r\r\ts')
         self.check_versions()
         self.send(b'1.2.0i\ri\r\x7f\r\r\ti')
         self.selected('1.2.0')
@@ -170,6 +313,7 @@ class Interactive(unittest.TestCase):
         self.workspace.fixture()
         self.run_cli('use', 'demo@1.10.0')
         self.lock.write_text('{"node":"20.11.0"}')
+        self.workspace.env['SHELL'] = '/usr/bin/true'
         self.versions()
         self.send(b'\t' + PAGE_DOWN + b'kkl')
         self.selected('1.2.0')
@@ -203,7 +347,7 @@ class Interactive(unittest.TestCase):
         for back in (b'b', LEFT):
             self.send(b'\r\r\t' + back)
             self.read_until(b'https://demo.invalid')
-            self.send(b' ')
+            self.send(b's')
             self.check_versions()
         self.send(ESC)
         self.finish()
@@ -214,10 +358,10 @@ class Interactive(unittest.TestCase):
         files = self.workspace.web.files
         releases = files.pop('/list')
         self.start()
-        self.send(b'demo\t ')
+        self.send(b'demo\rs')
         self.read_until(b'404')
         files['/list'] = releases
-        self.send(b'\tr')
+        self.send(b'\tR')
         self.check_versions()
         self.send(CTRL_C)
         self.finish()
@@ -230,7 +374,7 @@ class Interactive(unittest.TestCase):
         releases = json.loads(files['/list'])
         releases.append({**releases[0], 'version': '1.11.0'})
         files['/list'] = json.dumps(releases).encode()
-        self.send(b'\tjr')
+        self.send(b'\tjR')
         self.read_until(b'1.11.0')
         self.send(b'i')
         self.selected('1.2.0')
@@ -248,7 +392,7 @@ class Interactive(unittest.TestCase):
         self.workspace.fixture()
         self.run_cli('use', 'demo@1.10.0')
         self.versions()
-        self.send(b'0.0.1\ti')
+        self.send(b'0.0.1\ri')
         output = self.finish()
         self.assertNotEqual(0, self.child.returncode)
         self.assertIn(b'SHA-256', output)

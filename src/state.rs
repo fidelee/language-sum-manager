@@ -4,7 +4,7 @@ use std::{
     collections::BTreeMap,
     env,
     fs::{self, File},
-    io::Write,
+    io::{self, IsTerminal, Write},
     path::{Path, PathBuf},
 };
 
@@ -150,6 +150,8 @@ pub struct Installed {
     pub sha256: Option<String>,
     pub pixi: bool,
     #[serde(default)]
+    pub manual_env: bool,
+    #[serde(default)]
     pub verified: bool,
     pub platform: String,
 }
@@ -161,12 +163,90 @@ pub struct Store {
     pub active: PathBuf,
     installed: PathBuf,
 }
+
+const HOME_FILE: &str = ".lsm-home.json";
+
+fn data_home(user: &Path) -> Result<PathBuf> {
+    let config = user.join(HOME_FILE);
+    if real(&config, false)? {
+        read(&config)
+    } else {
+        Ok(user.join(".lsm"))
+    }
+}
+
+/// Store the choice as data, never as shell source. Other shells and direct
+/// invocations then see the same directory without editing their profiles.
+pub fn setup_home() -> Result<()> {
+    if !io::stdin().is_terminal()
+        || !io::stdout().is_terminal()
+        || env::var_os("LSM_HOME").is_some()
+    {
+        return Ok(());
+    }
+    let user = dirs::home_dir().context("home unavailable")?;
+    let current = data_home(&user)?;
+    loop {
+        print!(
+            "语言和工具安装及缓存目录 [{}]（回车保留）> ",
+            current.display()
+        );
+        io::stdout().flush()?;
+        let mut line = String::new();
+        io::stdin().read_line(&mut line)?;
+        let input = line.trim();
+        if input.is_empty() {
+            Store::open_at(current.clone())?;
+            println!("使用目录 {}", current.display());
+            return Ok(());
+        }
+        let path = if let Some(suffix) = input.strip_prefix("~/") {
+            user.join(suffix)
+        } else {
+            PathBuf::from(input)
+        };
+        let choice = (|| -> Result<PathBuf> {
+            ensure!(
+                !input.chars().any(char::is_control)
+                    && !input.contains(if cfg!(windows) { ';' } else { ':' })
+                    && path.is_absolute()
+                    && path.parent().is_some()
+                    && !path
+                        .components()
+                        .any(|c| c == std::path::Component::ParentDir)
+                    && path != user.join(HOME_FILE),
+                "请输入独立目录的绝对路径，例如 ~/.lsm"
+            );
+            fs::create_dir_all(&path)?;
+            ensure!(
+                dunce::canonicalize(&path)? != dunce::canonicalize(&user)?,
+                "请指定用户目录下的子目录"
+            );
+            let store = Store::open_at(path)?;
+            tempfile::NamedTempFile::new_in(&store.root)?;
+            Ok(store.root)
+        })();
+        match choice {
+            Ok(dir) => {
+                save(&user.join(HOME_FILE), &dir)?;
+                println!("使用目录 {}", dir.display());
+                return Ok(());
+            }
+            Err(error) => eprintln!("目录不可用，原设置未改变。{error:#}"),
+        }
+    }
+}
+
 impl Store {
     pub fn open() -> Result<Self> {
         let home = match env::var_os("LSM_HOME") {
             Some(p) => PathBuf::from(p),
-            None => dirs::home_dir().context("home unavailable")?.join(".lsm"),
+            None => data_home(&dirs::home_dir().context("home unavailable")?)?,
         };
+        Self::open_at(home)
+    }
+
+    fn open_at(home: PathBuf) -> Result<Self> {
         ensure!(
             home.is_absolute() && home.parent().is_some(),
             "LSM_HOME must be an absolute, dedicated directory"
@@ -200,6 +280,99 @@ impl Store {
         lock.lock()?;
         Ok(lock)
     }
+    /// Own only downloads for this tool. Shared conda dependencies stay intact.
+    pub fn download_cache(&self, id: &str, version: &str) -> Result<PathBuf> {
+        component(id)?;
+        component(version)?;
+        let base = self.cache.join("downloads");
+        directory(&base)?;
+        let tool = base.join(id);
+        directory(&tool)?;
+        Ok(tool.join(format!("{version}.lsm-download")))
+    }
+
+    pub fn clear_cache(&self, id: &str, version: Option<&str>) -> Result<()> {
+        let _guard = self.writer()?;
+        let path = self.download_cache(id, version.unwrap_or("all"))?;
+        if version.is_some() {
+            if real(&path, false)? {
+                fs::remove_file(path)?;
+            }
+            return Ok(());
+        }
+        for entry in fs::read_dir(path.parent().context("cache directory missing")?)? {
+            let path = entry?.path();
+            let owned = path
+                .file_name()
+                .and_then(|name| name.to_str())
+                .and_then(|name| name.strip_suffix(".lsm-download"))
+                .is_some_and(|version| component(version).is_ok());
+            if owned && real(&path, false)? {
+                fs::remove_file(path)?;
+            }
+        }
+        let tool = crate::registry::lookup(self, id, false)
+            .or_else(|_| crate::registry::lookup(self, id, true))?;
+        for os in ["macos", "linux", "windows"] {
+            for arm in [false, true] {
+                let path = tool.cache(self, crate::registry::Target { os, arm })?;
+                if real(&path, false)? {
+                    fs::remove_file(path)?;
+                }
+            }
+        }
+        Ok(())
+    }
+    pub fn clear_owned_caches(&self) -> Result<()> {
+        let downloads = self.cache.join("downloads");
+        if real(&downloads, true)? {
+            for item in fs::read_dir(&downloads)? {
+                let item = item?;
+                let name = item.file_name();
+                let Some(id) = name.to_str() else { continue };
+                if component(id).is_ok() && item.file_type()?.is_dir() && real(&item.path(), true)?
+                {
+                    self.clear_cache(id, None)?;
+                    if fs::read_dir(item.path())?.next().is_none() {
+                        fs::remove_dir(item.path())?;
+                    }
+                }
+            }
+        }
+        let _guard = self.writer()?;
+        for item in fs::read_dir(&self.cache)? {
+            let path = item?.path();
+            let Some(name) = path.file_name().and_then(|s| s.to_str()) else {
+                continue;
+            };
+            let known_index = matches!(
+                name,
+                "noarch.zst"
+                    | "linux-64.zst"
+                    | "linux-aarch64.zst"
+                    | "osx-64.zst"
+                    | "osx-arm64.zst"
+                    | "win-64.zst"
+                    | "win-arm64.zst"
+            );
+            let version_cache = name
+                .strip_suffix(".json")
+                .and_then(|name| name.rsplit_once("-v2-"))
+                .is_some_and(|(prefix, digest)| {
+                    component(prefix).is_ok()
+                        && digest.len() == 16
+                        && digest.bytes().all(|b| b.is_ascii_hexdigit())
+                });
+            if (known_index || version_cache) && real(&path, false)? {
+                fs::remove_file(path)?;
+            }
+        }
+        let packages = self.cache.join("packages");
+        if real(&packages, true)? && real(&packages.join(".lsm-owned"), false)? {
+            fs::remove_dir_all(packages)?;
+        }
+        Ok(())
+    }
     fn parent(&self, id: &str) -> Result<PathBuf> {
         component(id)?;
         let p = self.installed.join(id);
@@ -231,6 +404,13 @@ impl Store {
         save(&stage.path().join(MANIFEST), record)?;
         fs::rename(stage.path(), dest)?;
         Ok(())
+    }
+    pub fn set_manual_env(&self, mut record: Installed, manual: bool) -> Result<()> {
+        record.manual_env = manual;
+        save(
+            &self.dir(&record.id, &record.version)?.join(MANIFEST),
+            &record,
+        )
     }
     pub fn all(&self, filter: Option<&str>) -> Result<Vec<Installed>> {
         if let Some(id) = filter {

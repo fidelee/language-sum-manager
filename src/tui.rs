@@ -1,11 +1,12 @@
 //! Keyboard-driven selector. Installation happens only after the terminal is restored.
 mod render;
+pub(crate) use render::clip;
 
 use crate::{
     registry::{self, Release, Target, Tool},
     state::Store,
 };
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, ensure};
 use crossterm::event::{self, Event, KeyCode as Key, KeyEventKind, KeyModifiers};
 use std::{
     collections::{HashMap, HashSet},
@@ -21,15 +22,30 @@ pub enum Scope {
     Session,
 }
 
-pub struct Choice {
-    pub spec: String,
-    pub scope: Scope,
+pub enum Choice {
+    Use { spec: String, scope: Scope },
+    Remove(String),
+    Clear { id: String, version: Option<String> },
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Page {
+    Tools,
+    Remote,
+    Local,
+}
+
+pub fn interactive() -> bool {
+    use std::io::{self, IsTerminal};
+    io::stdin().is_terminal()
+        && io::stdout().is_terminal()
+        && std::env::var("TERM").as_deref() != Ok("dumb")
+        && std::env::var_os("LSM_NONINTERACTIVE").is_none()
 }
 
 struct Row {
     value: String,
     detail: String,
-    search: String,
     installed: bool,
 }
 
@@ -42,14 +58,13 @@ impl Row {
             } else {
                 tool.homepage.clone()
             },
-            search: format!("{} {} {}", tool.id, tool.name, tool.exe()).to_lowercase(),
             installed: false,
         }
     }
 }
 
-fn installer(tool: &Tool, release: &Release) -> &'static str {
-    if tool.is_conda(Target::host()) {
+pub(super) fn installer(tool: &Tool, release: &Release, target: Target) -> &'static str {
+    if tool.is_conda(target) {
         return "conda-forge";
     }
     if matches!(
@@ -95,7 +110,7 @@ fn versions(tool: &Tool, fresh: bool) -> Result<VersionList> {
     let rows = releases
         .into_iter()
         .map(|release| {
-            let mut detail = installer(tool, &release).to_owned();
+            let mut detail = installer(tool, &release, Target::host()).to_owned();
             let value = release.version;
             let installed = installed.contains(&value);
             if installed {
@@ -109,7 +124,6 @@ fn versions(tool: &Tool, fresh: bool) -> Result<VersionList> {
                 detail.push_str("  预发布");
             }
             Row {
-                search: value.to_lowercase(),
                 value,
                 detail,
                 installed,
@@ -127,6 +141,7 @@ struct Table {
     rows: Vec<Row>,
     matches: Vec<usize>,
     query: String,
+    applied: String,
     search_focus: bool,
     pos: usize,
     offset: usize,
@@ -138,6 +153,7 @@ impl Table {
             matches: (0..rows.len()).collect(),
             rows,
             query: String::new(),
+            applied: String::new(),
             search_focus: true,
             pos: 0,
             offset: 0,
@@ -145,12 +161,11 @@ impl Table {
     }
 
     fn filter(&mut self) {
-        let needle = self.query.trim().to_lowercase();
         self.matches = self
             .rows
             .iter()
             .enumerate()
-            .filter(|(_, row)| row.search.contains(&needle))
+            .filter(|(_, row)| row.value.starts_with(&self.applied))
             .map(|(i, _)| i)
             .collect();
         self.pos = 0;
@@ -162,7 +177,6 @@ impl Table {
             let left = 128usize.saturating_sub(self.query.chars().count());
             self.query
                 .extend(text.chars().filter(|c| !c.is_control()).take(left));
-            self.filter();
         }
     }
 
@@ -183,12 +197,15 @@ impl Table {
         let last = self.matches.len().saturating_sub(1);
         match key {
             Key::Enter | Key::Tab | Key::BackTab => {
+                if key == Key::Enter && self.search_focus {
+                    self.applied.clone_from(&self.query);
+                    self.filter();
+                }
                 self.search_focus = !self.search_focus;
                 return true;
             }
             Key::Backspace if self.search_focus => {
                 self.query.pop();
-                self.filter();
                 return true;
             }
             Key::Char(c) if self.search_focus => {
@@ -197,7 +214,9 @@ impl Table {
             }
             Key::Down | Key::Char('j') => self.pos = (self.pos + 1).min(last),
             Key::Up | Key::Char('k') => self.pos = self.pos.saturating_sub(1),
-            Key::PageDown => self.pos = (self.pos + height).min(last),
+            Key::PageDown | Key::Char('f' | ' ') => self.pos = (self.pos + height).min(last),
+            Key::Char('d') => self.pos = (self.pos + (height / 2).max(1)).min(last),
+            Key::Char('u') => self.pos = self.pos.saturating_sub((height / 2).max(1)),
             Key::PageUp => self.pos = self.pos.saturating_sub(height),
             Key::Home | Key::Char('g') => self.pos = 0,
             Key::End | Key::Char('G') => self.pos = last,
@@ -209,6 +228,10 @@ impl Table {
 }
 
 struct Browser {
+    page: Page,
+    read_only: bool,
+    installed_only: bool,
+    confirm: Option<String>,
     plugins: Table,
     versions: Option<Table>,
     error: Option<String>,
@@ -223,7 +246,23 @@ impl Browser {
         self.versions.as_mut().unwrap_or(&mut self.plugins)
     }
 
+    fn new(plugins: Table, read_only: bool) -> Self {
+        Self {
+            plugins,
+            read_only,
+            page: Page::Tools,
+            installed_only: false,
+            confirm: None,
+            versions: None,
+            error: None,
+            incomplete_status: false,
+            previous_version: None,
+            pending: HashMap::new(),
+        }
+    }
+
     fn open(&mut self, tool: &Tool, refresh: bool) -> Result<()> {
+        self.page = Page::Remote;
         self.error = None;
         self.incomplete_status = false;
         self.previous_version = None;
@@ -231,6 +270,7 @@ impl Browser {
         if refresh && let Some(old) = self.versions.take() {
             self.previous_version = old.selected().map(|row| row.value.clone());
             table.query = old.query;
+            table.applied = old.applied;
             table.search_focus = false;
         }
         self.versions = Some(table);
@@ -240,7 +280,7 @@ impl Browser {
         self.pending
             .retain(|_, rx| matches!(rx.try_recv(), Err(TryRecvError::Empty)));
         if self.pending.len() >= 4 {
-            self.error = Some("还有版本查询正在进行，稍后按 r 重试".into());
+            self.error = Some("还有版本查询正在进行，稍后按 R 重试".into());
             return Ok(());
         }
         let (tx, rx) = mpsc::sync_channel(1);
@@ -254,6 +294,9 @@ impl Browser {
     }
 
     fn update(&mut self) -> bool {
+        if self.page != Page::Remote || self.read_only {
+            return false;
+        }
         let Some(table) = self.versions.as_mut() else {
             return false;
         };
@@ -286,16 +329,124 @@ impl Browser {
     }
 }
 
-pub fn select(store: &Store) -> Result<Option<Choice>> {
-    let catalog = registry::catalog(store)?;
-    let mut browser = Browser {
-        plugins: Table::new(catalog.values().map(Row::plugin).collect()),
-        versions: None,
-        error: None,
-        incomplete_status: false,
-        previous_version: None,
-        pending: HashMap::new(),
+fn local_table(store: &Store, id: &str) -> Result<Table> {
+    let active = store.effective()?;
+    Ok(Table::new(
+        store
+            .all(Some(id))?
+            .into_iter()
+            .map(|m| {
+                let detail = if active.get(id) == Some(&m.version) {
+                    "<current>"
+                } else {
+                    "已安装"
+                };
+                Row {
+                    value: m.version,
+                    detail: detail.into(),
+                    installed: true,
+                }
+            })
+            .collect(),
+    ))
+}
+
+fn open_homepage(url: &str) -> Result<()> {
+    let url = reqwest::Url::parse(url)?;
+    ensure!(
+        matches!(url.scheme(), "https" | "http")
+            && url.username().is_empty()
+            && url.password().is_none()
+            && url.host_str().is_some(),
+        "invalid homepage"
+    );
+    let mut cmd = if cfg!(windows) {
+        let mut c = std::process::Command::new("rundll32.exe");
+        c.arg("url.dll,FileProtocolHandler");
+        c
+    } else {
+        std::process::Command::new(if cfg!(target_os = "macos") {
+            "open"
+        } else {
+            "xdg-open"
+        })
     };
+    let status = cmd
+        .arg(url.as_str())
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .status()?;
+    ensure!(status.success(), "could not open homepage");
+    Ok(())
+}
+
+pub fn show(store: &Store) -> Result<()> {
+    let catalog = registry::catalog(store)?;
+    let browser = Browser::new(
+        Table::new(catalog.values().map(Row::plugin).collect()),
+        true,
+    );
+    browse(store, browser, &catalog)?;
+    Ok(())
+}
+
+pub fn query(store: &Store, id: &str, versions: Option<(&Tool, &[Release], Target)>) -> Result<()> {
+    let mut browser = Browser::new(
+        Table::new(vec![Row {
+            value: id.to_owned(),
+            detail: String::new(),
+            installed: false,
+        }]),
+        true,
+    );
+    browser.versions = Some(if let Some((tool, rows, target)) = versions {
+        browser.page = Page::Remote;
+        Table::new(
+            rows.iter()
+                .map(|r| Row {
+                    value: r.version.clone(),
+                    detail: installer(tool, r, target).into(),
+                    installed: false,
+                })
+                .collect(),
+        )
+    } else {
+        browser.page = Page::Local;
+        local_table(store, id)?
+    });
+    browse(store, browser, &Default::default())?;
+    Ok(())
+}
+
+pub fn select(store: &Store) -> Result<Option<Choice>> {
+    let mut catalog = registry::catalog(store)?;
+    // Include tools installed directly by Conda even without a registered plugin.
+    let mut ids = HashSet::new();
+    for m in store.all(None).unwrap_or_default() {
+        if !catalog.contains_key(&m.id) && m.pixi {
+            catalog.insert(m.id.clone(), registry::lookup(store, &m.id, true)?);
+        }
+        ids.insert(m.id);
+    }
+    let plugins = Table::new(
+        catalog
+            .values()
+            .map(|tool| {
+                let mut row = Row::plugin(tool);
+                row.installed = ids.contains(&tool.id);
+                row
+            })
+            .collect(),
+    );
+    browse(store, Browser::new(plugins, false), &catalog)
+}
+
+fn browse(
+    store: &Store,
+    mut browser: Browser,
+    catalog: &registry::Catalog,
+) -> Result<Option<Choice>> {
     let _terminal = render::Terminal::enter()?;
     loop {
         let loading = browser.update();
@@ -306,45 +457,133 @@ pub fn select(store: &Store) -> Result<Option<Choice>> {
         let key = match event::read()? {
             Event::Key(key) if key.kind != KeyEventKind::Release => key,
             Event::Paste(text) => {
-                browser.table().type_text(&text);
+                if browser.confirm.take().is_none() {
+                    browser.table().type_text(&text);
+                }
                 continue;
             }
             _ => continue,
         };
-        if key.code == Key::Esc
-            || (key.modifiers.contains(KeyModifiers::CONTROL)
-                && matches!(key.code, Key::Char('c' | 'C')))
+        if key.modifiers.contains(KeyModifiers::CONTROL) && matches!(key.code, Key::Char('c' | 'C'))
         {
             return Ok(None);
         }
-        if key
-            .modifiers
-            .intersects(KeyModifiers::CONTROL | KeyModifiers::ALT)
-            || browser.table().navigate(key.code, height)
+        if let Some(spec) = browser.confirm.take() {
+            if readable
+                && key.kind == KeyEventKind::Press
+                && key.code == Key::Char('y')
+                && key.modifiers.is_empty()
+            {
+                return Ok(Some(Choice::Remove(spec)));
+            }
+            continue;
+        }
+        if key.code == Key::Esc {
+            return Ok(None);
+        }
+        if key.modifiers.contains(KeyModifiers::ALT) {
+            continue;
+        }
+        let focused = !browser.table().search_focus;
+        if key.modifiers.contains(KeyModifiers::CONTROL) {
+            if focused && matches!(key.code, Key::Char('u' | 'd')) {
+                browser.table().navigate(key.code, height);
+            }
+            continue;
+        }
+        let local = browser.page == Page::Local;
+        let in_tools = browser.page == Page::Tools;
+        let local_use = local && !browser.read_only && focused && key.code == Key::Char('u');
+        if focused
+            && key.code == Key::Char('b')
+            && (browser.read_only || in_tools && !browser.installed_only)
         {
+            browser.table().navigate(Key::PageUp, height);
+            continue;
+        }
+        if !local_use && browser.table().navigate(key.code, height) {
+            continue;
+        }
+        if !focused || key.kind != KeyEventKind::Press {
+            continue;
+        }
+        if in_tools
+            && !browser.read_only
+            && (key.code == Key::Char('w')
+                || browser.installed_only && matches!(key.code, Key::Char('b') | Key::Left))
+        {
+            browser.installed_only = !browser.installed_only;
+            let mut rows = Vec::new();
+            let installed: HashSet<_> = store.all(None)?.into_iter().map(|m| m.id).collect();
+            for tool in catalog.values() {
+                let mut row = Row::plugin(tool);
+                row.installed = installed.contains(&tool.id);
+                if !browser.installed_only || row.installed {
+                    rows.push(row);
+                }
+            }
+            browser.plugins = Table::new(rows);
+            browser.plugins.search_focus = false;
             continue;
         }
         let Some(plugin) = browser.plugins.selected() else {
             continue;
         };
+        if browser.read_only && !in_tools {
+            continue;
+        }
         let tool = catalog.get(&plugin.value).context("unknown plugin")?;
-        match (&browser.versions, key.code) {
-            (None, Key::Right | Key::Char(' ')) if readable => browser.open(tool, false)?,
-            (Some(_), Key::Left | Key::Char('b')) => {
-                browser.versions = None;
+        if in_tools && key.code == Key::Char('o') && readable {
+            open_homepage(&tool.homepage)?;
+            continue;
+        }
+        if browser.read_only {
+            continue;
+        }
+        let selected = browser.versions.as_ref().and_then(Table::selected);
+        match (browser.page, key.code) {
+            (Page::Tools, Key::Char('s')) if readable => browser.open(tool, false)?,
+            (Page::Tools, Key::Char('l')) if readable => {
+                browser.versions = Some(local_table(store, &tool.id)?);
+                browser.page = Page::Local;
+                browser.incomplete_status = false;
                 browser.error = None;
             }
-            (Some(_), Key::Char('r')) if !loading => browser.open(tool, true)?,
-            (Some(table), Key::Char(c @ ('i' | 'l' | 's')))
-                if readable && key.kind == KeyEventKind::Press =>
+            (Page::Remote | Page::Local, Key::Left | Key::Char('b')) => {
+                browser.versions = None;
+                browser.page = Page::Tools;
+                browser.error = None;
+            }
+            (Page::Remote, Key::Char('R') | Key::F(5)) if !loading => browser.open(tool, true)?,
+            (Page::Tools | Page::Local, Key::Char(c @ ('r' | 'c'))) if readable => {
+                if local && selected.is_none() {
+                    continue;
+                }
+                if c == 'c' {
+                    return Ok(Some(Choice::Clear {
+                        id: tool.id.clone(),
+                        version: selected.map(|r| r.value.clone()),
+                    }));
+                }
+                browser.confirm = Some(format!(
+                    "{}@{}",
+                    tool.id,
+                    selected.map_or("all", |r| r.value.as_str())
+                ));
+            }
+            (Page::Remote | Page::Local, Key::Char(c))
+                if readable && matches!(c, 'l' | 's' | 'i' | 'u') =>
             {
-                if let Some(row) = table.selected() {
+                if (local && c == 'i') || (!local && c == 'u') {
+                    continue;
+                }
+                if let Some(row) = selected {
                     let scope = match c {
                         'l' => Scope::Project,
                         's' => Scope::Session,
                         _ => Scope::Global,
                     };
-                    return Ok(Some(Choice {
+                    return Ok(Some(Choice::Use {
                         spec: format!("{}@{}", tool.id, row.value),
                         scope,
                     }));

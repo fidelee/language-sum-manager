@@ -25,7 +25,7 @@ pub fn resolve(store: &Store, tool: &Tool, version: &str, fresh: bool) -> Result
         chosen = Some(crate::sources::kubectl(version, target));
     }
     if chosen.is_none() && tool.kind == "github" {
-        let net = Net::new()?;
+        let net = Net::new(store)?;
         for prefix in ["v", "", "bun-v"] {
             let url = format!(
                 "https://api.github.com/repos/{}/releases/tags/{prefix}{version}",
@@ -98,8 +98,15 @@ struct Download {
     verified: bool,
 }
 
-fn fetch(tool: &Tool, release: &Release, payload: &Path, strict: bool) -> Result<Download> {
-    let net = Net::new()?;
+fn fetch(
+    store: &Store,
+    tool: &Tool,
+    release: &Release,
+    payload: &Path,
+    strict: bool,
+    fresh: bool,
+) -> Result<Download> {
+    let net = Net::new(store)?;
     let url = Url::parse(&release.url)?;
     let name = release
         .filename
@@ -123,20 +130,40 @@ fn fetch(tool: &Tool, release: &Release, payload: &Path, strict: bool) -> Result
         );
     }
     let parent = payload.parent().context("payload missing parent")?;
+    let cache = store.download_cache(&tool.id, &release.version)?;
+    let cached = state::real(&cache, false)?;
     let download = |source: &str| -> Result<_> {
         let mut temp = tempfile::NamedTempFile::new_in(parent)?;
-        let sha256 = net.download(source, &mut temp)?;
+        // Only reuse bytes verified against the current publisher digest.
+        if cached
+            && !fresh
+            && let Some(expected) = &checksum
+            && cache.metadata()?.len() <= 256 << 20
+        {
+            let mut hash = sha2::Sha256::new();
+            std::io::copy(&mut fs::File::open(&cache)?, &mut temp)?;
+            std::io::copy(&mut temp.reopen()?, &mut hash)?;
+            let actual = hex::encode(hash.finalize());
+            if actual.eq_ignore_ascii_case(expected) {
+                return Ok((temp, actual, source.to_owned()));
+            }
+            temp = tempfile::NamedTempFile::new_in(parent)?;
+        }
+        let sha256 = net.download(source, name, &mut temp)?;
         Ok((temp, sha256, source.to_owned()))
     };
     let (temp, actual, source) = if tool.id == "dotnet"
         && tool.kind == "builtin"
         && let Some(blob) = release.dotnet_blob()
     {
-        download(&blob).or_else(|_| download(url.as_str()))?
+        match download(&blob) {
+            Err(e) if !e.is::<crate::progress::Cancelled>() => download(url.as_str())?,
+            result => result?,
+        }
     } else {
         download(url.as_str())?
     };
-    if let Some(sum) = checksum {
+    if let Some(sum) = &checksum {
         ensure!(
             sum.eq_ignore_ascii_case(&actual),
             "SHA-256 mismatch for {}@{}",
@@ -177,8 +204,14 @@ fn fetch(tool: &Tool, release: &Release, payload: &Path, strict: bool) -> Result
         fs::create_dir_all(&dest)?;
         let mut bundle =
             tempfile::NamedTempFile::new_in(payload.parent().context("missing parent")?)?;
-        net.download(core, &mut bundle)?;
+        net.download(core, "core.zip", &mut bundle)?;
         archive::unpack(bundle.path(), "core.zip", "core", &dest)?;
+    }
+    if checksum.is_some() && temp.as_file().metadata()?.len() <= 256 << 20 {
+        // Optional cache failures must not invalidate a successfully unpacked SDK.
+        if let Err(error) = temp.persist(&cache) {
+            eprintln!("warning: unable to save download cache: {}", error.error);
+        }
     }
     Ok(Download {
         source,
@@ -187,14 +220,8 @@ fn fetch(tool: &Tool, release: &Release, payload: &Path, strict: bool) -> Result
     })
 }
 
-fn provision(
-    store: &Store,
-    id: &str,
-    v: &str,
-    pixi: bool,
-    strict: bool,
-    fresh: bool,
-) -> Result<Installed> {
+fn provision(store: &Store, id: &str, v: &str, pixi: bool, options: &Options) -> Result<Installed> {
+    let (strict, fresh) = (options.strict, options.fresh);
     ensure!(v != "all", "use requires a version or latest");
     if v != "latest"
         && let Some(record) = store.get(id, v)?
@@ -245,7 +272,7 @@ fn provision(
         )?;
         (format!("conda-forge/{}", tool.source), None, true)
     } else {
-        let file = fetch(&tool, &release, &payload, strict)?;
+        let file = fetch(store, &tool, &release, &payload, strict, fresh)?;
         (file.source, Some(file.sha256), file.verified)
     };
     if !pixi {
@@ -257,6 +284,7 @@ fn provision(
         source,
         sha256,
         pixi,
+        manual_env: options.manual_env,
         verified,
         platform: Target::host().triple(),
     };
@@ -269,6 +297,7 @@ pub struct Options {
     pub project: bool,
     pub session: bool,
     pub pixi: bool,
+    pub manual_env: bool,
     pub strict: bool,
     pub fresh: bool,
 }
@@ -284,20 +313,29 @@ pub fn activate(store: &Store, requested: &[String], opt: &Options) -> Result<Ve
     let parsed = requested
         .iter()
         .map(|line| {
-            let (text, pixi) = if let Some(s) = line.strip_prefix("pixi:") {
-                (s, true)
+            let (text, pixi, manual) = if let Some(s) = line.strip_prefix("pixi:") {
+                (s, true, false)
+            } else if let Some(s) = line.strip_prefix("conda:") {
+                (s, true, true)
             } else {
-                (line.as_str(), opt.pixi)
+                (line.as_str(), opt.pixi, opt.manual_env)
             };
             let (id, v) = state::spec(text)?;
-            Ok((id, v, pixi))
+            Ok((id, v, pixi, manual))
         })
         .collect::<Result<Vec<_>>>()?;
     ensure!(!parsed.is_empty(), "no versions specified");
     let mut changed = Versions::new();
-    for (id, v, pixi) in parsed {
-        let installed = provision(store, id, v, pixi, opt.strict, opt.fresh)
-            .with_context(|| format!("install {id}@{v}"))?;
+    for (id, v, pixi, manual) in parsed {
+        let args = Options {
+            manual_env: manual,
+            ..*opt
+        };
+        let installed =
+            provision(store, id, v, pixi, &args).with_context(|| format!("install {id}@{v}"))?;
+        if installed.pixi && installed.manual_env != manual && pixi {
+            store.set_manual_env(installed.clone(), manual)?;
+        }
         changed.insert(id.into(), installed.version);
     }
     if !opt.session {
@@ -313,7 +351,9 @@ pub fn freeze(store: &Store) -> Result<String> {
     all.sort_by_key(|m| effective.get(&m.id) == Some(&m.version));
     let mut result = String::new();
     for m in all {
-        if m.pixi {
+        if m.manual_env {
+            result.push_str("conda:");
+        } else if m.pixi {
             result.push_str("pixi:");
         }
         result.push_str(&format!("{}@{}\n", m.id, m.version));

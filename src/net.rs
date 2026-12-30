@@ -1,3 +1,4 @@
+use crate::progress::{self, Transfer};
 use anyhow::{Context, Result, ensure};
 use reqwest::{
     Url,
@@ -23,49 +24,67 @@ pub fn validate(url: &Url) -> Result<()> {
     Ok(())
 }
 
-pub struct Net(Client);
+fn redirect_policy() -> Policy {
+    Policy::custom(|r| {
+        if r.previous().len() >= 8
+            || validate(r.url()).is_err()
+            || (r.url().scheme() == "http" && r.previous().iter().any(|u| u.scheme() == "https"))
+        {
+            r.error("unsafe redirect or too many redirects")
+        } else {
+            r.follow()
+        }
+    })
+}
+
+fn token(url: &Url) -> Option<String> {
+    if url.origin().ascii_serialization() == "https://api.github.com"
+        && url.path().starts_with("/repos/")
+    {
+        return env::var("GITHUB_TOKEN").ok().filter(|s| !s.is_empty());
+    }
+    None
+}
+
+fn check(status: reqwest::StatusCode, url: &Url) -> Result<()> {
+    ensure!(
+        status.is_success(),
+        "HTTP {} from {}{}",
+        status,
+        url.host_str().unwrap_or(""),
+        url.path()
+    );
+    Ok(())
+}
+
+pub struct Net {
+    client: Client,
+    pub config: crate::network::Config,
+}
 impl Net {
-    pub fn new() -> Result<Self> {
-        let client = Client::builder()
+    pub fn new(store: &crate::state::Store) -> Result<Self> {
+        let config = crate::network::Config::load(store)?;
+        let mut client = Client::builder();
+        if let Some(proxy) = &config.proxy {
+            client = client.proxy(reqwest::Proxy::all(proxy)?);
+        }
+        let client = client
             .connect_timeout(Duration::from_secs(18))
             .timeout(Duration::from_secs(900))
             .user_agent(concat!("language-sum-manager/", env!("CARGO_PKG_VERSION")))
-            .redirect(Policy::custom(|r| {
-                if r.previous().len() >= 8
-                    || validate(r.url()).is_err()
-                    || (r.url().scheme() == "http"
-                        && r.previous().iter().any(|u| u.scheme() == "https"))
-                {
-                    r.error("unsafe redirect or too many redirects")
-                } else {
-                    r.follow()
-                }
-            }))
+            .redirect(redirect_policy())
             .build()?;
-        Ok(Self(client))
+        Ok(Self { client, config })
     }
     pub fn get(&self, address: &str) -> Result<Response> {
-        self.request(address, Duration::from_secs(900))
-    }
-    fn request(&self, address: &str, timeout: Duration) -> Result<Response> {
         let url = Url::parse(address)?;
         validate(&url)?;
-        let mut req = self.0.get(url.clone()).timeout(timeout);
-        if url.origin().ascii_serialization() == "https://api.github.com"
-            && url.path().starts_with("/repos/")
-            && let Ok(token) = env::var("GITHUB_TOKEN")
-            && !token.is_empty()
-        {
+        let mut req = self.client.get(self.config.route(&url)?);
+        if let Some(token) = token(&url) {
             req = req.bearer_auth(token);
         }
         let r = req.send().map_err(|e| e.without_url())?;
-        ensure!(
-            r.status().is_success(),
-            "HTTP {} from {}{}",
-            r.status(),
-            url.host_str().unwrap_or(""),
-            url.path()
-        );
+        check(r.status(), &url)?;
         Ok(r)
     }
     pub fn text(&self, url: &str) -> Result<String> {
@@ -78,28 +97,139 @@ impl Net {
     pub fn json(&self, url: &str) -> Result<Value> {
         serde_json::from_str(&self.text(url)?).context("unexpected JSON from publisher")
     }
-    pub fn download(&self, url: &str, file: &mut impl Write) -> Result<String> {
-        // Large SDK bundles can take more than 15 minutes on a slow connection.
-        let mut response = self.request(url, Duration::from_secs(3600))?;
-        let expected_length = response.content_length();
-        let mut hash = Sha256::new();
-        let mut total = 0u64;
-        let mut buf = [0; 65536];
-        loop {
-            let n = response.read(&mut buf)?;
-            if n == 0 {
+    pub fn download(&self, address: &str, name: &str, file: &mut impl Write) -> Result<String> {
+        let url = Url::parse(address)?;
+        validate(&url)?;
+        let stats = Transfer::default();
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()?;
+        runtime.block_on(progress::track(name, &stats, async {
+            // A stalled body read must not block terminal input or keep a temporary file open.
+            let mut client = reqwest::Client::builder();
+            if let Some(proxy) = &self.config.proxy {
+                client = client.proxy(reqwest::Proxy::all(proxy)?);
+            }
+            let client = client
+                .connect_timeout(Duration::from_secs(18))
+                .timeout(Duration::from_secs(3600))
+                .user_agent(concat!("language-sum-manager/", env!("CARGO_PKG_VERSION")))
+                .redirect(redirect_policy())
+                .build()?;
+            let mut req = client.get(self.config.route(&url)?);
+            if let Some(token) = token(&url) {
+                req = req.bearer_auth(token);
+            }
+            let template = req.try_clone();
+            let mut response = req.send().await.map_err(|e| e.without_url())?;
+            check(response.status(), &url)?;
+            let length = response.content_length();
+            stats.total.set(length);
+            ensure!(
+                length.is_none_or(|n| n <= 4 << 30),
+                "download exceeds 4 GiB"
+            );
+            let mut hash = Sha256::new();
+            if self.config.threads > 1
+                && let (Some(n), Some(request)) = (length, template)
+                && n > PART_SIZE
+                && response
+                    .headers()
+                    .get("accept-ranges")
+                    .is_some_and(|v| v == "bytes")
+                && let Some(etag) = response
+                    .headers()
+                    .get("etag")
+                    .filter(|v| v.as_bytes().starts_with(b"\""))
+                && ranges(request, etag, n, self.config.threads, |part| {
+                    file.write_all(part)?;
+                    hash.update(part);
+                    stats.bytes.set(stats.bytes.get() + part.len() as u64);
+                    Ok(())
+                })
+                .await?
+            {
+                file.flush()?;
+                return Ok(hex::encode(hash.finalize()));
+            }
+            let mut total = 0u64;
+            while let Some(buf) = response.chunk().await.map_err(|e| e.without_url())? {
+                total += buf.len() as u64;
+                ensure!(total <= 4 << 30, "download exceeds 4 GiB");
+                hash.update(&buf);
+                file.write_all(&buf)?;
+                stats.bytes.set(total);
+            }
+            ensure!(
+                total > 0 && length.is_none_or(|n| n == total),
+                "empty or incomplete download"
+            );
+            file.flush()?;
+            Ok(hex::encode(hash.finalize()))
+        }))
+    }
+}
+
+const PART_SIZE: u64 = 2 * 1024 * 1024;
+
+/// Bound outstanding memory to threads × 2 MiB. A server that ignores Range
+/// on the first batch can still use the original, unmodified full response.
+async fn ranges(
+    request: reqwest::RequestBuilder,
+    tag: &reqwest::header::HeaderValue,
+    size: u64,
+    threads: usize,
+    mut consume: impl FnMut(&[u8]) -> Result<()>,
+) -> Result<bool> {
+    let mut offset = 0;
+    while offset < size {
+        let mut tasks = tokio::task::JoinSet::new();
+        for i in 0..threads {
+            let start = offset + PART_SIZE * i as u64;
+            if start >= size {
                 break;
             }
-            total += n as u64;
-            ensure!(total <= 4 << 30, "download exceeds 4 GiB");
-            hash.update(&buf[..n]);
-            file.write_all(&buf[..n])?;
+            let end = (start + PART_SIZE).min(size) - 1;
+            let part = request
+                .try_clone()
+                .context("cannot clone range request")?
+                .header("Range", format!("bytes={start}-{end}"))
+                .header("If-Range", tag.clone());
+            let etag = tag.clone();
+            tasks.spawn(async move {
+                let mut r = part.send().await.map_err(|e| e.without_url())?;
+                let expected = format!("bytes {start}-{end}/{size}");
+                ensure!(
+                    r.status() == reqwest::StatusCode::PARTIAL_CONTENT
+                        && r.headers()
+                            .get("content-range")
+                            .is_some_and(|v| v == expected.as_str())
+                        && r.headers().get("etag") == Some(&etag),
+                    "unexpected range response"
+                );
+                let len = (end - start + 1) as usize;
+                let mut data = Vec::with_capacity(len);
+                while let Some(c) = r.chunk().await.map_err(|e| e.without_url())? {
+                    ensure!(data.len() + c.len() <= len, "oversized range response");
+                    data.extend_from_slice(&c);
+                }
+                ensure!(data.len() == len, "short range response");
+                Ok::<_, anyhow::Error>((start, data))
+            });
         }
-        ensure!(
-            total > 0 && expected_length.is_none_or(|n| n == total),
-            "empty or incomplete download"
-        );
-        file.flush()?;
-        Ok(hex::encode(hash.finalize()))
+        let mut parts = Vec::new();
+        while let Some(result) = tasks.join_next().await {
+            match result? {
+                Err(_) if offset == 0 => return Ok(false),
+                part => parts.push(part?),
+            }
+        }
+        parts.sort_by_key(|(n, _)| *n);
+        for (start, bytes) in parts {
+            ensure!(start == offset, "non-contiguous download");
+            consume(&bytes)?;
+            offset += bytes.len() as u64;
+        }
     }
+    Ok(true)
 }

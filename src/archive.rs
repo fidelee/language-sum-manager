@@ -272,7 +272,7 @@ pub fn unpack(file: &Path, filename: &str, executable: &str, base: &Path) -> Res
     }
     #[cfg(target_os = "macos")]
     if executable == "v" {
-        // V 0.5.3 includes build-only links to a host library and absent libtool files.
+        // V 0.5.2 and 0.5.3 ship build-only links to absent libtool files.
         out.links.retain(|(name, target, hard)| {
             if *hard || name.parent() != Some(Path::new("v/thirdparty/tcc/lib")) {
                 return true;
@@ -281,7 +281,7 @@ pub fn unpack(file: &Path, filename: &str, executable: &str, base: &Path) -> Res
                 Some("libc.dylib") => {
                     target != Path::new("/System/DriverKit/usr/lib/libSystem.dylib")
                 }
-                Some(file @ ("libgc.la" | "libgccpp.la" | "libgctba.la")) => {
+                Some(file @ ("libgc.la" | "libgccpp.la" | "libgctba.la" | "libcord.la")) => {
                     target != &Path::new("..").join(file)
                         || base.join("v/thirdparty/tcc").join(file).exists()
                 }

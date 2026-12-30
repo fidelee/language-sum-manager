@@ -1,6 +1,6 @@
 [package]
 name = "language-sum-manager"
-version = "0.1.5"
+version = "0.1.6"
 edition = "2024"
 rust-version = "1.95"
 description = "Manage project and user versions of language runtimes and developer tools"
@@ -11,6 +11,7 @@ name = "lsm"
 path = "src/main.rs"
 
 [dependencies]
+semver = "1"
 anyhow = "1"
 clap = { version = "4.6", features = ["derive"] }
 clap_complete = "4"
@@ -24,6 +25,8 @@ tempfile = "3"
 sha2 = "0.10"
 hex = "0.4"
 regex = "1"
+# Rattler's client is built on reqwest 0.13.
+reqwest_conda = { package = "reqwest", version = "0.13", default-features = false, features = ["socks"] }
 reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls", "socks"] }
 scraper = "0.29"
 tar = "0.4"
@@ -37,7 +40,7 @@ rattler = { version = "=0.56.0", default-features = false, features = ["rustls"]
 rattler_conda_types = { version = "0.61", default-features = false }
 rattler_solve = { version = "17", default-features = false, features = ["resolvo"] }
 rattler_virtual_packages = "9"
-tokio = { version = "1", features = ["rt-multi-thread"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
 jiff = "0.2"
 
 [dev-dependencies]

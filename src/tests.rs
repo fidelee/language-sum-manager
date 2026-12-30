@@ -376,6 +376,17 @@ fn repair_only_recognized_sdk_links() {
     )
     .unwrap();
     assert!(sample("crystal", name, "../../../../outside", None).is_err());
+    let cord = "v/thirdparty/tcc/lib/libcord.la";
+    sample("v", cord, "../libcord.la", None).unwrap();
+    sample(
+        "v",
+        cord,
+        "../libcord.la",
+        Some("v/thirdparty/tcc/libcord.la"),
+    )
+    .unwrap();
+    assert!(sample("v", cord, "../../../../outside", None).is_err());
+    assert!(sample("other", cord, "../libcord.la", None).is_err());
     sample(
         "v",
         "v/thirdparty/tcc/lib/libgctba.la",

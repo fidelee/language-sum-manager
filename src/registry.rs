@@ -273,7 +273,7 @@ impl Tool {
         {
             return Ok(rows);
         }
-        let mut rows = self.resolve(&Net::new()?, target)?;
+        let mut rows = self.resolve(&Net::new(store)?, target)?;
         normalize(&mut rows);
         // Keep the official stable bootstrap at the existing first position.
         // Historical rustup tags can precede publication of the signed binary.

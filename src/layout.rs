@@ -87,6 +87,45 @@ pub fn prepare(payload: &Path, id: &str) -> Result<()> {
     Ok(())
 }
 
+// The SFX post-install script starts an MSYS2 shell which can hang under Wine.
+// Only use the embedded archive after setup has verified the publisher digest.
+fn extract_portable_git(archive: &Path, prefix: &Path) -> Result<()> {
+    use io::{Read, Seek, SeekFrom};
+    const TAG: &[u8] = b";!@InstallEnd@!\n";
+    const MAGIC: &[u8] = b"7z\xbc\xaf\x27\x1c";
+    let mut exe = fs::File::open(archive)?;
+    let mut header = Vec::new();
+    (&mut exe).take(1024 * 1024).read_to_end(&mut header)?;
+    let offset = header
+        .windows(TAG.len())
+        .position(|s| s == TAG)
+        .context("unrecognized PortableGit installer")?
+        + TAG.len();
+    ensure!(
+        header.starts_with(b"MZ") && header[offset..].starts_with(MAGIC),
+        "missing PortableGit archive"
+    );
+    let parent = prefix.parent().context("missing runtime parent")?;
+    let stage = tempfile::tempdir_in(parent)?;
+    let mut data = tempfile::NamedTempFile::new_in(parent)?;
+    exe.seek(SeekFrom::Start(offset as u64))?;
+    io::copy(&mut exe, &mut data)?;
+    crate::archive::unpack(data.path(), "PortableGit.7z", "git", stage.path())?;
+    let git = stage.path().join("cmd/git.exe");
+    ensure!(state::real(&git, false)?, "missing portable git command");
+    #[cfg(windows)]
+    ensure!(
+        Command::new(&git)
+            .arg("--version")
+            .output()?
+            .status
+            .success(),
+        "portable git failed to start under Wine"
+    );
+    fs::rename(stage.path(), prefix)?;
+    Ok(())
+}
+
 /// Run a vendor installer only when the user explicitly calls `lsm setup`.
 /// Installation prefixes must stay fixed for Miniconda's embedded paths.
 pub fn setup(store: &Store, id: &str) -> Result<()> {
@@ -139,6 +178,10 @@ pub fn setup(store: &Store, id: &str) -> Result<()> {
     );
     let prefix = payload.join("runtime");
     ensure!(!state::real(&prefix, true)?, "runtime already exists");
+    if id == "git-win" && cfg!(windows) && std::env::var_os("WINEUSERNAME").is_some() {
+        extract_portable_git(&archive, &prefix)?;
+        return state::write(&payload.join(".ready"), b"1\n", false);
+    }
     let mut cmd = if id == "git-win" {
         let mut c = Command::new(&archive);
         c.arg("-y").arg(format!("-o{}", prefix.display()));
@@ -175,6 +218,23 @@ pub fn setup(store: &Store, id: &str) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn git_sfx_needs_a_bounded_install_header_and_real_archive() -> Result<()> {
+        let tmp = tempfile::tempdir()?;
+        let archive = tmp.path().join("PortableGit.exe");
+        let prefix = tmp.path().join("runtime");
+        for data in [
+            b"7z\xbc\xaf\x27\x1c".as_slice(),
+            b"MZ;!@InstallEnd@!\n7z\xbc\xaf\x27\x1c",
+        ] {
+            fs::write(&archive, data)?;
+            assert!(extract_portable_git(&archive, &prefix).is_err());
+            assert!(!prefix.exists());
+            assert_eq!(fs::read_dir(tmp.path())?.count(), 1);
+        }
+        Ok(())
+    }
 
     #[test]
     fn windows_clojure_module_launchers() -> Result<()> {

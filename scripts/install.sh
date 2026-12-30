@@ -29,6 +29,12 @@ case "$(uname -m)" in
   aarch64|arm64) arch=aarch64 ;;
   *) echo 'An x86_64 or arm64 CPU is required' >&2; exit 2 ;;
 esac
+if [ "$os" = apple-darwin ] && [ -z "$setup" ]; then
+  login_shell=${SHELL:-}
+  if [ "${login_shell##*/}" = zsh ] || [ -f "${ZDOTDIR:-$HOME}/.zshrc" ]; then
+    setup=zsh
+  fi
+fi
 target=$arch-$os
 sha256_file() {
   if command -v sha256sum >/dev/null 2>&1; then
@@ -91,4 +97,9 @@ if [ -n "$setup" ]; then
 else
   printf "For bash or zsh, run export PATH='%s':\"\$PATH\"\n" "$bindir"
   printf '%s\n' 'Then run eval "$(lsm init bash)" or eval "$(lsm init zsh)"'
+fi
+# A piped installer must never read another script line as the directory.
+if [ -t 1 ] && [ -z "${LSM_HOME:-}${CI:-}${LSM_NONINTERACTIVE:-}" ] &&
+   ( : </dev/tty ) 2>/dev/null; then
+  "$dst" __setup-home </dev/tty
 fi
