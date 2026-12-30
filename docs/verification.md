@@ -2,6 +2,37 @@
 
 ## 一键安装实测
 
+### Windows ARM64 在 Wine 下的 PowerShell 复测
+
+2026-12-30 更新了 [main 分支的在线安装脚本](https://github.com/fidelee/language-sum-manager/commit/cf1dabf5422b17e77326448a62655904d7a5a033)。本次沿用已发布的 `v0.1.3` 和 `v0.1.4` 正式包，未修改标签、ZIP 或包内的离线脚本。复测使用本地 QEMU、Debian 13.8 ARM64 和 Wine 12.0-rc3，执行 [README 中的 PowerShell 命令](../README.md#wine-兼容安装)。
+
+**公开命令的实测结果**　表中记录符合预期的次数与总次数。4 轮均未遇到异常退出，无需重试。每轮分别为新装组、升级组创建独立环境，共使用 8 个全新 Wine 用户环境。
+
+| Windows ARM64 PowerShell | 首装 | 重装 | 保护 v0.1.3 | 升级到 v0.1.4 |
+| --- | --- | --- | --- | --- |
+| 7.7.1 · .NET 11.0.1 | 3/3 | 3/3 | 3/3 | 3/3 |
+| 7.4.22 · .NET 8.0.33 | 1/1 | 1/1 | 1/1 | 1/1 |
+
+**旧脚本的故障**　ARM64 PowerShell 7.7.1 曾在等待暂存的 `lsm.exe --version` 时报告 CoreCLR 错误 `0x80131506`，进程以 `5` 退出，目标目录没有新程序。另开完全不加载配置、不运行 lsm 的 PowerShell，8 次中有 1 次在创建会话时出现同样的错误。7.4.22 还复现了 `Destination is too short`，当时进程返回 `0`，但程序没有安装。
+
+**为什么需要两处调整**
+
+- 在线脚本按 64 KiB 分块读取，限制总字节数和下载时间，在同一个独占文件上校验 SHA-256 和解压。仅在 Wine 的 ARM64 PowerShell Core 中，脚本为安装期间申请临时的 `NoGCRegion`，减少垃圾回收打断进程等待的机会。申请失败会在下载前报错。调用方已有的区域由调用方管理。
+- PowerShell 也可能在运行脚本前退出。按 README 在 Wine 启动前设置 `DOTNET_GCgen0size=0x8000000`，80 次独立的 `-NoProfile` 启动均成功。只设置这个变量、仍用旧下载脚本时，5 次联网重装中仍有 1 次异常退出。安装和升级使用 `-NoProfile`，验证时重新加载配置。
+
+**验证方法**　先核对 GitHub 公开安装脚本的 SHA-256，再由 Windows PowerShell 通过 HTTPS 获取最新校验清单和 Windows ARM64 ZIP。新装组连续执行两次普通命令。升级组先从正式 ZIP 安装 `v0.1.3`，再确认普通命令返回 `1` 并保留原文件，最后执行 `-Force` 升级。全程启用证书验证。安装和升级均由 PowerShell 完成。
+
+每步都在新 PowerShell 进程中检查版本、安装文件 SHA-256、`lsm` 函数、插件清单数量 `83`，并确认用户 PATH 和 `$PROFILE` 中各一条配置。另查临时目录和暂存程序是否清理干净。这里的插件数只验证清单，不代表逐个下载安装了 83 个插件。
+
+| Windows ARM64 程序 | 预期 SHA-256 |
+| --- | --- |
+| `lsm 0.1.3` | `f493919aae1ee029ed62e44fdbbd11bafed7944880498ec045dca9140dd68a83` |
+| `lsm 0.1.4` | `a8905f134ed235735eeebe020ccecbfdb65400106eb8b9154c7df5ced54edb9c` |
+
+**其他回归**　Windows x64 在 Wine 11 和 PowerShell 7.4.22 下使用原有公开命令，首装、重装、旧版保护、升级和重开验证均通过。离线测试在 ARM64 和 x64 下分别通过 66 项和 67 项，差异来自额外校验的一份 ZIP。macOS PowerShell 通过 50 项下载脚本测试，含 8 份 Windows 历史安装包。12 项发布测试全部通过。
+
+**对照和限制**　候选脚本在默认启动方式下仍遇到过一次 PowerShell 7.7.1 创建会话时退出，脚本当时尚未执行。7.4.22 也曾在运行候选脚本前核验旧版时出现 `ConvertFrom-Json` 管道绑定错误，重开后通过。表中仅统计最终发布后按 README 启动的公开命令。未在原生 Windows 上验证，也没有修改 Wine 或 .NET 运行时。
+
 ### v0.1.4 安装与升级
 
 2026-12-30 在 Apple Silicon Mac 上用 Rust 1.101.0 本地编译六个目标，发布 [v0.1.4](https://github.com/fidelee/language-sum-manager/releases/tag/v0.1.4)。标签指向 [4223cd6](https://github.com/fidelee/language-sum-manager/commit/4223cd6aae6d53ff7d56cc19aab33333bad479bd)。GitHub 的 Latest 页面和最新正式版接口均指向该版本。匿名重新下载的六个包、校验清单及两个一键安装脚本均与本地文件逐字节一致。
@@ -19,7 +50,7 @@
 
 **Windows 测试范围**　两个架构都使用真实的 Windows 可执行文件，未在原生 Windows 上测试。Wine 10 的兼容命令不依赖 PowerShell，不改 PATH 或配置文件。首次创建 Wine 环境时出现系统组件警告，五次操作的程序摘要、版本和插件数量均符合预期，未发现安装临时目录残留。
 
-**Windows ARM64 PowerShell 对照**　以下测试使用 QEMU 中的 Debian 13.8 ARM64 和 Wine 12.0-rc3，启用 HTTPS 证书校验。判定通过要求安装命令正常退出，且新开的 PowerShell 能核对版本和文件摘要。
+**修复前的 Windows ARM64 PowerShell 对照**　以下测试使用 QEMU 中的 Debian 13.8 ARM64 和 Wine 12.0-rc3，启用 HTTPS 证书校验。判定通过要求安装命令正常退出，且新开的 PowerShell 能核对版本和文件摘要。
 
 - **7.7.1**　断网解压正式 ZIP 后执行 `.\install.ps1 -Setup` 和重开终端均返回 `0`。默认启动参数下两次在线首装显示 `Downloading` 后遇到 CoreCLR 错误 `0x80131506`，退出码 `5`。以 `pwsh.exe -MTA` 启动后，首次安装、重装和旧版保护成功。第一轮 `-Force` 升级命令返回 `0`，重开 PowerShell 复查时仍以 `5` 退出。在全新虚拟机上用相同的 `-MTA` 参数再次升级并重开终端，均返回 `0`，版本、摘要、插件数和终端配置正确。该组合仍有间歇性失败。
 - **7.6.11**　新装和重开验证通过。重装命令返回 `0`，但重开 PowerShell 验证时出现 CoreCLR 错误，退出码 `5`。升级测试在确认旧版保护时也遇到此异常，未执行到 `-Force`。

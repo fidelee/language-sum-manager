@@ -247,6 +247,10 @@ esac
             self.assertIn(line, readme.splitlines())
         ps_url = url.removesuffix('.sh') + '.ps1'
         self.assertIn(f'& ([scriptblock]::Create((irm {ps_url}))) -Force', readme.splitlines())
+        wine_ps = r"DOTNET_GCgen0size=0x8000000 wine 'C:\pwsh\pwsh.exe'"
+        for script in (f'irm {ps_url} | iex', f'& ([scriptblock]::Create((irm {ps_url}))) -Force'):
+            self.assertIn(f"{wine_ps} -NoProfile -Command '{script}'", readme.splitlines())
+        self.assertIn(f"{wine_ps} -Command 'lsm --version'", readme.splitlines())
 
     def test_http_errors_and_wrong_cpu(self):
         self.sums.write_text('0'*64+f'  lsm-{TAG[1:]}-aarch64-apple-darwin.tar.gz\n')
