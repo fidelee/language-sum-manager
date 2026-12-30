@@ -2,6 +2,10 @@
 
 ## 一键安装实测
 
+### v0.1.5 发布说明
+
+[v0.1.5](https://github.com/fidelee/language-sum-manager/releases/tag/v0.1.5) 沿用 `v0.1.4` 的 83 个插件和依赖版本，包含下文记录的 Windows 在线安装修复。包内文档随构建生成。发布后从 GitHub 下载的验证结果见[在线验证记录](https://github.com/fidelee/language-sum-manager/blob/main/docs/verification.md#一键安装实测)。
+
 ### Windows ARM64 在 Wine 下的 PowerShell 复测
 
 2026-12-30 更新了 [main 分支的在线安装脚本](https://github.com/fidelee/language-sum-manager/commit/cf1dabf5422b17e77326448a62655904d7a5a033)。本次沿用已发布的 `v0.1.3` 和 `v0.1.4` 正式包，未修改标签、ZIP 或包内的离线脚本。复测使用本地 QEMU、Debian 13.8 ARM64 和 Wine 12.0-rc3，执行 [README 中的 PowerShell 命令](../README.md#wine-兼容安装)。

@@ -2,7 +2,7 @@
 
 [安装与下载](../README.md) · [83 项工具速查](tools.md) · [测试范围](verification.md)
 
-本手册适用于 lsm 0.1.4。运行 `lsm --version` 确认版本。
+本手册适用于 lsm 0.1.5。运行 `lsm --version` 确认版本。
 
 ## 第一次使用
 
