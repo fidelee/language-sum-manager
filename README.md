@@ -145,6 +145,8 @@ sh install.sh --wine --offline .
 - 增加 [Wine ARM64 的 PowerShell 启动方式](#wine-兼容安装)，降低安装和升级时 PowerShell 异常退出的风险。
 - 继续支持 83 个插件。已安装 `v0.1.4` 的用户可以[直接升级](#怎样从旧版升级)，无需重装已有工具。
 
+**[发布后实测](docs/verification.md#一键安装实测)**　六个平台均通过公开命令的全新安装、同版重装、旧版保护和从 `v0.1.4` 升级。macOS ARM64 使用原生环境，x64 使用 Rosetta。Linux 使用 QEMU 中的 Debian 13.8。Windows 使用 Wine，未在原生 Windows 上验证。Windows ARM64 按 [Wine 专用命令](#wine-兼容安装)独立测试两轮，均未出现 PowerShell 异常退出。
+
 ### v0.1.4 更新
 
 - 修复 Windows ARM64 在 Wine 下安装后清理临时目录时报错的问题。PowerShell 下载脚本只解压安装所需的四个文件，并检查文件是否缺失、重复或过大。

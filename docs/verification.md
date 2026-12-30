@@ -2,9 +2,26 @@
 
 ## 一键安装实测
 
-### v0.1.5 发布说明
+### v0.1.5 安装与升级
 
-[v0.1.5](https://github.com/fidelee/language-sum-manager/releases/tag/v0.1.5) 沿用 `v0.1.4` 的 83 个插件和依赖版本，包含下文记录的 Windows 在线安装修复。包内文档随构建生成。发布后从 GitHub 下载的验证结果见[在线验证记录](https://github.com/fidelee/language-sum-manager/blob/main/docs/verification.md#一键安装实测)。
+2026-12-30 在 Apple Silicon Mac 上用 Rust 1.101.0 本地编译六个目标。[v0.1.5](https://github.com/fidelee/language-sum-manager/releases/tag/v0.1.5) 对应提交 [3e3dc1f](https://github.com/fidelee/language-sum-manager/commit/3e3dc1fac21a9ac3ded3bb91b74bdaca0b18fb8e)。发布后，GitHub 最新版接口和公开的 `releases/latest` 链接均指向该版本。匿名下载的六个安装包、[校验清单](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.5/SHA256SUMS)和两个在线安装脚本均与本地文件逐字节一致。
+
+每组先在干净的用户环境中执行两次 [README 一键命令](../README.md#一键安装)，再在另一套环境中安装正式版 `v0.1.4`。普通安装命令返回 `1` 并保留旧版程序，使用[升级命令](../README.md#怎样从旧版升级)后返回 `0`。每步都重新启动 Shell，核对程序 SHA-256、命令初始化、版本和插件数量。下表按通过次数和执行次数统计。
+
+| 实测环境 | 全新安装 | 同版重装 | 保留 v0.1.4 | 升级至 v0.1.5 |
+| --- | --- | --- | --- | --- |
+| macOS 26.4 ARM64，原生 zsh | 1/1 | 1/1 | 1/1 | 1/1 |
+| macOS 26.4 x64，Rosetta zsh | 1/1 | 1/1 | 1/1 | 1/1 |
+| Linux x64，QEMU Debian 13.8，Bash | 1/1 | 1/1 | 1/1 | 1/1 |
+| Linux ARM64，QEMU Debian 13.8，Bash | 1/1 | 1/1 | 1/1 | 1/1 |
+| Windows x64，Wine 11.0，PowerShell 7.4.22 | 1/1 | 1/1 | 1/1 | 1/1 |
+| Windows ARM64，Wine 12.0-rc3，PowerShell 7.7.1 | 2/2 | 2/2 | 2/2 | 2/2 |
+
+升级后，六个平台都显示 `lsm 0.1.5`，插件清单包含 83 项。macOS 和 Linux 的 Shell 初始化配置与测试项目的 `.lsm.lock` 保持不变。Windows 用户 PATH 中只有一条安装目录记录，`$PROFILE` 中只有一段初始化配置，未发现安装临时目录残留。
+
+**Windows 测试范围**　两个架构均在 Wine 下运行 Windows 程序，未在原生 Windows 上验证。ARM64 使用 [Wine 专用启动命令](../README.md#wine-兼容安装)，两轮测试各使用两个独立环境，均未观察到 PowerShell 异常退出。
+
+**构建与回归**　六个目标均通过离线安装检查。Linux 两个包所需的最高 glibc 符号版本为 2.28。Rust 格式检查、Clippy、34 项单元测试和 16 项打包及发布测试通过。两个 macOS 目标各通过 20 项命令行测试和 14 项伪终端测试。Windows x64 和 ARM64 分别通过 67 项和 66 项离线检查，差异来自额外校验的一份 ZIP。本轮只核对插件清单，[83 个插件的下载安装与切换记录](plugin-switch.md)沿用此前的实测结果。
 
 ### Windows ARM64 在 Wine 下的 PowerShell 复测
 
