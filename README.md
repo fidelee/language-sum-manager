@@ -1,0 +1,183 @@
+<p align="center">
+  <img src="docs/images/banner.png" alt="Language Sum Manager · lsm 0.1.2" width="100%">
+</p>
+
+<p align="center">
+  在终端输入 <code>lsm</code>，从 83 种语言和开发工具中选择一个，查看版本并安装。<br>
+  同一台电脑上，老项目继续用 Node.js 20，新项目用 Node.js 22。
+</p>
+
+<p align="center">
+  <a href="#一键安装"><strong>一键安装最新版</strong></a>
+  · <a href="https://github.com/fidelee/language-sum-manager/releases">下载发行包</a>
+  · <a href="#交互选版">交互选版</a>
+  · <a href="docs/usage.md">使用手册</a>
+  · <a href="docs/tools.md">83 项工具速查</a>
+  · <a href="#常见问题">常见问题</a>
+</p>
+
+## 一键安装
+
+复制对应命令即可安装 GitHub 上的[最新正式版](https://github.com/fidelee/language-sum-manager/releases/latest)。脚本自动识别系统和 x64 / ARM64 架构，下载并核对 SHA-256。无需登录 GitHub、安装 Git 或编译 Rust。
+
+**macOS / Linux**
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.sh | sh
+```
+
+**Windows PowerShell**
+
+```powershell
+irm https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.ps1 | iex
+```
+
+安装完成后**重新打开终端**，运行 `lsm --version` 确认版本，再输入 `lsm` 打开菜单。
+
+<details>
+<summary><strong>安装位置、环境要求和脚本说明</strong></summary>
+
+- 程序默认安装到当前用户的 `.local/bin`。如已存在不同版本，安装器会保留原文件，请先看[升级说明](#怎样从旧版升级)。
+- macOS 和 Linux 需要 `curl`、`tar`、`awk`，以及 `sha256sum` 或 `shasum`。Linux 要求 glibc 2.28 或更高版本。支持 Bash、zsh 和 Fish。
+- Windows 需要 PowerShell，并允许执行可信的本地安装脚本。
+- [Unix 脚本](install.sh)和 [PowerShell 脚本](install.ps1)先读取[最新校验清单](https://github.com/fidelee/language-sum-manager/releases/latest/download/SHA256SUMS)，再按清单中的版本号下载对应安装包。若不希望直接执行在线脚本，可选择[手动安装](#手动安装)。
+- 在源码根目录也可运行 `sh install.sh` 或 `.\install.ps1`。自定义路径可用 `sh install.sh --setup bash --bin-dir "$HOME/bin"` 或 `.\install.ps1 -BinDir "$HOME\bin"`。
+
+</details>
+
+![lsm 两级菜单示意图。插件页按右方向键查看版本，版本页按 i 安装选中的 Node.js 22.14.0](docs/images/interactive.png)
+
+## 交互选版
+
+运行 `lsm`，两页都会先聚焦搜索框。**回车和 Tab 只切换焦点。** 以安装 Node.js 为例，图中省略了部分列表行。
+
+1. 输入 `node`，按 `Enter` 切到表格，再按 `→` 或空格查看本机可用的版本。
+2. 输入 `22.14.0`，按 `Enter` 切到版本表格。也可以留空查看全部结果，用 `↑`、`↓` 选中版本。
+3. 确认紫色高亮行，按 `i` 下载并设为当前用户的默认版本。看到 `selected node@22.14.0` 后，运行 `lsm exec -- node -v` 查看结果。
+
+| 在表格中按 | 作用 |
+| --- | --- |
+| `↑` / `↓`、`k` / `j` | 上下移动 |
+| `g` / `G`、`PgUp` / `PgDn` | 跳到首末行、上下翻页 |
+| `i`、`l`、`s` | 在版本表中分别设为用户默认、锁定到项目、在临时子终端中使用 |
+| `r`、`b` 或 `←` | `r` 重新查询版本。`b` 或 `←` 返回插件表，保留原来的搜索和位置 |
+| `Esc` 或 `Ctrl+C` | 退出菜单，回到原来的终端 |
+
+绿色标记表示已安装或当前生效。搜索框中的字母只用于筛选。首次查版本需要联网，版本列表默认缓存 24 小时。菜单与 `lsm search` 使用相同来源，实际可见版本受上游发布、接口限流和系统架构影响。
+
+## 手动安装
+
+打开 [GitHub Releases](https://github.com/fidelee/language-sum-manager/releases/latest)，按系统和架构选择文件。Windows ARM 设备和 Apple Silicon 选 ARM64，64 位 Intel、AMD 设备选 x64。下表是 `v0.1.2` 的固定下载链接。
+
+| 系统 | x64 | ARM64 | 解压后进入安装包目录运行 |
+| --- | --- | --- | --- |
+| macOS | [Intel · tar.gz](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.2/lsm-0.1.2-x86_64-apple-darwin.tar.gz) | [Apple Silicon · tar.gz](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.2/lsm-0.1.2-aarch64-apple-darwin.tar.gz) | `sh install.sh --setup zsh` |
+| Linux | [x64 · tar.gz](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.2/lsm-0.1.2-x86_64-unknown-linux-gnu.tar.gz) | [ARM64 · tar.gz](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.2/lsm-0.1.2-aarch64-unknown-linux-gnu.tar.gz) | `sh install.sh --setup bash` |
+| Windows | [x64 · ZIP](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.2/lsm-0.1.2-x86_64-pc-windows-gnullvm.zip) | [ARM64 · ZIP](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.2/lsm-0.1.2-aarch64-pc-windows-gnullvm.zip) | `.\install.ps1 -Setup` |
+
+解压前比对[六份压缩包的 SHA-256](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.2/SHA256SUMS)。macOS 用 `shasum -a 256 文件名`，Linux 用 `sha256sum 文件名`，PowerShell 用 `Get-FileHash 文件名 -Algorithm SHA256`。请通过可信渠道核对摘要。macOS 包未经 Apple 公证，Windows 包未做代码签名。
+
+**验证范围**　macOS ARM64 原生运行，Intel 版经 Rosetta 验证。两个 Linux 版本在本地 QEMU 启动的 Debian 中验证了安装和交互。Windows x64 在 Wine 中验证了非交互命令，Windows ARM64 仅检查架构、导入表和摘要。未验证原生 Windows 控制台。详见[测试报告](docs/verification.md)。
+
+## 第一次使用
+
+重新打开终端后，运行 `lsm` 进入[交互菜单](#交互选版)。如果需要强制校验发布者的摘要，可以在项目目录外直接使用命令。
+
+```sh
+lsm --version
+lsm search node --range 0,4
+lsm use node@22.14.0 --require-checksum
+lsm exec -- node -v
+```
+
+首行显示实际安装的版本，例如 `lsm 0.1.2`。`search` 显示最多五个候选版本及其下载地址。最后一行应输出 `v22.14.0`。以后再次选择已安装的版本，可以直接切换。
+
+### 给项目固定版本
+
+![终端示例，在 shop 中执行 node -v 返回 v20.19.0，离开后恢复 v22.14.0](docs/images/terminal.png)
+
+图中命令和输出来自 macOS 实测。`shop/.lsm.lock` 只锁定这个项目的 Node.js，其他目录继续使用用户默认版本。
+
+假设 `shop` 是已有的项目目录，下面的命令会为它选择 Node.js 20，并把版本写入 `.lsm.lock`。如果父目录已有锁文件，先用 `lsm cdhook` 确认实际使用的锁。
+
+```sh
+cd shop
+lsm use -l node@20.19.0
+lsm exec -- node -v
+cd ..
+lsm exec -- node -v
+```
+
+预期先看到 `v20.19.0`，再看到 `v22.14.0`。把锁文件提交到团队仓库后，其他成员可先检查内容，再运行 `lsm cdhook --install` 补装缺少的工具。
+
+### 常用命令
+
+| 想做什么 | 命令 |
+| --- | --- |
+| 打开交互菜单 | `lsm` |
+| 列出所有可用工具 | `lsm plugins` |
+| 查看本机已安装的版本 | `lsm local` |
+| 查看当前目录使用的版本 | `lsm local node -c` |
+| 打开临时版本的子终端 | `lsm use -s node@20.19.0`，输入 `exit` 返回 |
+| 导出本机版本，或在另一台机器恢复 | `lsm freeze tools.txt`、`lsm use -f tools.txt` |
+| 删除一个不再使用的版本 | `lsm uninstall node@20.19.0` |
+| 检查环境或查看帮助 | `lsm doctor`、`lsm help use` |
+
+[阅读使用手册](docs/usage.md)了解 Shell 初始化、项目锁、迁移、清理、自定义插件和 MCP。[工具速查表](docs/tools.md)按七类列出 83 个工具的安装 ID、实际命令和依赖。
+
+## 常见问题
+
+### 为什么输入 lsm 只看到一份清单？
+
+先用 `lsm --version` 确认版本是 0.1.2 或更高。标准输入或输出被重定向，或者终端设置了 `TERM=dumb` 时，`lsm` 会像 `lsm plugins` 一样打印静态清单，便于脚本读取。请在支持交互的终端直接运行。
+
+### 怎样从旧版升级？
+
+确认 `.local/bin` 中的 `lsm` 是要替换的旧版。下载并检查[安装脚本](install.sh)或 [PowerShell 脚本](install.ps1)后，在脚本所在目录运行 `sh install.sh --force` 或 `.\install.ps1 -Force`，即可下载最新正式版并替换现有程序。已安装的工具和项目锁会保留。
+
+### 安装后找不到 lsm，或者 node 还是旧版本？
+
+先重开刚才配置的终端。确认 `.local/bin` 已加入 PATH，再比较 `lsm local node -c` 和 `lsm exec -- node -v`。如果两者符合预期而 `node -v` 不同，按[终端初始化说明](docs/usage.md#让终端识别所选版本)检查 Shell 集成和 PATH 顺序。
+
+### 无法下载或校验失败怎么办？
+
+确认能访问 [GitHub Releases](https://github.com/fidelee/language-sum-manager/releases) 和脚本所在的 `raw.githubusercontent.com`。校验失败时请停止安装，重新下载相同版本的安装包与 `SHA256SUMS`。如果网络限制访问，可以在其他设备下载并核对后进行[离线安装](#手动安装)。
+
+### 所有工具都支持六个平台吗？
+
+每个插件依赖上游为相应系统和架构提供发行包。可用 `lsm search node --target linux-arm64` 先查目标平台。Cygwin 和 MSYS2 提供官方安装器。部分工具需要 Java、.NET 等额外运行时。见[实装范围](docs/verification.md)和[逐项查询记录](docs/plugin-checks.json)。
+
+## 验证和打包
+
+本项目用 Rust 实现。源码构建需要 Rust 1.95 以上、C/C++ 编译工具和 CMake。macOS 需要 Xcode Command Line Tools，Linux 需要常规编译工具和 liblzma 开发头文件，Windows 源码安装默认使用 MSVC。
+
+```sh
+cargo build --release --locked
+cargo test --locked
+cargo clippy --locked --all-targets -- -D warnings
+```
+
+使用 `sh scripts/install.sh --setup zsh`、`sh scripts/install.sh --setup bash` 或 `.\scripts\install.ps1 -Setup` 从源码安装。在项目根目录运行 `python3 scripts/package.py` 生成源码包。生成二进制包时需要指定目标和已编译的文件，例如 `python3 scripts/package.py --target aarch64-apple-darwin --bin target/release/lsm`。
+
+<details>
+<summary><strong>运行回归和实装测试</strong></summary>
+
+```sh
+cargo build --locked
+python3 -B tests/cli.py
+python3 -B tests/tui.py
+python3 -B tests/package_test.py
+python3 -B tests/release_test.py
+```
+
+用 `LSM_BIN` 指定自定义构建路径。PowerShell 可运行 `tests/install_release_windows.ps1` 做下载助手离线测试。`tests/install_matrix.py` 会联网下载并执行上游程序，建议在独立测试环境中运行。示例及参数见 `python3 tests/install_matrix.py --help`。
+
+</details>
+
+### 发布新版本
+
+GitHub Release 使用 `vX.Y.Z` 标签。上传六个目标的安装包和名为 `SHA256SUMS` 的校验文件，每个平台只保留本次版本的记录。将该版本发布为最新正式版后，首页安装命令会自动选用它。跨平台构建流程可参考[工作流示例](docs/workflows/native.yml)。
+
+## 致谢
+
+命令行为参考 [VMR v0.8.7](https://github.com/gvcgo/version-manager/tree/v0.8.7)。本项目采用独立的 Rust 实现，内置[工具定义](src/tools.json)。预编译包的依赖说明见包内 `THIRD_PARTY.txt` 和 `notices/`。

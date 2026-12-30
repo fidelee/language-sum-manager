@@ -1,0 +1,185 @@
+== final-build ==
+Compiling dunce v1.0.5
+   Compiling language-sum-manager v0.1.0 (<PROJECT>)
+    Finished `release` profile [optimized] target(s) in 11.68s
+   Compiling dunce v1.0.5
+   Compiling language-sum-manager v0.1.0 (<PROJECT>)
+    Finished `release` profile [optimized] target(s) in 11.75s
+
+== latestlint ==
+Checking dunce v1.0.5
+    Checking language-sum-manager v0.1.0 (<PROJECT>)
+    Finished `dev` profile [unoptimized] target(s) in 1.14s
+
+== units2 ==
+Compiling language-sum-manager v0.1.0 (<PROJECT>)
+    Finished `test` profile [unoptimized] target(s) in 2.75s
+     Running unittests src/main.rs (<TEMP>/target/debug/build/language-sum-manager/fe335d7b4bfb25fd/out/lsm-fe335d7b4bfb25fd)
+
+running 10 tests
+test tests::stable_numeric_order_and_range ... ok
+test tests::conda_excludes_wrong_os_and_non_main_labels ... ok
+test tests::filter_non_cli_assets ... ok
+test tests::malformed_inputs_are_rejected ... ok
+test tests::target_specific_packages ... ok
+test tests::fallback_binds_checksum_to_correct_link ... ok
+test tests::source_mappings_for_windows_php_and_erlang ... ok
+test tests::miniconda_reads_the_digest_only_from_the_matching_row ... ok
+test tests::test_all_83_sources ... ok
+test tests::clojure_launchers_use_their_final_location ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+== final-arm ==
+test_bad_archive (__main__.Commands.test_bad_archive) ... ok
+test_bad_checksum_leaves_active (__main__.Commands.test_bad_checksum_leaves_active) ... ok
+test_catalog (__main__.Commands.test_catalog) ... ok
+test_dedicated_runtime_has_priority_over_bundled_python (__main__.Commands.test_dedicated_runtime_has_priority_over_bundled_python) ... ok
+test_freeze_replay_failure_keeps_selection (__main__.Commands.test_freeze_replay_failure_keeps_selection) ... ok
+test_identity (__main__.Commands.test_identity) ... ok
+test_invalid_names (__main__.Commands.test_invalid_names) ... ok
+test_invalid_project_json (__main__.Commands.test_invalid_project_json) ... ok
+test_lock_preserves_other_tools (__main__.Commands.test_lock_preserves_other_tools) ... ok
+test_mcp_readonly_by_default (__main__.Commands.test_mcp_readonly_by_default) ... ok
+test_migrate_and_doctor (__main__.Commands.test_migrate_and_doctor) ... ok
+test_project_and_concurrent_activation (__main__.Commands.test_project_and_concurrent_activation) ... ok
+test_shell_quoting_and_refresh (__main__.Commands.test_shell_quoting_and_refresh) ... ok
+test_switch_freeze_and_uninstall (__main__.Commands.test_switch_freeze_and_uninstall) ... ok
+test_symlinks_in_managed_paths (__main__.Commands.test_symlinks_in_managed_paths) ... ok
+test_unmanaged_is_not_deleted (__main__.Commands.test_unmanaged_is_not_deleted) ... ok
+test_unverified_and_existing_wrong_digest (__main__.Commands.test_unverified_and_existing_wrong_digest) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 8.128s
+
+OK
+
+== final-intel ==
+test_bad_archive (__main__.Commands.test_bad_archive) ... ok
+test_bad_checksum_leaves_active (__main__.Commands.test_bad_checksum_leaves_active) ... ok
+test_catalog (__main__.Commands.test_catalog) ... ok
+test_dedicated_runtime_has_priority_over_bundled_python (__main__.Commands.test_dedicated_runtime_has_priority_over_bundled_python) ... ok
+test_freeze_replay_failure_keeps_selection (__main__.Commands.test_freeze_replay_failure_keeps_selection) ... ok
+test_identity (__main__.Commands.test_identity) ... ok
+test_invalid_names (__main__.Commands.test_invalid_names) ... ok
+test_invalid_project_json (__main__.Commands.test_invalid_project_json) ... ok
+test_lock_preserves_other_tools (__main__.Commands.test_lock_preserves_other_tools) ... ok
+test_mcp_readonly_by_default (__main__.Commands.test_mcp_readonly_by_default) ... ok
+test_migrate_and_doctor (__main__.Commands.test_migrate_and_doctor) ... ok
+test_project_and_concurrent_activation (__main__.Commands.test_project_and_concurrent_activation) ... ok
+test_shell_quoting_and_refresh (__main__.Commands.test_shell_quoting_and_refresh) ... ok
+test_switch_freeze_and_uninstall (__main__.Commands.test_switch_freeze_and_uninstall) ... ok
+test_symlinks_in_managed_paths (__main__.Commands.test_symlinks_in_managed_paths) ... ok
+test_unmanaged_is_not_deleted (__main__.Commands.test_unmanaged_is_not_deleted) ... ok
+test_unverified_and_existing_wrong_digest (__main__.Commands.test_unverified_and_existing_wrong_digest) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 10.158s
+
+OK
+
+== startup ==
+lsm 0.1.0
+TOOL             VERSION                STATUS
+bun              1.5.0                  <current>
+clojure          1.12.8.1691            <current>
+fd               10.5.2                 <current>
+fzf              0.61.1                 <current>
+github-cli       2.108.0                <current>
+lua              5.4.7                  <current>
+miniconda        py314_26.10.0-0        <current>
+ninja            1.13.2                 <current>
+node             22.14.0                <current>
+python           3.12.9                 <current>
+rustup           latest                 <current>
+zig              0.17.1                 <current>
+fzf
+<TEMP>/lsm-lab/installed/fzf/0.61.1/payload/fzf
+0.61.1 (93cb3758)
+node
+<TEMP>/lsm-lab/installed/node/22.14.0/payload/node-v22.14.0-darwin-arm64/bin/node
+v22.14.0
+python
+<TEMP>/lsm-lab/installed/python/3.12.9/payload/bin/python
+Python 3.12.9
+lua
+<TEMP>/lsm-lab/installed/lua/5.4.7/payload/bin/lua
+Lua 5.4.7  Copyright (C) 1994-2024 Lua.org, PUC-Rio
+rustup-init
+<TEMP>/lsm-lab/installed/rustup/latest/payload/rustup-init
+rustup-init 1.29.4 (373310ae7 2026-12-15)
+bun
+<TEMP>/lsm-lab/installed/bun/1.5.0/payload/bun-darwin-aarch64/bun
+1.5.0
+ninja
+<TEMP>/lsm-lab/installed/ninja/1.13.2/payload/ninja
+1.13.2
+fd
+<TEMP>/lsm-lab/installed/fd/10.5.2/payload/fd-v10.5.2-aarch64-apple-darwin/fd
+fd 10.5.2
+gh
+<TEMP>/lsm-lab/installed/github-cli/2.108.0/payload/gh_2.108.0_macOS_arm64/bin/gh
+gh version 2.108.0 (2026-12-16)
+https://github.com/cli/cli/releases/tag/v2.108.0
+conda
+<TEMP>/lsm-lab/installed/miniconda/py314_26.10.0-0/payload/runtime/bin/conda
+conda 26.10.0
+<TEMP>/lsm-lab/installed/zig/0.17.1/payload/zig-aarch64-macos-0.17.1/zig
+0.17.1
+<TEMP>/lsm-lab/installed/clojure/1.12.8.1691/payload/clojure-tools/bin/clojure
+{:version "1.12.8.1691"
+selected fzf@0.60.3
+0.60.3 (0012183e)
+selected fzf@0.61.1
+0.61.1 (93cb3758)
+selected python@3.12.10
+Python 3.12.10
+selected python@3.12.9
+Python 3.12.9
+
+== smoke-rerun ==
+lsm-0.1.0-aarch64-apple-darwin/lsm: Mach-O 64-bit executable arm64
+lsm 0.1.0
+Installed <TEMP>/check-packs/bin aarch64/lsm (aarch64-apple-darwin)
+For bash or zsh, run export PATH='<TEMP>/check-packs/bin aarch64':"$PATH"
+Then run eval "$(lsm init bash)" or eval "$(lsm init zsh)"
+lsm 0.1.0
+83 plugins OK
+latest                   https://static.rust-lang.org/rustup/dist/aarch64-apple-darwin/rustup-init
+SHA-256 verification failed
+lsm 0.1.0
+lsm-0.1.0-x86_64-apple-darwin/lsm: Mach-O 64-bit executable x86_64
+lsm 0.1.0
+Installed <TEMP>/check-packs/bin x86_64/lsm (x86_64-apple-darwin)
+For bash or zsh, run export PATH='<TEMP>/check-packs/bin x86_64':"$PATH"
+Then run eval "$(lsm init bash)" or eval "$(lsm init zsh)"
+lsm 0.1.0
+83 plugins OK
+latest                   https://static.rust-lang.org/rustup/dist/x86_64-apple-darwin/rustup-init
+SHA-256 verification failed
+lsm 0.1.0
+    Finished `release` profile [optimized] target(s) in 0.61s
+lsm 0.1.0
+Installed <TEMP>/check-packs/home/.local/bin/lsm (aarch64-apple-darwin)
+Open a new zsh shell to load <TEMP>/check-packs/home/.zshrc
+    Finished `release` profile [optimized] target(s) in 0.13s
+lsm 0.1.0
+Installed <TEMP>/check-packs/home/.local/bin/lsm (aarch64-apple-darwin)
+Open a new zsh shell to load <TEMP>/check-packs/home/.zshrc
+lsm 0.1.0
+[OK] PATH <TEMP>/check-packs/home/.local/bin/lsm
+[OK] home <TEMP>/check-packs/home/.lsm
+[OK] plugins 83
+[OK] shell lsm init zsh
+[OK] installed 0
+Package smoke tests passed
+
+== pstest-final ==
+parse OK
+0.1.0
+0.61.1
+0.61.1 (93cb3758)
+selected fzf@0.60.3
+0.60.3 (0012183e)
+selected fzf@0.61.1
+0.61.1 (93cb3758)

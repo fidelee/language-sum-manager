@@ -1,0 +1,146 @@
+//! Layouts that need more than extracting a relocatable archive.
+use crate::{
+    shell,
+    state::{self, Store},
+};
+use anyhow::{Context, Result, bail, ensure};
+use sha2::{Digest, Sha256};
+use std::{fs, io, path::Path, process::Command};
+
+pub fn prepare(payload: &Path, id: &str) -> Result<()> {
+    if id != "clojure" {
+        return Ok(());
+    }
+    let root = shell::root(payload, id)?;
+    if cfg!(windows) {
+        for name in ["clojure", "clj"] {
+            if root.join(format!("{name}.ps1")).is_file() {
+                let command =
+                    format!("@powershell.exe -NoProfile -File \"%~dp0{name}.ps1\" %*\r\n");
+                state::write(&root.join(format!("{name}.cmd")), command.as_bytes(), false)?;
+            }
+        }
+        return Ok(());
+    }
+    let jars = root.join("libexec");
+    let bin = root.join("bin");
+    fs::create_dir(&jars)?;
+    fs::create_dir(&bin)?;
+    for entry in fs::read_dir(&root)? {
+        let entry = entry?;
+        if entry.file_type()?.is_file() && entry.path().extension().is_some_and(|x| x == "jar") {
+            fs::rename(entry.path(), jars.join(entry.file_name()))?;
+        }
+    }
+    for (name, from, to) in [
+        (
+            "clojure",
+            "install_dir=PREFIX",
+            r#"install_dir="$(CDPATH='' cd -P "$(dirname "$0")/.." && pwd)""#,
+        ),
+        (
+            "clj",
+            "bin_dir=BINDIR",
+            r#"bin_dir="$(CDPATH='' cd -P "$(dirname "$0")" && pwd)""#,
+        ),
+    ] {
+        let p = root.join(name);
+        ensure!(state::real(&p, false)?, "missing {name} launcher");
+        let source = fs::read_to_string(&p)?;
+        ensure!(source.contains(from), "unexpected Clojure launcher format");
+        let dest = bin.join(name);
+        state::write(&dest, source.replacen(from, to, 1).as_bytes(), false)?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(&dest, fs::Permissions::from_mode(0o755))?;
+        }
+        fs::remove_file(p)?;
+    }
+    Ok(())
+}
+
+/// Run a vendor installer only when the user explicitly calls `lsm setup`.
+/// Installation prefixes must stay fixed for Miniconda's embedded paths.
+pub fn setup(store: &Store, id: &str) -> Result<()> {
+    state::component(id)?;
+    let _guard = store.writer()?;
+    let selection = store.effective()?;
+    let v = selection
+        .get(id)
+        .context("select a version with lsm use first")?;
+    let manifest = store.get(id, v)?.context("selected version is missing")?;
+    ensure!(
+        manifest.platform == crate::registry::Target::host().triple() && !manifest.pixi,
+        "incompatible installation"
+    );
+    let payload = store.dir(id, v)?.join("payload");
+    if id == "moonbit" {
+        let root = shell::root(&payload, id)?;
+        let core = root.join("lib/core");
+        ensure!(
+            core.canonicalize()?.starts_with(payload.canonicalize()?),
+            "invalid core path"
+        );
+        let moon = root
+            .join("bin")
+            .join(if cfg!(windows) { "moon.exe" } else { "moon" });
+        let status = Command::new(moon)
+            .args(["bundle", "--all"])
+            .env("MOON_HOME", &root)
+            .current_dir(core)
+            .status()?;
+        ensure!(status.success(), "MoonBit bundle failed");
+        return Ok(());
+    }
+    let installer = match id {
+        "git-win" if cfg!(windows) => "PortableGit.exe",
+        "miniconda" if cfg!(windows) => "Miniconda3.exe",
+        "miniconda" => "Miniconda3.sh",
+        _ => bail!("setup supports miniconda, git-win (Windows) and moonbit"),
+    };
+    let archive = payload.join(installer);
+    ensure!(
+        manifest.verified && state::real(&archive, false)?,
+        "setup requires a verified installer"
+    );
+    let mut digest = Sha256::new();
+    io::copy(&mut fs::File::open(&archive)?, &mut digest)?;
+    ensure!(
+        manifest.sha256.as_deref() == Some(hex::encode(digest.finalize()).as_str()),
+        "installer SHA-256 mismatch"
+    );
+    let prefix = payload.join("runtime");
+    ensure!(!state::real(&prefix, true)?, "runtime already exists");
+    let mut cmd = if id == "git-win" {
+        let mut c = Command::new(&archive);
+        c.arg("-y").arg(format!("-o{}", prefix.display()));
+        c
+    } else if cfg!(windows) {
+        let mut c = Command::new(&archive);
+        c.args([
+            "/InstallationType=JustMe",
+            "/RegisterPython=0",
+            "/AddToPath=0",
+            "/S",
+        ])
+        .arg(format!("/D={}", prefix.display()));
+        c
+    } else {
+        let mut c = Command::new("/bin/sh");
+        c.arg(&archive).args(["-b", "-p"]).arg(&prefix);
+        c
+    };
+    let expected = match id {
+        "git-win" => "cmd/git.exe",
+        "miniconda" if cfg!(windows) => "Scripts/conda.exe",
+        _ => "bin/conda",
+    };
+    let status = cmd.current_dir(&payload).status()?;
+    ensure!(
+        status.success() && state::real(&prefix, true)? && prefix.join(expected).is_file(),
+        "installer failed. Remove the incomplete version with lsm uninstall {id}@{v} before retrying"
+    );
+    state::write(&payload.join(".ready"), b"1\n", false)?;
+    Ok(())
+}

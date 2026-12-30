@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="360" viewBox="0 0 1600 360" role="img" aria-labelledby="title description">
+  <title id="title">Language Sum Manager · lsm</title>
+  <desc id="description">Stacked SDK layers in teal, blue and gold on an indigo background.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0.4">
+      <stop stop-color="#101b31"/><stop offset=".59" stop-color="#122443"/><stop offset="1" stop-color="#173d52"/>
+    </linearGradient>
+    <linearGradient id="top" x1="0" x2=".95" y2="1">
+      <stop stop-color="#91ffe0"/><stop offset="1" stop-color="#29c6be"/>
+    </linearGradient>
+    <linearGradient id="mid" x1="0" x2="1" y2=".6">
+      <stop stop-color="#7295ff"/><stop offset="1" stop-color="#6074db"/>
+    </linearGradient>
+    <pattern id="grid" patternUnits="userSpaceOnUse" width="112" height="56">
+      <path d="M0 0L112 56M112 0L0 56" fill="none" stroke="#b4e3f9" opacity=".12"/>
+      <circle cx="56" cy="28" r="2.3" fill="#95d9ec" opacity=".28"/>
+    </pattern>
+    <linearGradient id="fade"><stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>
+    <mask id="edge"><path fill="url(#fade)" d="M715 0h885v360H715z"/></mask>
+    <clipPath id="frame"><rect width="1600" height="360" rx="28"/></clipPath>
+    <path id="tile" d="M-156-10  -20-78Q0-88 20-78L156-10Q176 0 156 10L20 78Q0 88-20 78L-156 10Q-176 0-156-10Z"/>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1600" height="360" fill="url(#bg)"/>
+    <rect width="1600" height="360" fill="url(#grid)" mask="url(#edge)"/>
+    <g fill="none" stroke-width="3" stroke-linecap="round">
+      <path d="M870 393 1046 305 1046 276 1158 220" stroke="#e5b866"/>
+      <path d="M1120-28 1010 27 1010 55 1128 114" stroke="#5d99ea"/>
+      <path d="M1420 148 1512 102 1512 74 1650 5M1452 218 1568 276 1568 304 1650 345" stroke="#5acabd"/>
+    </g>
+    <g fill="#152e46" stroke-width="4">
+      <circle cx="1046" cy="305" r="7" stroke="#fdd488"/>
+      <circle cx="1010" cy="55" r="7" stroke="#80afff"/>
+      <circle cx="1512" cy="102" r="7" stroke="#74f2d4"/>
+      <circle cx="1568" cy="276" r="7" stroke="#74f2d4"/>
+    </g>
+    <g transform="translate(1280 180)">
+      <use href="#tile" y="86" fill="#0b1d31" opacity=".45"/>
+      <use href="#tile" y="72" fill="#da844a"/>
+      <use href="#tile" y="58" fill="#ffd18a"/>
+      <use href="#tile" y="14" fill="#4154b8"/>
+      <use href="#tile" fill="url(#mid)"/>
+      <use href="#tile" y="-44" fill="#149a9c"/>
+      <use href="#tile" y="-58" fill="url(#top)"/>
+      <path d="M-22-92v36h-70M-23-21l69-35" stroke="#103148" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </g>
+    <g font-family="Menlo,Consolas,monospace">
+      <path d="M87 62l15 13-15 13m26 0h21" fill="none" stroke="#7aefd3" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="163" y="88" fill="#87efd7" font-size="36" font-weight="bold">lsm</text>
+      <text x="260" y="87" fill="#8ca5c9" font-size="29">/</text>
+      <text x="308" y="87" fill="#c9dbf3" font-size="29">v0.1.2</text>
+    </g>
+    <text x="79" y="199" font-family="Helvetica Neue,Arial,sans-serif" font-weight="700" font-size="88" letter-spacing="-3" fill="#f3f8ff">Language Sum Manager</text>
+    <text x="86" y="281" font-family="PingFang SC,Heiti SC,sans-serif" font-size="35" fill="#c4d9ec" letter-spacing="2">一个命令管理开发工具，每个项目用自己的版本。</text>
+  </g>
+</svg>

@@ -1,0 +1,302 @@
+"""CLI acceptance tests. No network except the loopback fixture, no real user state."""
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import zipfile
+from concurrent.futures import ThreadPoolExecutor
+import tarfile
+import tempfile
+import threading
+import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+BIN = str(Path(os.environ.get('LSM_BIN', 'target/debug/lsm')).resolve())
+
+class Fixture(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def do_GET(self):
+        body = self.server.files.get(self.path)
+        if body is None:
+            self.send_error(404)
+            return
+        self.send_response(200)
+        self.send_header('Content-Length', str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+class Commands(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.home = Path(temp.name).resolve()
+        self.root = self.home / '.lsm'
+        self.project = self.home / 'project'
+        self.project.mkdir()
+        (self.root / 'plugins').mkdir(parents=True)
+        self.env = {**os.environ, 'HOME': str(self.home), 'USERPROFILE': str(self.home),
+                    'LSM_HOME': str(self.root), 'NO_PROXY': '*', 'no_proxy': '*'}
+        for k in ('LSM_SESSION', 'LSM_SHELL', 'LSM_ACTIVE', 'LSM_BIN'):
+            self.env.pop(k, None)
+
+    def run_cli(self, *args, ok=True):
+        result = subprocess.run([BIN, *args], env=self.env, cwd=self.project, stdin=subprocess.DEVNULL,
+                                capture_output=True, text=True, timeout=25)
+        self.assertEqual(result.returncode == 0, ok, (args, result.stdout, result.stderr))
+        return result.stdout.strip() if ok else result.stderr.strip()
+
+    def test_identity(self):
+        self.assertIn('Usage: lsm', self.run_cli('--help'))
+        self.assertTrue(self.run_cli('--version').startswith('lsm '))
+        for shell in ('bash', 'zsh', 'fish', 'powershell'):
+            script = self.run_cli('init', shell)
+            self.assertIn('lsm', script)
+            self.assertNotIn('.vmr', script)
+        self.assertFalse((self.home / '.vmr').exists())
+
+    def test_catalog(self):
+        rows = json.loads(self.run_cli('plugins', '--json'))
+        self.assertEqual(83, len({row['id'] for row in rows}))
+        self.assertIn('latest', self.run_cli('search', 'rustup'))
+        self.assertIn('latest', self.run_cli('s', 'rustup', '--range', '0,0'))
+
+    def fixture(self):
+        web = ThreadingHTTPServer(('127.0.0.1', 0), Fixture)
+        web.files = {}
+        self.web = web
+        thread = threading.Thread(target=web.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(web.server_close)
+        self.addCleanup(web.shutdown)
+        base = f'http://127.0.0.1:{web.server_port}'
+        releases = []
+        for ver in ('1.2.0', '1.10.0', '2.0.0-rc1', '0.0.1'):
+            data = io.BytesIO()
+            with tarfile.open(fileobj=data, mode='w:gz') as archive:
+                info = tarfile.TarInfo('demo-' + ver + '/bin/demo')
+                body = ('#!/bin/sh\necho ' + ver + '\n').encode()
+                info.mode, info.size = 0o755, len(body)
+                archive.addfile(info, io.BytesIO(body))
+            path = '/' + ver + '.tar.gz'
+            web.files[path] = data.getvalue()
+            checksum = hashlib.sha256(web.files[path]).hexdigest() if ver!='0.0.1' else '0'*64
+            releases.append({'version': ver, 'url':base+path, 'sha256':checksum})
+        web.files['/list'] = json.dumps(releases).encode()
+        (self.root / 'plugins/demo.json').write_text(json.dumps(
+            {'id':'demo', 'name':'Demo', 'kind':'json', 'source':base+'/list'}))
+
+    def test_switch_freeze_and_uninstall(self):
+        self.fixture()
+        self.run_cli('use','demo@latest')
+        self.assertEqual('1.10.0', self.run_cli('local','demo','-c'))
+        self.run_cli('use','demo@1.2.0')
+        if os.name != 'nt':
+            self.assertEqual('1.2.0', self.run_cli('exec','--','demo'))
+        self.run_cli('freeze','tools.txt')
+        self.run_cli('uninstall','demo@all')
+        self.assertEqual('', self.run_cli('local','demo','-c'))
+        self.run_cli('use','-f','tools.txt')
+        self.assertEqual('1.2.0', self.run_cli('local','demo','-c'))
+        self.assertIn('1.10.0', self.run_cli('local','demo'))
+        self.run_cli('uninstall','demo@1.2.0')
+        self.assertNotIn('1.2.0', self.run_cli('local','demo'))
+
+    def test_lock_preserves_other_tools(self):
+        self.fixture()
+        lock = self.project / '.lsm.lock'
+        lock.write_text('{"node":"20.11.0"}')
+        self.run_cli('use','-l','demo@1.2.0')
+        self.assertEqual({'node':'20.11.0','demo':'1.2.0'}, json.loads(lock.read_text()))
+        self.assertFalse((self.project / '.vmr.lock').exists())
+
+    def test_bad_checksum_leaves_active(self):
+        self.fixture()
+        self.run_cli('use','demo@1.2.0')
+        self.assertIn('SHA-256', self.run_cli('use','demo@0.0.1',ok=False))
+        self.assertEqual('1.2.0', self.run_cli('local','demo','-c'))
+        self.assertNotIn('0.0.1', self.run_cli('local','demo'))
+
+    def test_invalid_names(self):
+        for spec in ('../outside@all','tool@..','tool/part@1','demo@a:b','demo@1/2','node@'):
+            self.run_cli('uninstall',spec,ok=False)
+        self.assertFalse((self.home / '.vmr').exists())
+
+    def add_archive(self, name, data, digest=True):
+        base = f'http://127.0.0.1:{self.web.server_port}'
+        self.web.files['/' + name] = data
+        record = {'version':'3.0', 'url':base+'/'+name}
+        if digest:
+            record['sha256'] = hashlib.sha256(data).hexdigest()
+        self.web.files['/list'] = json.dumps([record]).encode()
+
+    def test_bad_archive(self):
+        self.fixture()
+        for kind in ('parent', 'symlink', 'hardlink', 'zip', 'zip_windows'):
+            content = io.BytesIO()
+            if kind.startswith('zip'):
+                with zipfile.ZipFile(content, 'w') as z:
+                    z.writestr('normal','regular')
+                    z.writestr('../outside' if kind=='zip' else '..\\outside','forbidden')
+                name = 'bad.zip'
+            else:
+                with tarfile.open(fileobj=content, mode='w:gz') as ar:
+                    normal=tarfile.TarInfo('normal')
+                    normal.size=1
+                    ar.addfile(normal,io.BytesIO(b'a'))
+                    bad=tarfile.TarInfo('../outside' if kind=='parent' else 'link')
+                    if kind!='parent':
+                        bad.type=tarfile.SYMTYPE if kind=='symlink' else tarfile.LNKTYPE
+                        bad.linkname='../../outside'
+                    ar.addfile(bad)
+                name = 'bad.tar.gz'
+            self.add_archive(name,content.getvalue())
+            self.run_cli('use','-n','demo@3.0',ok=False)
+            self.assertFalse((self.root/'installed/demo/3.0').exists())
+            self.assertFalse((self.root/'outside').exists())
+            self.assertFalse(any(self.root.glob('.install-*')))
+
+    def test_unverified_and_existing_wrong_digest(self):
+        self.fixture()
+        data=io.BytesIO()
+        with zipfile.ZipFile(data,'w') as z:
+            z.writestr('demo/bin/demo','demo')
+        self.add_archive('demo.zip',data.getvalue(),digest=False)
+        self.assertIn('SHA-256',self.run_cli('use','demo@3.0','--require-checksum',ok=False))
+        self.run_cli('use','demo@3.0')
+        self.assertIn('unverified',self.run_cli('use','demo@3.0','--require-checksum',ok=False))
+        self.assertEqual('3.0',self.run_cli('local','demo','-c'))
+
+    def test_invalid_project_json(self):
+        self.fixture()
+        lock=self.project/'.lsm.lock'
+        for raw in ('{','[]','{"node":"../etc"}','{"tool":"x@y"}'):
+            lock.write_text(raw)
+            self.run_cli('use','-l','demo@1.2.0',ok=False)
+            self.assertEqual(raw,lock.read_text())
+            self.assertFalse((self.root/'installed/demo/1.2.0').exists())
+
+    def test_unmanaged_is_not_deleted(self):
+        unmanaged=self.root/'installed/demo/1.2.0'
+        unmanaged.mkdir(parents=True)
+        marker=unmanaged/'user.txt'
+        marker.write_text('keep')
+        self.run_cli('uninstall','demo@all',ok=False)
+        self.assertEqual('keep',marker.read_text())
+        self.run_cli('uninstall','demo',ok=False)
+        dst=self.project/'tools.txt'
+        dst.write_text('keep')
+        self.run_cli('freeze','tools.txt',ok=False)
+        self.assertEqual('keep',dst.read_text())
+
+    @unittest.skipIf(os.name=='nt','Windows symlinks require developer mode')
+    def test_symlinks_in_managed_paths(self):
+        self.fixture()
+        outside=self.home/'outside'
+        outside.mkdir()
+        (self.root/'installed').mkdir(exist_ok=True)
+        (self.root/'installed/demo').symlink_to(outside)
+        self.run_cli('use','demo@1.2.0',ok=False)
+        self.run_cli('uninstall','demo@all',ok=False)
+        self.assertEqual([],list(outside.iterdir()))
+        target=self.home/'important'
+        target.write_text('{}')
+        (self.project/'.lsm.lock').symlink_to(target)
+        self.run_cli('use','-l','demo@1.2.0',ok=False)
+        self.assertEqual('{}',target.read_text())
+
+    def test_project_and_concurrent_activation(self):
+        self.fixture()
+        with ThreadPoolExecutor(2) as pool:
+            calls=[pool.submit(self.run_cli,'use','demo@'+v) for v in ('1.2.0','1.10.0')]
+            for job in calls:
+                job.result()
+        self.assertEqual(2,len(json.loads(self.run_cli('local','--json'))))
+        self.run_cli('use','demo@1.2.0')
+        self.run_cli('use','-l','demo@1.10.0')
+        self.project=self.project/'sub'
+        self.project.mkdir()
+        self.assertEqual('1.10.0',self.run_cli('local','demo','-c'))
+        self.project=self.home
+        self.assertEqual('1.2.0',self.run_cli('local','demo','-c'))
+
+    def test_mcp_readonly_by_default(self):
+        data=[{'jsonrpc':'2.0','id':1,'method':'tools/list'},
+              {'jsonrpc':'2.0','id':2,'method':'tools/call','params':{'name':'lsm_uninstall','arguments':{'spec':'node@all'}}}]
+        response=subprocess.run([BIN,'mcp'],cwd=self.project,env=self.env,text=True,
+            input=''.join(json.dumps(o)+'\n' for o in data),capture_output=True,check=True,timeout=10)
+        r=[json.loads(row)['result'] for row in response.stdout.splitlines()]
+        self.assertEqual(5,len(r[0]['tools']))
+        self.assertTrue(r[1]['isError'])
+
+    def test_freeze_replay_failure_keeps_selection(self):
+        self.fixture()
+        self.run_cli('use','demo@1.2.0')
+        (self.project/'restore').write_text('demo@1.10.0\ndemo@0.0.1\n')
+        self.run_cli('use','-f','restore',ok=False)
+        self.assertEqual('1.2.0',self.run_cli('local','demo','-c'))
+
+    @unittest.skipIf(os.name=='nt','POSIX shell syntax')
+    def test_shell_quoting_and_refresh(self):
+        self.fixture()
+        self.env['PATH']=self.env['PATH']+":/tmp/a b'$(exit 5)"
+        for shell in ('bash','zsh'):
+            if not shutil.which(shell):
+                continue
+            self.env['LSM_TEST_BIN']=BIN
+            code='''set -e
+eval "$("$LSM_TEST_BIN" init "$1")"
+lsm use demo@1.2.0
+test "$(demo)" = 1.2.0
+lsm use demo@1.10.0
+test "$(demo)" = 1.10.0
+lsm uninstall demo@all
+! command -v demo >/dev/null
+'''
+            result=subprocess.run([shell,'-c',code,'test',shell],cwd=self.project,env=self.env,capture_output=True,text=True,timeout=20)
+            self.assertEqual(0,result.returncode,(shell,result.stdout,result.stderr))
+
+    @unittest.skipIf(os.name=='nt','POSIX executable fixture')
+    def test_dedicated_runtime_has_priority_over_bundled_python(self):
+        self.fixture()
+        self.run_cli('use','demo@1.2.0')
+        demo=self.root/'installed/demo/1.2.0'
+        record=json.loads((demo/'.installed.json').read_text())
+        for name in ['python','miniconda']:
+            folder=self.root/'installed'/name/'1'
+            folder.mkdir(parents=True)
+            (folder/'.installed.json').write_text(json.dumps(dict(record,id=name,version='1')))
+            bindir=folder/'payload/bin'
+            bindir.mkdir(parents=True)
+            executable=bindir/'python'
+            executable.write_text('#!/bin/sh\necho '+name+'\n')
+            executable.chmod(0o755)
+        (self.root/'active.json').write_text('{"miniconda":"1","python":"1"}')
+        self.assertEqual('python',self.run_cli('exec','--','python'))
+
+    def test_native_windows_launcher_precedes_legacy_dotnet(self):
+        self.fixture()
+        self.run_cli('use','demo@1.2.0')
+        payload = self.root/'installed/demo/1.2.0/payload'
+        for name in ('x64', 'arm64', 'net46-AnyCpu'):
+            (payload/name).mkdir()
+        dirs = json.loads(self.run_cli('env','--json'))['PATH'].split(os.pathsep)
+        native = [str(payload/name) for name in ('x64','arm64') if str(payload/name) in dirs]
+        self.assertEqual(1, len(native))
+        self.assertLess(dirs.index(native[0]), dirs.index(str(payload/'net46-AnyCpu')))
+
+    def test_migrate_and_doctor(self):
+        self.env['ASDF_DATA_DIR']=str(self.home/'asdf')
+        (self.home/'asdf/installs/nodejs/20.11.0').mkdir(parents=True)
+        self.run_cli('migrate','--asdf')
+        self.assertEqual('node@20.11.0',(self.project/'migration_from_asdf.txt').read_text().strip())
+        self.assertEqual([],json.loads(self.run_cli('local','--json')))
+        self.assertIn('warnings',json.loads(self.run_cli('doctor','--json')))
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

@@ -1,0 +1,507 @@
+LSM 0.1.1 / 2026-12-30 / Local verification
+Executable SHA-256 (unpacked)
+a4746565dbf2940cc033ee1a07e182ae10b29e3df943deb2f2972b2e25f6575d  aarch64-apple-darwin
+ccb34af7f1a7ed0c3d2355665fc2a827c3f67a79ec26dbaa566047a69cf77ce3  x86_64-apple-darwin
+cc779d990144cedf587e98d15548b6d96e4ad58f41e0d5cf70d917b6ca71624b  x86_64-unknown-linux-gnu
+e1c5e536fc44011a9d7567eedd04482bd0e3cd2451995c6d74fbf541dd1eaeea  aarch64-unknown-linux-gnu
+e437766de751fe6132fe71b350347e5d0129aa5648b75a832d8ba7d5fa52a24c  x86_64-pc-windows-gnullvm
+725f73b9fb067958d36dd479adcf9c7aa4e3b50902131bc82715240808822a77  aarch64-pc-windows-gnullvm
+
+== green2 ==
+Compiling language-sum-manager v0.1.1 (<PROJECT>)
+    Finished `release` profile [optimized] target(s) in 4.29s
+     Running unittests src/main.rs (<LAB>/target/release/build/language-sum-manager/18afd1ca670cf60d/out/lsm-18afd1ca670cf60d)
+
+running 14 tests
+test tests::pypy_native_downloads_only ... ok
+test tests::conda_excludes_wrong_os_and_non_main_labels ... ok
+test tests::filter_non_cli_assets ... ok
+test tests::stable_numeric_order_and_range ... ok
+test tests::malformed_inputs_are_rejected ... ok
+test tests::target_specific_packages ... ok
+test tests::fallback_binds_checksum_to_correct_link ... ok
+test tests::source_mappings_for_windows_php_and_erlang ... ok
+test tests::miniconda_reads_the_digest_only_from_the_matching_row ... ok
+test tests::test_all_83_sources ... ok
+test tests::unix_archive_accepts_crystal_directory ... ok
+test tests::vscode_macos_nested_bundle ... ok
+test tests::clojure_launchers_use_their_final_location ... ok
+test tests::repair_only_recognized_sdk_links ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+== cli-arm ==
+test_bad_archive (__main__.Commands.test_bad_archive) ... ok
+test_bad_checksum_leaves_active (__main__.Commands.test_bad_checksum_leaves_active) ... ok
+test_catalog (__main__.Commands.test_catalog) ... ok
+test_dedicated_runtime_has_priority_over_bundled_python (__main__.Commands.test_dedicated_runtime_has_priority_over_bundled_python) ... ok
+test_freeze_replay_failure_keeps_selection (__main__.Commands.test_freeze_replay_failure_keeps_selection) ... ok
+test_identity (__main__.Commands.test_identity) ... ok
+test_invalid_names (__main__.Commands.test_invalid_names) ... ok
+test_invalid_project_json (__main__.Commands.test_invalid_project_json) ... ok
+test_lock_preserves_other_tools (__main__.Commands.test_lock_preserves_other_tools) ... ok
+test_mcp_readonly_by_default (__main__.Commands.test_mcp_readonly_by_default) ... ok
+test_migrate_and_doctor (__main__.Commands.test_migrate_and_doctor) ... ok
+test_native_windows_launcher_precedes_legacy_dotnet (__main__.Commands.test_native_windows_launcher_precedes_legacy_dotnet) ... ok
+test_project_and_concurrent_activation (__main__.Commands.test_project_and_concurrent_activation) ... ok
+test_shell_quoting_and_refresh (__main__.Commands.test_shell_quoting_and_refresh) ... ok
+test_switch_freeze_and_uninstall (__main__.Commands.test_switch_freeze_and_uninstall) ... ok
+test_symlinks_in_managed_paths (__main__.Commands.test_symlinks_in_managed_paths) ... ok
+test_unmanaged_is_not_deleted (__main__.Commands.test_unmanaged_is_not_deleted) ... ok
+test_unverified_and_existing_wrong_digest (__main__.Commands.test_unverified_and_existing_wrong_digest) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 8.393s
+
+OK
+
+== cli-x64 ==
+test_bad_archive (__main__.Commands.test_bad_archive) ... ok
+test_bad_checksum_leaves_active (__main__.Commands.test_bad_checksum_leaves_active) ... ok
+test_catalog (__main__.Commands.test_catalog) ... ok
+test_dedicated_runtime_has_priority_over_bundled_python (__main__.Commands.test_dedicated_runtime_has_priority_over_bundled_python) ... ok
+test_freeze_replay_failure_keeps_selection (__main__.Commands.test_freeze_replay_failure_keeps_selection) ... ok
+test_identity (__main__.Commands.test_identity) ... ok
+test_invalid_names (__main__.Commands.test_invalid_names) ... ok
+test_invalid_project_json (__main__.Commands.test_invalid_project_json) ... ok
+test_lock_preserves_other_tools (__main__.Commands.test_lock_preserves_other_tools) ... ok
+test_mcp_readonly_by_default (__main__.Commands.test_mcp_readonly_by_default) ... ok
+test_migrate_and_doctor (__main__.Commands.test_migrate_and_doctor) ... ok
+test_native_windows_launcher_precedes_legacy_dotnet (__main__.Commands.test_native_windows_launcher_precedes_legacy_dotnet) ... ok
+test_project_and_concurrent_activation (__main__.Commands.test_project_and_concurrent_activation) ... ok
+test_shell_quoting_and_refresh (__main__.Commands.test_shell_quoting_and_refresh) ... ok
+test_switch_freeze_and_uninstall (__main__.Commands.test_switch_freeze_and_uninstall) ... ok
+test_symlinks_in_managed_paths (__main__.Commands.test_symlinks_in_managed_paths) ... ok
+test_unmanaged_is_not_deleted (__main__.Commands.test_unmanaged_is_not_deleted) ... ok
+test_unverified_and_existing_wrong_digest (__main__.Commands.test_unverified_and_existing_wrong_digest) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 8.748s
+
+OK
+
+== lint ==
+Checking dunce v1.0.5
+    Checking language-sum-manager v0.1.1 (<PROJECT>)
+    Finished `release` profile [optimized] target(s) in 14.14s
+
+== pkg-final ==
+test_keep_prior_version_checksums (__main__.Packaging.test_keep_prior_version_checksums) ... ok
+test_real_binaries (__main__.Packaging.test_real_binaries) ... ok
+test_reject_invalid_and_mismatched_binaries (__main__.Packaging.test_reject_invalid_and_mismatched_binaries) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.635s
+
+OK
+
+== headers-x86_64 ==
+target/x86_64-pc-windows-gnullvm/release/lsm.exe: PE32+ executable (console) x86-64, for MS Windows
+Machine: IMAGE_FILE_MACHINE_AMD64 (0x8664) kernel32.dll bcryptprimitives.dll api-ms-win-crt-stdio-l1-1-0.dll api-ms-win-crt-locale-l1-1-0.dll api-ms-win-crt-runtime-l1-1-0.dll api-ms-win-crt-heap-l1-1-0.dll api-ms-win-crt-private-l1-1-0.dll api-ms-win-crt-string-l1-1-0.dll ole32.dll oleaut32.dll ws2_32.dll api-ms-win-crt-math-l1-1-0.dll ntdll.dll api-ms-win-core-synch-l1-2-0.dll api-ms-win-crt-environment-l1-1-0.dll shell32.dll combase.dll cfgmgr32.dll advapi32.dll crypt32.dll api-ms-win-crt-convert-l1-1-0.dll api-ms-win-crt-filesystem-l1-1-0.dll bcrypt.dll version.dll api-ms-win-crt-utility-l1-1-0.dll
+target/x86_64-unknown-linux-gnu/release/lsm: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 2.0.0, stripped
+Shared library: [libm.so.6] Shared library: [libpthread.so.0] Shared library: [libc.so.6] Shared library: [libdl.so.2] Shared library: [ld-linux-x86-64.so.2]
+GLIBC_2.28
+
+== headers-aarch64 ==
+target/aarch64-pc-windows-gnullvm/release/lsm.exe: PE32+ executable (console) Aarch64, for MS Windows
+Machine: IMAGE_FILE_MACHINE_ARM64 (0xAA64) kernel32.dll bcryptprimitives.dll api-ms-win-crt-stdio-l1-1-0.dll api-ms-win-crt-locale-l1-1-0.dll api-ms-win-crt-runtime-l1-1-0.dll api-ms-win-crt-heap-l1-1-0.dll api-ms-win-crt-private-l1-1-0.dll api-ms-win-crt-string-l1-1-0.dll ole32.dll oleaut32.dll ws2_32.dll api-ms-win-crt-math-l1-1-0.dll ntdll.dll api-ms-win-core-synch-l1-2-0.dll api-ms-win-crt-environment-l1-1-0.dll shell32.dll combase.dll cfgmgr32.dll advapi32.dll crypt32.dll api-ms-win-crt-convert-l1-1-0.dll bcrypt.dll version.dll api-ms-win-crt-utility-l1-1-0.dll api-ms-win-crt-filesystem-l1-1-0.dll
+target/aarch64-unknown-linux-gnu/release/lsm: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, for GNU/Linux 2.0.0, stripped
+Shared library: [libm.so.6] Shared library: [libpthread.so.0] Shared library: [libc.so.6] Shared library: [libdl.so.2] Shared library: [ld-linux-aarch64.so.1]
+GLIBC_2.28
+
+== debian-amd64 ==
+LSM_START
+Linux (none) 6.12.117+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.117-1 (2026-11-12) x86_64 GNU/Linux
+Date: Wed Dec 30 01:20:48 UTC 2026
+1: lo: <LOOPBACK> mtu 65536 qdisc noop qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+2: eth0: <BROADCAST,MULTICAST> mtu 1500 qdisc noop qlen 1000
+    link/ether 52:54:00:12:34:56 brd ff:ff:ff:ff:ff:ff
+tools
+/usr/bin/awk
+/usr/bin/mktemp
+/usr/bin/sha256sum
+/usr/bin/chmod
+/usr/bin/cp
+/usr/bin/uname
++ sh /bundle/install.sh --bin-dir /tmp/bin
+lsm 0.1.1
+Installed /tmp/bin/lsm (x86_64-unknown-linux-gnu)
+For bash or zsh, run export PATH='/tmp/bin':"$PATH"
+Then run eval "$(lsm init bash)" or eval "$(lsm init zsh)"
++ sh /bundle/install.sh --bin-dir /tmp/bin
+lsm 0.1.1
+Installed /tmp/bin/lsm (x86_64-unknown-linux-gnu)
+For bash or zsh, run export PATH='/tmp/bin':"$PATH"
+Then run eval "$(lsm init bash)" or eval "$(lsm init zsh)"
++ export 'PATH=/tmp/bin:/usr/bin:/bin:/usr/sbin:/sbin'
++ lsm --version
+lsm 0.1.1
++ lsm --version
++ test 'lsm 0.1.1' '=' 'lsm 0.1.1'
++ lsm plugins
++ tail -1
++ test '83 plugins' '=' '83 plugins'
++ lsm search rustup --range 0,0
+VERSION                  DOWNLOAD
+latest                   https://static.rust-lang.org/rustup/dist/x86_64-unknown-linux-gnu/rustup-init
++ lsm env bash
+export LSM_KEYS=''
+export PATH='/tmp/bin:/usr/bin:/bin:/usr/sbin:/sbin'
++ lsm doctor --json
+{
+  "checks": [
+    {
+      "check": "PATH",
+      "status": "OK",
+      "detail": "/tmp/bin/lsm"
+    },
+    {
+      "check": "home",
+      "status": "OK",
+      "detail": "/tmp/lsm"
+    },
+    {
+      "check": "plugins",
+      "status": "OK",
+      "detail": "83"
+    },
+    {
+      "check": "shell",
+      "status": "WARN",
+      "detail": "lsm init bash"
+    },
+    {
+      "check": "installed",
+      "status": "OK",
+      "detail": "0"
+    }
+  ],
+  "warnings": 1
+}
++ test upx '=' dlang
++ tool=upx
++ test upx '=' dlang
++ lsm use upx
+warning: HTTP 403 Forbidden from api.github.com/repos/upx/upx/releases. Checking recent releases on github.com
+selected upx@5.3.1
++ lsm local upx -c
++ v=5.3.1
++ test -n 5.3.1
++ lsm exec -- sh -c 'command -v "$1"' _ upx
++ exe=/tmp/lsm/installed/upx/5.3.1/payload/upx-5.3.1-amd64_linux/upx
++ echo 'managed /tmp/lsm/installed/upx/5.3.1/payload/upx-5.3.1-amd64_linux/upx'
+managed /tmp/lsm/installed/upx/5.3.1/payload/upx-5.3.1-amd64_linux/upx
++ lsm exec -- upx --version
+upx 5.3.1
+NRV data compression library 0.84
+UCL data compression library 1.03
+zlib data compression library 1.3.1.1-motley
+LZMA SDK version 4.43
+Copyright (C) 1996-2026 Markus Franz Xaver Johannes Oberhumer
+Copyright (C) 1996-2026 Laszlo Molnar
+Copyright (C) 2000-2026 John F. Reiser
+Copyright (C) 1995-2024 Jean-loup Gailly and Mark Adler
+Copyright (C) 1999-2006 Igor Pavlov
+UPX comes with ABSOLUTELY NO WARRANTY; for details type 'upx -L'.
++ lsm local upx --json
+[
+  {
+    "id": "upx",
+    "version": "5.3.1",
+    "source": "https://github.com/upx/upx/releases/download/v5.3.1/upx-5.3.1-amd64_linux.tar.xz",
+    "sha256": "a559745c9de96101f77cab4a71c396556181b748fcade73e51cc5a6268dcecad",
+    "pixi": false,
+    "verified": true,
+    "platform": "x86_64-unknown-linux-gnu"
+  }
+]
++ lsm freeze upx.txt
+saved upx.txt
++ cat upx.txt
+upx@5.3.1
++ lsm use -f upx.txt
+selected upx@5.3.1
++ lsm local upx -c
++ test 5.3.1 '=' 5.3.1
++ lsm uninstall upx@all
+removed upx@5.3.1
++ test '!' -e /tmp/lsm/installed/upx/5.3.1/payload/upx-5.3.1-amd64_linux/upx
++ test dlang '=' dlang
++ uname -m
++ test x86_64 '!=' x86_64
++ tool=upx
++ test dlang '=' dlang
++ tool=dmd
++ lsm use dlang
+warning: dlang@2.114.0 has no verified publisher SHA-256
+selected dlang@2.114.0
++ lsm local dlang -c
++ v=2.114.0
++ test -n 2.114.0
++ lsm exec -- sh -c 'command -v "$1"' _ dmd
++ exe=/tmp/lsm/installed/dlang/2.114.0/payload/dmd2/linux/bin64/dmd
++ echo 'managed /tmp/lsm/installed/dlang/2.114.0/payload/dmd2/linux/bin64/dmd'
+managed /tmp/lsm/installed/dlang/2.114.0/payload/dmd2/linux/bin64/dmd
++ lsm exec -- dmd --version
+DMD64 D Compiler v2.114.0
+Copyright (C) 1999-2026 by The D Language Foundation, All Rights Reserved written by Walter Bright
++ lsm local dlang --json
+[
+  {
+    "id": "dlang",
+    "version": "2.114.0",
+    "source": "https://downloads.dlang.org/releases/2.x/2.114.0/dmd.2.114.0.linux.tar.xz",
+    "sha256": "9bf481ccf099e56d2acbde45fdcab8bcad86d7e134ad1fd1faa8e00b807e13e9",
+    "pixi": false,
+    "verified": false,
+    "platform": "x86_64-unknown-linux-gnu"
+  }
+]
++ lsm freeze dlang.txt
+saved dlang.txt
++ cat dlang.txt
+dlang@2.114.0
++ lsm use -f dlang.txt
+selected dlang@2.114.0
++ lsm local dlang -c
++ test 2.114.0 '=' 2.114.0
++ lsm uninstall dlang@all
+removed dlang@2.114.0
++ test '!' -e /tmp/lsm/installed/dlang/2.114.0/payload/dmd2/linux/bin64/dmd
++ echo bad
++ sh /bundle/install.sh --bin-dir /tmp/bad
+SHA-256 verification failed
++ test '!' -f /tmp/bad/lsm
++ set +x
+LSM_PASS
+LSM_DONE 0
+[   23.208490] reboot: Power down
+
+== debian-arm64 ==
+LSM_START
+Linux (none) 6.12.117+deb13-arm64 #1 SMP Debian 6.12.117-1 (2026-11-12) aarch64 GNU/Linux
+Date: Wed Dec 30 01:20:47 UTC 2026
+1: lo: <LOOPBACK> mtu 65536 qdisc noop qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+2: eth0: <BROADCAST,MULTICAST> mtu 1500 qdisc noop qlen 1000
+    link/ether 52:54:00:12:34:56 brd ff:ff:ff:ff:ff:ff
+tools
+/usr/bin/awk
+/usr/bin/mktemp
+/usr/bin/sha256sum
+/usr/bin/chmod
+/usr/bin/cp
+/usr/bin/uname
++ sh /bundle/install.sh --bin-dir /tmp/bin
+lsm 0.1.1
+Installed /tmp/bin/lsm (aarch64-unknown-linux-gnu)
+For bash or zsh, run export PATH='/tmp/bin':"$PATH"
+Then run eval "$(lsm init bash)" or eval "$(lsm init zsh)"
++ sh /bundle/install.sh --bin-dir /tmp/bin
+lsm 0.1.1
+Installed /tmp/bin/lsm (aarch64-unknown-linux-gnu)
+For bash or zsh, run export PATH='/tmp/bin':"$PATH"
+Then run eval "$(lsm init bash)" or eval "$(lsm init zsh)"
++ export 'PATH=/tmp/bin:/usr/bin:/bin:/usr/sbin:/sbin'
++ lsm --version
+lsm 0.1.1
++ lsm --version
++ test 'lsm 0.1.1' '=' 'lsm 0.1.1'
++ lsm plugins
++ tail -1
++ test '83 plugins' '=' '83 plugins'
++ lsm search rustup --range 0,0
+VERSION                  DOWNLOAD
+latest                   https://static.rust-lang.org/rustup/dist/aarch64-unknown-linux-gnu/rustup-init
++ lsm env bash
+export LSM_KEYS=''
+export PATH='/tmp/bin:/usr/bin:/bin:/usr/sbin:/sbin'
++ lsm doctor --json
+{
+  "checks": [
+    {
+      "check": "PATH",
+      "status": "OK",
+      "detail": "/tmp/bin/lsm"
+    },
+    {
+      "check": "home",
+      "status": "OK",
+      "detail": "/tmp/lsm"
+    },
+    {
+      "check": "plugins",
+      "status": "OK",
+      "detail": "83"
+    },
+    {
+      "check": "shell",
+      "status": "WARN",
+      "detail": "lsm init bash"
+    },
+    {
+      "check": "installed",
+      "status": "OK",
+      "detail": "0"
+    }
+  ],
+  "warnings": 1
+}
++ test upx '=' dlang
++ tool=upx
++ test upx '=' dlang
++ lsm use upx
+warning: HTTP 403 Forbidden from api.github.com/repos/upx/upx/releases. Checking recent releases on github.com
+selected upx@5.3.1
++ lsm local upx -c
++ v=5.3.1
++ test -n 5.3.1
++ lsm exec -- sh -c 'command -v "$1"' _ upx
++ exe=/tmp/lsm/installed/upx/5.3.1/payload/upx-5.3.1-arm64_linux/upx
++ echo 'managed /tmp/lsm/installed/upx/5.3.1/payload/upx-5.3.1-arm64_linux/upx'
+managed /tmp/lsm/installed/upx/5.3.1/payload/upx-5.3.1-arm64_linux/upx
++ lsm exec -- upx --version
+upx 5.3.1
+NRV data compression library 0.84
+UCL data compression library 1.03
+zlib data compression library 1.3.1.1-motley
+LZMA SDK version 4.43
+Copyright (C) 1996-2026 Markus Franz Xaver Johannes Oberhumer
+Copyright (C) 1996-2026 Laszlo Molnar
+Copyright (C) 2000-2026 John F. Reiser
+Copyright (C) 1995-2024 Jean-loup Gailly and Mark Adler
+Copyright (C) 1999-2006 Igor Pavlov
+UPX comes with ABSOLUTELY NO WARRANTY; for details type 'upx -L'.
++ lsm local upx --json
+[
+  {
+    "id": "upx",
+    "version": "5.3.1",
+    "source": "https://github.com/upx/upx/releases/download/v5.3.1/upx-5.3.1-arm64_linux.tar.xz",
+    "sha256": "e227cff8f0458b9754c9fa8747d094237b34be0ad5466d6fc89d7cee542963a8",
+    "pixi": false,
+    "verified": true,
+    "platform": "aarch64-unknown-linux-gnu"
+  }
+]
++ lsm freeze upx.txt
+saved upx.txt
++ cat upx.txt
+upx@5.3.1
++ lsm use -f upx.txt
+selected upx@5.3.1
++ lsm local upx -c
++ test 5.3.1 '=' 5.3.1
++ lsm uninstall upx@all
+removed upx@5.3.1
++ test '!' -e /tmp/lsm/installed/upx/5.3.1/payload/upx-5.3.1-arm64_linux/upx
++ test dlang '=' dlang
++ uname -m
++ test aarch64 '!=' x86_64
++ continue
++ echo bad
++ sh /bundle/install.sh --bin-dir /tmp/bad
+SHA-256 verification failed
++ test '!' -f /tmp/bad/lsm
++ set +x
+LSM_PASS
+LSM_DONE 0
+[   12.011053] reboot: Power down
+
+== wine-final ==
+lsm 0.1.1
+83 plugins
+[
+  {
+    "id": "cygwin",
+    "version": "latest",
+    "source": "https://cygwin.com/setup-x86_64.exe",
+    "sha256": "9d31ffc08b14eaaf5ddf15799a934f6bc1be3d87ed986736cb1980c508ed9502",
+    "pixi": false,
+    "verified": false,
+    "platform": "x86_64-pc-windows-msvc"
+  },
+  {
+    "id": "git-win",
+    "version": "2.56.1.windows.2",
+    "source": "https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/PortableGit-2.56.1.2-64-bit.7z.exe",
+    "sha256": "61c3b2828a05e801c8b0f70abfd6df3d8af8c25dfd117d96aadb28f6f326f391",
+    "pixi": false,
+    "verified": true,
+    "platform": "x86_64-pc-windows-msvc"
+  },
+  {
+    "id": "gsudo",
+    "version": "2.6.1",
+    "source": "https://github.com/gerardog/gsudo/releases/download/v2.6.1/gsudo.portable.zip",
+    "sha256": "21130bf178d7b9891207f00bff56f05b6b363ce9cec7b2d084e45fb12ee51f44",
+    "pixi": false,
+    "verified": true,
+    "platform": "x86_64-pc-windows-msvc"
+  },
+  {
+    "id": "msys2",
+    "version": "latest",
+    "source": "https://github.com/msys2/msys2-installer/releases/download/nightly-x86_64/msys2-x86_64-latest.exe",
+    "sha256": "3efa70208d7e2bb1f78727b8ee50bd860167abf0ee4cc5f680ff46e6bc619065",
+    "pixi": false,
+    "verified": false,
+    "platform": "x86_64-pc-windows-msvc"
+  }
+]
+{
+  "LSM_KEYS": "",
+  "PATH": "C:\\lsm\\installed\\gsudo\\2.6.1\\payload\\x64;C:\\lsm\\installed\\gsudo\\2.6.1\\payload\\net46-AnyCpu;C:\\lsm\\installed\\gsudo\\2.6.1\\payload;C:\\lsm\\installed\\cygwin\\latest\\payload;C:\\lsm\\installed\\git-win\\2.56.1.windows.2\\payload\\runtime\\bin;C:\\lsm\\installed\\git-win\\2.56.1.windows.2\\payload\\runtime\\cmd;C:\\lsm\\installed\\git-win\\2.56.1.windows.2\\payload\\runtime\\usr/bin;C:\\lsm\\installed\\git-win\\2.56.1.windows.2\\payload\\runtime\\mingw64/bin;C:\\lsm\\installed\\git-win\\2.56.1.windows.2\\payload\\runtime;C:\\lsm\\installed\\msys2\\latest\\payload;C:\\windows\\system32;C:\\windows;C:\\windows\\system32\\wbem;C:\\windows\\system32\\WindowsPowershell\\v1.0"
+}
+exec -- gsudo --version
+gsudo v2.6.1 (Branch.tags-v2.6.1.Sha.b7376285a6bb7b180f8a28b42797b0ab5c22dd34)
+Copyright(c) 2019-2022 Gerardo Grignoli and GitHub contributors
+exit 0
+exec -- git --version
+git version 2.56.1.windows.2
+exit 0
+exec -- setup-x86_64 --help
+Cygwin setup 2.941
+
+Command Line Options:
+
+exit 0
+exec -- msys2-installer --help
+Usage: msys2-installer [options] command <args> <key=value>
+
+Qt Installer Framework supports both GUI and headless mode. The installation operations can be invoked with the following commands and options. Note that the options marked with "CLI" are available in the headless mode only.
+
+exit 0
+WINE_PASS
+
+== powershell-test-setup.log ==
+PowerShell 7.7.1 OS Windows_NT CPU AMD64
+PASS reject Expected a distribution
+PASS reject Invalid SHA256SUMS
+PASS reject SHA-256 mismatch
+PASS reject absolute
+PASS reject absolute
+PASS invalid input did not install
+PASS installed executable in path with spaces
+PASS installed digest
+PASS version lsm 0.1.1
+PASS idempotent install
+PASS reject Use -Force
+PASS existing executable unchanged
+PASS force replaces executable
+PASS NoPath
+PASS no leftover staging file
+PASS profile is isolated
+PASS profile marker unique
+PASS literal path apostrophe escaped
+PASS PowerShell init and lsm function
+ALL PASSED
+
+== powershell-test-integrity.log ==
+PowerShell 7.7.1 OS Windows_NT CPU AMD64
+PASS bundle refused altered copy and cleaned stage
+PASS bundle verified intact copy
+PASS source-with-stub-cargo refused altered copy and cleaned stage
+PASS source-with-stub-cargo verified intact copy
+ALL PASSED

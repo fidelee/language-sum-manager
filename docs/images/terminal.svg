@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="674" viewBox="0 0 1600 674" role="img" aria-labelledby="title">
+  <title id="title">Node.js 在 shop 项目中使用 20.19.0，离开后恢复为 22.14.0</title>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y2="1"><stop stop-color="#152845"/><stop offset="1" stop-color="#0e1b32"/></linearGradient>
+    <style>
+      text {font-family: Menlo, Consolas, monospace; font-size: 31px; fill: #e5efff}
+      .label {font-family: "PingFang SC","Heiti SC",sans-serif; font-size: 27px; font-weight: 500; fill: #bfd1ef}
+      .path {fill: #91bcff} .a {fill: #7deace} .b {fill: #ffcf85} .dim {fill: #92a9c9}
+    </style>
+  </defs>
+  <rect width="1600" height="674" rx="28" fill="url(#bg)"/>
+  <rect x="40" y="40" width="910" height="594" rx="21" fill="#0a1425" stroke="#354a68" stroke-width="2"/>
+  <path d="M41 111h908" stroke="#2b405c" stroke-width="2"/>
+  <circle cx="84" cy="76" r="10" fill="#ff857f"/><circle cx="117" cy="76" r="10" fill="#f7cd81"/><circle cx="150" cy="76" r="10" fill="#68d2b8"/>
+  <text x="493" y="85" text-anchor="middle" class="dim" style="font-size:24px">lsm  /  zsh</text>
+  <text x="82" y="173"><tspan class="a">❯ </tspan>lsm use node@22.14.0</text>
+  <text x="119" y="220" class="a">selected node@22.14.0</text>
+  <text x="82" y="294"><tspan class="a">❯ </tspan>cd <tspan class="path">shop</tspan></text>
+  <text x="82" y="342"><tspan class="b">❯ </tspan>lsm use -l node@20.19.0</text>
+  <text x="119" y="389" class="dim">selected node@20.19.0</text>
+  <text x="82" y="437"><tspan class="b">❯ </tspan>lsm exec -- node -v</text>
+  <text x="119" y="484" class="b">v20.19.0</text>
+  <text x="82" y="557"><tspan class="a">❯ </tspan>cd .. &amp;&amp; lsm exec -- node -v</text>
+  <text x="119" y="604" class="a">v22.14.0</text>
+  <path d="M1043 116v436" fill="none" stroke="#406188" stroke-width="3" stroke-dasharray="5 8"/>
+  <g fill="#13233f" stroke-width="5">
+    <circle cx="1043" cy="115" r="11" stroke="#7deace"/>
+    <circle cx="1043" cy="260" r="11" stroke="#ffcf85"/>
+    <circle cx="1043" cy="550" r="11" stroke="#7deace"/>
+  </g>
+  <text x="1085" y="123" class="label">用户默认版本</text>
+  <text x="1084" y="186" class="a" style="font-size:41px;font-weight:bold">Node 22.14.0</text>
+  <text x="1085" y="269" class="label">进入 shop 项目</text>
+  <text x="1084" y="332" class="b" style="font-size:41px;font-weight:bold">Node 20.19.0</text>
+  <rect x="1083" y="370" width="455" height="120" rx="15" fill="#192f4e" stroke="#3b5277"/>
+  <text x="1107" y="412" class="path" style="font-size:25px">shop/.lsm.lock</text>
+  <text x="1107" y="458" style="font-size:28px">{ "node": <tspan class="b">"20.19.0"</tspan> }</text>
+  <text x="1085" y="559" class="label">离开项目，恢复默认版本</text>
+  <text x="1084" y="618" class="a" style="font-size:41px;font-weight:bold">Node 22.14.0</text>
+</svg>

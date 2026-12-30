@@ -1,0 +1,80 @@
+# lsm 验证记录
+
+## 0.1.2 · 交互菜单与本地构建
+
+2026-12-30 在 Apple Silicon Mac 上本地编译六个目标。用 Rust 1.101.0 执行 `cargo test --release --locked`，16 项通过。`cargo clippy --release --locked --all-targets -- -D warnings` 通过。发布前逐一核对二进制格式、架构与摘要。
+
+| 目标 | 本次验证内容 |
+| --- | --- |
+| macOS ARM64 | 原生执行 18 项 CLI 和 14 项伪终端回归。另在隔离目录中通过菜单查询官方 Node.js 版本列表，得到 290 条本机可用记录，选中 `22.14.0` 按 `i`，下载并校验后运行 `lsm exec -- node --version` 得到 `v22.14.0` |
+| macOS x64 | Rosetta 运行同一套 18 项 CLI 和 14 项伪终端回归，均通过 |
+| Linux x64、ARM64 | 两个目标分别在本地 QEMU 启动的 Debian 13 中离线运行，核对二进制摘要、带空格路径安装、83 项目录、重定向、`exec`。通过串口终端输入 `rustup`、回车、右方向键，进入版本页，按 `Esc` 退出后确认终端属性还原。两目标最高 glibc 符号版本均为 2.28 |
+| Windows x64 | Wine 11.0 下启动 `lsm.exe`，核对版本号、`plugins` 和无参数重定向的 83 项输出。未验证原生控制台按键 |
+| Windows ARM64 | 静态核对 PE 架构、导入表与 SHA-256，未运行 |
+
+`tests/tui.py` 通过本机回环服务提供测试插件。回归覆盖连续回车不安装、空结果、窄屏、粘贴、翻页、刷新时保留选择、项目锁损坏时浏览、校验失败、用户默认版本、项目锁和临时子终端。`r` 刷新后，即使上游插入更新版本，也会优先保留原来选中的版本号。
+
+本轮没有重新实装所有 83 项。以下插件实装和旧版平台数据保留各自版本的验证范围。
+
+# 0.1.1 验证记录
+
+2026-12-30 在 Apple Silicon Mac 本地构建。macOS Intel 通过 Rosetta 运行，Linux 使用本地 QEMU 启动 Debian 内核，Windows x64 使用 Wine 11.0。未在原生 Windows、Intel Mac 实机或远程 CI 上执行。
+
+## 71 个新增实装样本
+
+[逐项记录](install-results.json)覆盖本轮的 71 个插件。每个插件至少选一个有上游发行包的平台。65 项在 macOS ARM64 上测试，2 项在 Linux x64 上测试，4 项在 Windows x64 兼容环境测试。另在 Linux ARM64 复测 UPX。加上上一轮的 12 项，83 个插件都有实装记录。平台与插件没有逐一做全组合测试。
+
+| 检查范围 | 数量 | 结果 |
+| --- | ---: | --- |
+| `cli-smoke` | 68 | 安装后从受管路径运行版本、帮助或运行时探针，退出码为 0 |
+| `installer-help` | 2 | Cygwin 和 MSYS2 官方安装器已实际下载、选中，运行 `--help` 成功，未部署完整子系统 |
+| `partial-setup` | 1 | PortableGit 2.56.1.windows.2 完成解压。Wine/Rosetta 的 Bash 安装后子进程挂起，中止该子进程后 `lsm exec -- git --version` 成功。不能据此认定 Git Bash 初始化完整 |
+
+实装从 0.1.0 开始，修复相关项使用 0.1.1 复测。记录中的 `lsm` 标明取证版本，箭头表示用旧版安装后在新版启动。`verified` 表示已校验发布摘要或 conda-forge 依赖摘要。没有上游摘要时仍可记录本次下载的哈希。14 项样本缺少可验证的发布者 SHA-256，严格模式 `--require-checksum` 会拒绝这类下载。输出为截取的片段，临时目录已替换为占位符。未测试全部语言的编译流程、图形界面、数据库服务或 Windows 提权功能。
+
+- Flutter 3.50.4 直连首次超过旧测试的 720 秒上限。本地保存已下载的前段，分段下载其余字节，拼成 2,148,132,969 字节的原版 ZIP。与官方索引中的 SHA-256 匹配，再经只提供该文件的回环缓存执行实装。`flutter --version --no-version-check` 返回 3.50.4 和 Dart 3.14.4，卸载成功。未完整复测慢速直连。新版把 SDK 下载时限延长至 3600 秒。
+- PyPy 原 conda 依赖无法求解，改用官方版本索引和校验表。8.1.1 安装通过。Garnet 2.2.15 使用 .NET SDK 10.0.405，单独的 .NET 11 不能代替所需的运行时。Java 组为 Gradle、Scala 和 Coursier 设置独立缓存。V 和 v-analyzer 需要按用户编号命名的临时目录。
+- Crystal 1.22.3 的 macOS 包中，若干软链接目标的首字符被归档根名替换。对已确认的格式恢复目标后继续做边界和存在性检查。V 0.5.3 的 TCC 目录中跳过一个构建机绝对链接和三个目标不存在的 libtool 辅助链接，未测试所有 TCC 编译选项。其他越界和断链仍会导致安装失败。
+- 修正 macOS VS Code 从 `Contents` 查找启动脚本的路径，让 gsudo 优先使用架构匹配的程序。Windows 解压时复制的符号链接目标也计入 12 GiB 上限。两个安装脚本均在执行前复核临时文件。Windows 额外修正盘符相对路径和已有文件替换。
+
+## 六个平台与回归
+
+[命令输出及二进制 SHA-256](platform-tests.txt)包含 QEMU 串口、Wine、Windows PowerShell、测试和文件头记录。下表按实测边界列出。
+
+| 构建 | 验证 |
+| --- | --- |
+| macOS ARM64 | 原生运行，18 项 CLI 回归。源码安装器连续安装两次，仅写入一个临时 zsh 设置块 |
+| macOS x64 | Rosetta 运行，18 项 CLI 回归 |
+| Linux x64 | QEMU Debian，安装器重复执行、83 项目录、UPX 5.3.1 和 DMD 2.114.0 的安装、启动、冻结、恢复、卸载、拒绝被修改的安装文件 |
+| Linux ARM64 | QEMU Debian，同样的安装器和 UPX 流程。Linux 两个二进制的最高 glibc 符号版本是 2.28。最小系统没有加载 shell 钩子，doctor 给出一项提醒 |
+| Windows x64 | Wine 下实跑 Windows 版程序及四个插件入口。PowerShell 7.7.1 通过 19 项安装和 4 项完整性检查，后者的源码构建分支模拟 Cargo 输出。7.4.13 另跑过 15 项安装回归 |
+| Windows ARM64 | 静态检查 PE32+、ARM64 机器类型、导入表和包内摘要。未启动程序或执行安装脚本 |
+
+Rust 1.101.0，锁定 Cargo 依赖。Mac 使用 Apple 工具链，Linux 使用 cargo-zigbuild，Windows 使用 LLVM-MinGW。Windows 文件名标记实际编译目标 `gnullvm`，插件查询及存储清单使用 `msvc` 表示默认上游 SDK 平台。未在本次发布中进行 Windows 代码签名或 Apple 公证。
+
+- `cargo fmt --check`、`cargo clippy --release --locked --all-targets -- -D warnings` 和 14 项 Rust 测试通过，其中一个用例逐个验证 83 项适配器。打包脚本的 3 项测试通过，6 个真实文件都匹配，30 个错误搭配被拒绝。
+- [依赖审计](dependencies.json)使用 cargo-audit 0.23.0 和 [RustSec 快照](https://github.com/RustSec/advisory-db/tree/55fbfd28e673c42dbf029e5ad0271f8b8c68d22f)，511 项依赖无已知漏洞命中。astral-tokio-tar、chrono、humantime 有停止维护提示。审计结果不能排除未知漏洞或第三方软件本身的风险。
+- [上游查询样本](plugin-checks.json)来自先前实际查询及本轮 PyPy 更新。它记录特定时点的候选 URL，实际安装时上游版本、GitHub 限流回退以及 conda 依赖求解结果可能改变。`tests/check_sources.py --fresh --links` 可重新检查。工作区 EVL 未提供适用的 Rust 非豁免证据适配器，结果来自实际构建及独立测试。
+
+## 0.1.0 已有的 12 项实装
+
+上一轮的[命令输出](test-results.txt)单独保留。本轮没有将这些样本重复计入 71 项。
+| 插件 | 在 Mac ARM64 验证的结果 |
+| --- | --- |
+| fzf | 0.60.3 和 0.61.1 之间切换，按发布的校验文件验证 |
+| python | 3.12.9 和 3.12.10，独立 conda 前缀，导入 ssl 并检查实际解释器路径 |
+| node | 22.14.0，验证官方 SHASUMS256 清单 |
+| lua | 5.4.7，通过 Rattler 选取依赖并安装 |
+| rustup | `rustup-init --version` 返回 1.29.4，未用它修改用户的 Rust 环境 |
+| bun | 1.5.0 |
+| zig | 0.17.1 |
+| ninja | 1.13.2 |
+| fd | 10.5.2 |
+| github-cli | `gh --version` 返回 2.108.0 |
+| clojure | 1.12.8.1691，`clojure -Sdescribe` 能定位到安装目录与配置文件 |
+| miniconda | 校验安装器的 SHA-256，`lsm setup miniconda` 完成后 `conda --version` 返回 26.10.0 |
+
+## 兼容范围
+
+- 对照 [VMR v0.8.7](https://github.com/gvcgo/version-manager/tree/v0.8.7)，lsm 使用 Rust 内置适配器和 JSON 扩展。暂未兼容任意 Lua 安装钩子、VMR 配置与锁文件，也没有将 Windows 版本切换写入系统注册表。`plugins -u` 用于清理元数据缓存。内置插件逻辑随 lsm 版本更新。
+- GitHub 公开页回退可能只列出近期版本。`migrate --system` 不执行系统上发现的程序，因此导出 `@latest` 而非检测到的精确版本。PowerShell 切换目录后需执行 `lsm cdhook`。Fish 只检查了脚本生成，未在 Fish 终端运行。指定架构不受上游支持时会明确报错。

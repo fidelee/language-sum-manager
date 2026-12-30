@@ -1,0 +1,832 @@
+[
+  {
+    "id": "agg",
+    "name": "asciinema agg（终端录像转 GIF）",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "1.9.0",
+    "url": "https://github.com/asciinema/agg/releases/download/v1.9.0/agg-aarch64-apple-darwin",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "asciinema",
+    "name": "asciinema（终端录制）",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "0.4.0",
+    "url": "https://github.com/gvcgo/asciinema/releases/download/v0.4.0/acast_darwin-arm64.zip",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "bazel",
+    "name": "Bazel",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "9.4.0",
+    "url": "https://github.com/bazelbuild/bazel/releases/download/9.4.0/bazel-9.4.0-darwin-arm64",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "bun",
+    "name": "Bun（JavaScript / TypeScript）",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "1.5.0",
+    "url": "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-darwin-aarch64.zip",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "cangjie",
+    "name": "仓颉 Cangjie SDK",
+    "source": "builtin",
+    "platform": "macos-arm64",
+    "version": "1.3.0-alpha.20261220001009",
+    "url": "https://gitcode.com/Cangjie/nightly_build/releases/download/1.3.0-alpha.20261220001009/cangjie-sdk-mac-aarch64-1.3.0-alpha.20261220001009.tar.gz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "clang",
+    "name": "Clang（C / C++）",
+    "source": "pixi",
+    "platform": "macos-arm64",
+    "version": "23.1.7",
+    "url": "https://conda.anaconda.org/conda-forge/osx-arm64/clang-23.1.7-default_cfg_h1bc2699_0.conda",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "clojure",
+    "name": "Clojure CLI",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "1.12.8.1691",
+    "url": "https://github.com/clojure/brew-install/releases/download/1.12.8.1691/clojure-tools-1.12.8.1691.tar.gz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "cmake",
+    "name": "CMake",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "4.5.2",
+    "url": "https://github.com/Kitware/CMake/releases/download/v4.5.2/cmake-4.5.2-macos-universal.tar.gz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "codon",
+    "name": "Codon（Python 编译器）",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "0.20.9",
+    "url": "https://github.com/exaloop/codon/releases/download/v0.20.9/codon-darwin-arm64.tar.gz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "coursier",
+    "name": "Coursier（JVM 依赖管理）",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "2.1.27",
+    "url": "https://github.com/coursier/coursier/releases/download/v2.1.27/cs-aarch64-apple-darwin-sdk.zip",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "crystal",
+    "name": "Crystal",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "1.22.3",
+    "url": "https://github.com/crystal-lang/crystal/releases/download/1.22.3/crystal-1.22.3-1-darwin-universal.tar.gz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "cygwin",
+    "name": "Cygwin 安装器",
+    "source": "static",
+    "platform": "windows-x64",
+    "version": "latest",
+    "url": "https://cygwin.com/setup-x86_64.exe",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "deno",
+    "name": "Deno（JavaScript / TypeScript）",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "2.9.10",
+    "url": "https://github.com/denoland/deno/releases/download/v2.9.10/deno-aarch64-apple-darwin.zip",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "dlang",
+    "name": "D 语言工具链",
+    "source": "builtin",
+    "platform": "linux-x64",
+    "version": "2.114.0",
+    "url": "https://downloads.dlang.org/releases/2.x/2.114.0/dmd.2.114.0.linux.tar.xz",
+    "method": "GET bytes=0-16",
+    "http_status": 206
+  },
+  {
+    "id": "dotnet",
+    "name": ".NET SDK",
+    "source": "builtin",
+    "platform": "macos-arm64",
+    "version": "11.0.101",
+    "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/11.0.101/dotnet-sdk-11.0.101-osx-arm64.tar.gz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "elixir",
+    "name": "Elixir",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "1.21-latest",
+    "url": "https://github.com/elixir-lang/elixir/releases/download/v1.21-latest/elixir-otp-29.zip",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "erlang",
+    "name": "Erlang/OTP",
+    "source": "pixi",
+    "platform": "macos-arm64",
+    "version": "29.2.1",
+    "url": "https://conda.anaconda.org/conda-forge/osx-arm64/erlang-29.2.1-pl5321hbd5251e_0.conda",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "fd",
+    "name": "fd（文件查找）",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "10.5.2",
+    "url": "https://github.com/sharkdp/fd/releases/download/v10.5.2/fd-v10.5.2-aarch64-apple-darwin.tar.gz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "ffmpeg",
+    "name": "FFmpeg",
+    "source": "pixi",
+    "platform": "macos-arm64",
+    "version": "9.1.0",
+    "url": "https://conda.anaconda.org/conda-forge/osx-arm64/ffmpeg-9.1.0-gpl_h3900d2c_100.conda",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "flutter",
+    "name": "Flutter SDK",
+    "source": "builtin",
+    "platform": "macos-arm64",
+    "version": "3.50.4",
+    "url": "https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/flutter_macos_arm64_3.50.4-stable.zip",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "fzf",
+    "name": "fzf（模糊查找）",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "0.77.0",
+    "url": "https://github.com/junegunn/fzf/releases/download/v0.77.0/fzf-0.77.0-darwin_arm64.tar.gz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "garnet",
+    "name": "Microsoft Garnet",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "2.2.15",
+    "url": "https://github.com/microsoft/garnet/releases/download/v2.2.15/osx-arm64-based.tar.xz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "gcc",
+    "name": "GCC（GNU C 编译器）",
+    "source": "pixi",
+    "platform": "macos-arm64",
+    "version": "16.2.0",
+    "url": "https://conda.anaconda.org/conda-forge/osx-arm64/gcc-16.2.0-h45f3023_4.conda",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "git-win",
+    "name": "Git for Windows（PortableGit）",
+    "source": "github",
+    "platform": "windows-x64",
+    "version": "2.56.1.windows.2",
+    "url": "https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/PortableGit-2.56.1.2-64-bit.7z.exe",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "github-cli",
+    "name": "GitHub CLI（gh）",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "2.108.0",
+    "url": "https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_macOS_arm64.zip",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "gleam",
+    "name": "Gleam",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "1.19.2",
+    "url": "https://github.com/gleam-lang/gleam/releases/download/v1.19.2/gleam-v1.19.2-aarch64-apple-darwin.tar.gz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "go",
+    "name": "Go",
+    "source": "builtin",
+    "platform": "macos-arm64",
+    "version": "1.27.5",
+    "url": "https://go.dev/dl/go1.27.5.darwin-arm64.tar.gz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "goplus",
+    "name": "Go+",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "1.8.0",
+    "url": "https://github.com/goplus/xgo/releases/download/v1.8.0/xgo1.8.0.darwin-arm64.tar.gz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "gradle",
+    "name": "Gradle",
+    "source": "builtin",
+    "platform": "macos-arm64",
+    "version": "9.9.4",
+    "url": "https://services.gradle.org/distributions/gradle-9.9.4-bin.zip",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "groovy",
+    "name": "Apache Groovy",
+    "source": "builtin",
+    "platform": "macos-arm64",
+    "version": "6.0.2",
+    "url": "https://archive.apache.org/dist/groovy/6.0.2/distribution/apache-groovy-binary-6.0.2.zip",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "gsudo",
+    "name": "gsudo",
+    "source": "github",
+    "platform": "windows-x64",
+    "version": "2.6.1",
+    "url": "https://github.com/gerardog/gsudo/releases/download/v2.6.1/gsudo.portable.zip",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "gxx",
+    "name": "G++（GNU C++ 编译器）",
+    "source": "pixi",
+    "platform": "macos-arm64",
+    "version": "16.2.0",
+    "url": "https://conda.anaconda.org/conda-forge/osx-arm64/gxx-16.2.0-h500d687_4.conda",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "jdk",
+    "name": "Java JDK（BellSoft Liberica JDK / NIK）",
+    "source": "builtin",
+    "platform": "macos-arm64",
+    "version": "27.0.1.1+5",
+    "url": "https://github.com/bell-sw/Liberica/releases/download/27.0.1.1+5/bellsoft-jdk27.0.1.1+5-macos-aarch64.tar.gz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "julia",
+    "name": "Julia",
+    "source": "builtin",
+    "platform": "macos-arm64",
+    "version": "1.13.6",
+    "url": "https://julialang-s3.julialang.org/bin/mac/aarch64/1.13/julia-1.13.6-macaarch64.tar.gz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "kotlin",
+    "name": "Kotlin 编译器与 Kotlin/Native",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "2.5.0",
+    "url": "https://github.com/JetBrains/kotlin/releases/download/v2.5.0/kotlin-compiler-2.5.0.zip",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "kubectl",
+    "name": "kubectl（Kubernetes CLI）",
+    "source": "builtin",
+    "platform": "macos-arm64",
+    "version": "1.38.0",
+    "url": "https://dl.k8s.io/release/v1.38.0/bin/darwin/arm64/kubectl",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "lazydocker",
+    "name": "Lazydocker",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "0.25.2",
+    "url": "https://github.com/jesseduffield/lazydocker/releases/download/v0.25.2/lazydocker_0.25.2_Darwin_arm64.tar.gz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "lazygit",
+    "name": "Lazygit",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "0.69.0",
+    "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.69.0/lazygit_0.69.0_darwin_arm64.tar.gz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "lfortran",
+    "name": "LFortran（Fortran 编译器）",
+    "source": "pixi",
+    "platform": "macos-arm64",
+    "version": "0.71.0",
+    "url": "https://conda.anaconda.org/conda-forge/osx-arm64/lfortran-0.71.0-h4af6a69_0.conda",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "llvm-mingw",
+    "name": "LLVM-MinGW",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "20261215",
+    "url": "https://github.com/mstorsjo/llvm-mingw/releases/download/20261215/llvm-mingw-20261215-ucrt-macos-universal.tar.xz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "lua",
+    "name": "Lua",
+    "source": "pixi",
+    "platform": "macos-arm64",
+    "version": "5.5.0",
+    "url": "https://conda.anaconda.org/conda-forge/osx-arm64/lua-5.5.0-hb33a6db_0.conda",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "maven",
+    "name": "Apache Maven",
+    "source": "builtin",
+    "platform": "macos-arm64",
+    "version": "3.10.3",
+    "url": "https://archive.apache.org/dist/maven/maven-3/3.10.3/binaries/apache-maven-3.10.3-bin.zip",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "miniconda",
+    "name": "Miniconda",
+    "source": "builtin",
+    "platform": "macos-arm64",
+    "version": "py314_26.10.0-0",
+    "url": "https://repo.anaconda.com/miniconda/Miniconda3-py314_26.10.0-0-MacOSX-arm64.sh",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "mongodb",
+    "name": "MongoDB",
+    "source": "pixi",
+    "platform": "macos-arm64",
+    "version": "9.0.9",
+    "url": "https://conda.anaconda.org/conda-forge/osx-arm64/mongodb-9.0.9-h33aff2f_0.conda",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "moonbit",
+    "name": "MoonBit（月兔）",
+    "source": "builtin",
+    "platform": "macos-arm64",
+    "version": "0.10.22+124d61d05",
+    "url": "https://github.com/chawyehsu/moonbit-binaries/releases/download/v0.10.22%2B124d61d05/moonbit-v0.10.22%2B124d61d05-aarch64-apple-darwin.tar.gz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "msys2",
+    "name": "MSYS2 安装器",
+    "source": "static",
+    "platform": "windows-x64",
+    "version": "latest",
+    "url": "https://github.com/msys2/msys2-installer/releases/download/nightly-x86_64/msys2-x86_64-latest.exe",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "mysql",
+    "name": "MySQL",
+    "source": "pixi",
+    "platform": "macos-arm64",
+    "version": "9.7.4",
+    "url": "https://conda.anaconda.org/conda-forge/osx-arm64/mysql-9.7.4-hcef0dae_0.conda",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "neovim",
+    "name": "Neovim",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "0.13.0",
+    "url": "https://github.com/neovim/neovim/releases/download/v0.13.0/nvim-macos-arm64.tar.gz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "nim",
+    "name": "Nim",
+    "source": "pixi",
+    "platform": "macos-arm64",
+    "version": "2.4.4",
+    "url": "https://conda.anaconda.org/conda-forge/osx-arm64/nim-2.4.4-hea3bae8_0.conda",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "ninja",
+    "name": "Ninja",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "1.13.2",
+    "url": "https://github.com/ninja-build/ninja/releases/download/v1.13.2/ninja-mac.zip",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "node",
+    "name": "Node.js（JavaScript 运行时）",
+    "source": "builtin",
+    "platform": "macos-arm64",
+    "version": "26.15.1",
+    "url": "https://nodejs.org/dist/v26.15.1/node-v26.15.1-darwin-arm64.tar.gz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "odin",
+    "name": "Odin",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "2026-12a",
+    "url": "https://github.com/odin-lang/Odin/releases/download/dev-2026-12a/odin-macos-arm64-dev-2026-12a-christmas.tar.gz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "perl",
+    "name": "Perl",
+    "source": "pixi",
+    "platform": "macos-arm64",
+    "version": "5.44.0",
+    "url": "https://conda.anaconda.org/conda-forge/osx-arm64/perl-5.44.0-0_hb001647_perl5.conda",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "php",
+    "name": "PHP",
+    "source": "pixi",
+    "platform": "macos-arm64",
+    "version": "8.6.1",
+    "url": "https://conda.anaconda.org/conda-forge/osx-arm64/php-8.6.1-h12e356f_0.conda",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "postgresql",
+    "name": "PostgreSQL",
+    "source": "pixi",
+    "platform": "macos-arm64",
+    "version": "19.0",
+    "url": "https://conda.anaconda.org/conda-forge/osx-arm64/postgresql-19.0-hbf27387_0.conda",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "protoc",
+    "name": "Protocol Buffers 编译器（protoc）",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "37.1",
+    "url": "https://github.com/protocolbuffers/protobuf/releases/download/v37.1/protoc-37.1-osx-aarch_64.zip",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "pypy",
+    "name": "PyPy（Python 运行时）",
+    "source": "builtin",
+    "platform": "macos-arm64",
+    "version": "8.1.1",
+    "url": "https://downloads.python.org/pypy/pypy3.12-v8.1.1-macos_arm64.tar.gz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "python",
+    "name": "Python",
+    "source": "pixi",
+    "platform": "macos-arm64",
+    "version": "3.15.3",
+    "url": "https://conda.anaconda.org/conda-forge/osx-arm64/python-3.15.3-h3dc335a_100_cp315.conda",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "r",
+    "name": "R",
+    "source": "pixi",
+    "platform": "macos-arm64",
+    "version": "4.6",
+    "url": "https://conda.anaconda.org/conda-forge/noarch/r-4.6-r46hd8ed1ab_1010.conda",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "redka",
+    "name": "Redka",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "1.0.1",
+    "url": "https://github.com/nalgeon/redka/releases/download/v1.0.1/redka_darwin_arm64.zip",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "ripgrep",
+    "name": "ripgrep（rg）",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "16.0.0",
+    "url": "https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-aarch64-apple-darwin.tar.gz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "ruby",
+    "name": "Ruby",
+    "source": "pixi",
+    "platform": "macos-arm64",
+    "version": "4.0.10",
+    "url": "https://conda.anaconda.org/conda-forge/osx-arm64/ruby-4.0.10-hfb56385_0.conda",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "rust",
+    "name": "Rust",
+    "source": "pixi",
+    "platform": "macos-arm64",
+    "version": "1.101.0",
+    "url": "https://conda.anaconda.org/conda-forge/osx-arm64/rust-1.101.0-h38cacc4_0.conda",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "rustup",
+    "name": "rustup-init（Rust 工具链安装器）",
+    "source": "static",
+    "platform": "macos-arm64",
+    "version": "latest",
+    "url": "https://static.rust-lang.org/rustup/dist/aarch64-apple-darwin/rustup-init",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "scala",
+    "name": "Scala 2 / Scala 3",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "3.10.1",
+    "url": "https://github.com/scala/scala3/releases/download/3.10.1/scala3-3.10.1-aarch64-apple-darwin.tar.gz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "sdkmanager",
+    "name": "Android SDK 命令行工具（sdkmanager）",
+    "source": "builtin",
+    "platform": "macos-arm64",
+    "version": "latest",
+    "url": "https://dl.google.com/android/repository/commandlinetools-mac_arm64_latest.zip",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "served",
+    "name": "serve-d（D 语言服务器）",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "0.9.1",
+    "url": "https://github.com/Pure-D/serve-d/releases/download/v0.9.1/serve-d_0.9.1-osx-arm64.tar.gz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "thrift-compiler",
+    "name": "Apache Thrift 编译器",
+    "source": "pixi",
+    "platform": "macos-arm64",
+    "version": "0.25.0",
+    "url": "https://conda.anaconda.org/conda-forge/osx-arm64/thrift-compiler-0.25.0-h3bbf9d2_0.conda",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "tinymist",
+    "name": "Tinymist（Typst 语言服务器）",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "0.15.14",
+    "url": "https://github.com/Myriad-Dreamin/tinymist/releases/download/v0.15.14/tinymist-aarch64-apple-darwin.tar.gz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "tree-sitter",
+    "name": "Tree-sitter CLI",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "0.27.3",
+    "url": "https://github.com/tree-sitter/tree-sitter/releases/download/v0.27.3/tree-sitter-macos-arm64.gz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "typst",
+    "name": "Typst",
+    "source": "pixi",
+    "platform": "macos-arm64",
+    "version": "0.15.1",
+    "url": "https://conda.anaconda.org/conda-forge/osx-arm64/typst-0.15.1-h6fdd925_0.conda",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "typst-lsp",
+    "name": "Typst LSP",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "0.13.0",
+    "url": "https://github.com/nvarner/typst-lsp/releases/download/v0.13.0/typst-lsp-aarch64-apple-darwin",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "typst-preview",
+    "name": "Typst Preview",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "0.11.7",
+    "url": "https://github.com/Enter-tainer/typst-preview/releases/download/v0.11.7/typst-preview-darwin-arm64",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "upx",
+    "name": "UPX",
+    "source": "github",
+    "platform": "linux-x64",
+    "version": "5.3.1",
+    "url": "https://github.com/upx/upx/releases/download/v5.3.1/upx-5.3.1-amd64_linux.tar.xz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "v",
+    "name": "V 语言",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "0.5.3",
+    "url": "https://github.com/vlang/v/releases/download/0.5.3/v_macos_arm64.zip",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "v-analyzer",
+    "name": "V Analyzer（V 语言服务器）",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "0.0.6",
+    "url": "https://github.com/vlang/v-analyzer/releases/download/0.0.6/v-analyzer-darwin-arm64.zip",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "vhs",
+    "name": "VHS（终端录制）",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "2.0.1",
+    "url": "https://github.com/charmbracelet/vhs/releases/download/v2.0.1/vhs_2.0.1_Darwin_arm64.tar.gz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "vscode",
+    "name": "Visual Studio Code",
+    "source": "builtin",
+    "platform": "macos-arm64",
+    "version": "1.151.1",
+    "url": "https://update.code.visualstudio.com/1.151.1/darwin-arm64/stable",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "wasmedge",
+    "name": "WasmEdge（WebAssembly 运行时）",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "0.19.0",
+    "url": "https://github.com/WasmEdge/WasmEdge/releases/download/0.19.0/WasmEdge-0.19.0-darwin_arm64.tar.gz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "wasmer",
+    "name": "Wasmer（WebAssembly 运行时）",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "7.6.0",
+    "url": "https://github.com/wasmerio/wasmer/releases/download/v7.6.0/wasmer-darwin-arm64.tar.gz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "wasmtime",
+    "name": "Wasmtime（WebAssembly 运行时）",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "52.0.1",
+    "url": "https://github.com/bytecodealliance/wasmtime/releases/download/v52.0.1/wasmtime-v52.0.1-aarch64-macos.tar.xz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "zig",
+    "name": "Zig",
+    "source": "builtin",
+    "platform": "macos-arm64",
+    "version": "0.17.1",
+    "url": "https://ziglang.org/download/0.17.1/zig-aarch64-macos-0.17.1.tar.xz",
+    "method": "HEAD",
+    "http_status": 200
+  },
+  {
+    "id": "zls",
+    "name": "ZLS（Zig 语言服务器）",
+    "source": "github",
+    "platform": "macos-arm64",
+    "version": "0.17.1",
+    "url": "https://github.com/zigtools/zls/releases/download/0.17.1/zls-aarch64-macos.tar.xz",
+    "method": "HEAD",
+    "http_status": 200
+  }
+]
