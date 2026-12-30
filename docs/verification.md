@@ -2,7 +2,13 @@
 
 ## 一键安装实测
 
-### Windows ARM64 修复复测
+### v0.1.4 安装与升级
+
+`v0.1.4` 沿用 `v0.1.3` 的 Rust 依赖和 83 个插件定义。仓库根目录的安装脚本负责下载最新版，压缩包内的脚本用于安装已经解压的版本。使用 [README 一键命令](../README.md#一键安装)后重新打开终端，运行 `lsm --version` 和 `lsm plugins`，本版预期输出 `lsm 0.1.4` 和 `83 plugins`。
+
+从 `v0.1.3` 直接运行普通安装命令时，安装器会拒绝覆盖不同的程序。确认替换后按[升级说明](../README.md#怎样从旧版升级)添加 `--force` 或 `-Force`。发布后的实测结果见[主分支的验证记录](https://github.com/fidelee/language-sum-manager/blob/main/docs/verification.md#一键安装实测)。
+
+### v0.1.3 Windows ARM64 修复复测
 
 2026-12-30，使用 [450b398](https://github.com/fidelee/language-sum-manager/commit/450b39843b38cc140b6e8d240c9f9a5762693290) 的安装脚本和已发布的 `v0.1.3` 安装包复测。两个测试环境均在本地 QEMU 中运行 Debian 13.8 ARM64 和 Wine。在线测试直接执行 [README 的公开命令](../README.md#一键安装)，先核对了 GitHub 上的脚本与该提交一致。未关闭 HTTPS 证书校验。
 
