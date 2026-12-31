@@ -1,7 +1,7 @@
 <h1 align="center">Language Sum Manager · lsm</h1>
 
 <p align="center">
-  <a href="https://github.com/fidelee/language-sum-manager/releases/tag/v0.2.4"><strong>v0.2.4</strong></a>
+  <a href="https://github.com/fidelee/language-sum-manager/releases/tag/v0.2.5"><strong>v0.2.5</strong></a>
   · macOS / Linux / Windows · x64 / ARM64<br><br>
   在终端输入 <code>lsm</code>，从 83 种语言和开发工具中选择一个，查看版本并安装。<br>
   同一台电脑上，老项目继续用 Node.js 20，新项目用 Node.js 22。
@@ -39,7 +39,7 @@ irm https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.
 
 看到 `Installed` 后，交互终端会提示选择语言和工具的安装及缓存目录。**首次安装直接回车**，macOS 和 Linux 使用 `~/.lsm`，Windows 使用 `%USERPROFILE%\.lsm`。也可以输入绝对路径，例如 `/Volumes/Dev/lsm` 或 `D:\Dev\lsm`。工具保存在所选目录的 `installed` 下，下载缓存保存在 `cache` 下。重装时回车会沿用上次选择，修改目录不会自动搬迁已有工具。
 
-**重新打开同一种终端**。运行 `lsm --version` 确认显示 `lsm 0.2.4`，`lsm plugins` 列出可用工具，输入 `lsm` 打开交互菜单。已有旧版时，安装器会保留原文件，请按[升级说明](#怎样从旧版升级)确认替换。
+**重新打开同一种终端**。运行 `lsm --version` 确认显示 `lsm 0.2.5`，`lsm plugins` 列出可用工具，输入 `lsm` 打开交互菜单。已有旧版时，安装器会保留原文件，请按[升级说明](#怎样从旧版升级)确认替换。
 
 [查看一键安装实测](docs/verification.md#一键安装实测) · [手动下载指定平台的安装包](#手动安装) · [Wine 兼容安装](#wine-兼容安装)
 
@@ -60,7 +60,7 @@ irm https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.
 
 ## 工具安装目录
 
-**当前 `main` 分支的新安装**直接使用 `installed/<工具>/<版本>/`。以普通 JDK 压缩包为例，lsm 会去掉多余的外层目录，在 IDEA 中可以直接选择 `installed/jdk/21.0.13.1+5/` 作为 JDK 主目录。
+**从 v0.2.5 开始，新安装的工具直接放在版本目录下**，路径为 `installed/<工具>/<版本>/`。以普通 JDK 压缩包为例，lsm 会去掉多余的外层目录，在 IDEA 中可以直接选择 `installed/jdk/21.0.13.1+5/` 作为 JDK 主目录。
 
 ```text
 ~/.lsm/
@@ -75,7 +75,7 @@ irm https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.
 └── active.json   # 用户默认版本
 ```
 
-**v0.2.4 正式包仍使用 `payload/`。** 从源码构建的新程序可以直接使用原来的安装，也可以在同一工具的新旧版本间切换。原目录不会被移动，无需手动整理。macOS 应用包等需要保留内部结构的工具，请用 `lsm env --json` 查看实际路径。详见[旧版兼容和目录说明](docs/usage.md#存储与扩展)。
+**v0.2.4 及更早版本安装的工具可以继续使用。** 升级后，lsm 会按安装记录读取原有的 `payload/`，可以直接切换新旧版本，无需移动文件或重装。macOS 应用包等需要保留内部结构的工具，请用 `lsm env --json` 查看实际路径。详见[旧版兼容和目录说明](docs/usage.md#存储与扩展)。
 
 ## 交互选版
 
@@ -102,19 +102,19 @@ irm https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.
 
 ## 手动安装
 
-打开 [GitHub Releases](https://github.com/fidelee/language-sum-manager/releases/latest)，按系统和架构选择文件。Windows ARM 设备和 Apple Silicon 选 ARM64，64 位 Intel、AMD 设备选 x64。下表是 `v0.2.4` 的固定下载链接。
+打开 [GitHub Releases](https://github.com/fidelee/language-sum-manager/releases/latest)，按系统和架构选择文件。Windows ARM 设备和 Apple Silicon 选 ARM64，64 位 Intel、AMD 设备选 x64。下表是 `v0.2.5` 的固定下载链接。
 
 | 系统 | x64 | ARM64 | 解压后进入安装包目录运行 |
 | --- | --- | --- | --- |
-| macOS | [Intel · tar.gz](https://github.com/fidelee/language-sum-manager/releases/download/v0.2.4/lsm-0.2.4-x86_64-apple-darwin.tar.gz) | [Apple Silicon · tar.gz](https://github.com/fidelee/language-sum-manager/releases/download/v0.2.4/lsm-0.2.4-aarch64-apple-darwin.tar.gz) | `sh install.sh --setup zsh` |
-| Linux | [x64 · tar.gz](https://github.com/fidelee/language-sum-manager/releases/download/v0.2.4/lsm-0.2.4-x86_64-unknown-linux-gnu.tar.gz) | [ARM64 · tar.gz](https://github.com/fidelee/language-sum-manager/releases/download/v0.2.4/lsm-0.2.4-aarch64-unknown-linux-gnu.tar.gz) | `sh install.sh --setup bash` |
-| Windows | [x64 · ZIP](https://github.com/fidelee/language-sum-manager/releases/download/v0.2.4/lsm-0.2.4-x86_64-pc-windows-gnullvm.zip) | [ARM64 · ZIP](https://github.com/fidelee/language-sum-manager/releases/download/v0.2.4/lsm-0.2.4-aarch64-pc-windows-gnullvm.zip) | `.\install.ps1 -Setup` |
+| macOS | [Intel · tar.gz](https://github.com/fidelee/language-sum-manager/releases/download/v0.2.5/lsm-0.2.5-x86_64-apple-darwin.tar.gz) | [Apple Silicon · tar.gz](https://github.com/fidelee/language-sum-manager/releases/download/v0.2.5/lsm-0.2.5-aarch64-apple-darwin.tar.gz) | `sh install.sh --setup zsh` |
+| Linux | [x64 · tar.gz](https://github.com/fidelee/language-sum-manager/releases/download/v0.2.5/lsm-0.2.5-x86_64-unknown-linux-gnu.tar.gz) | [ARM64 · tar.gz](https://github.com/fidelee/language-sum-manager/releases/download/v0.2.5/lsm-0.2.5-aarch64-unknown-linux-gnu.tar.gz) | `sh install.sh --setup bash` |
+| Windows | [x64 · ZIP](https://github.com/fidelee/language-sum-manager/releases/download/v0.2.5/lsm-0.2.5-x86_64-pc-windows-gnullvm.zip) | [ARM64 · ZIP](https://github.com/fidelee/language-sum-manager/releases/download/v0.2.5/lsm-0.2.5-aarch64-pc-windows-gnullvm.zip) | `.\install.ps1 -Setup` |
 
-解压前比对[六份压缩包的 SHA-256](https://github.com/fidelee/language-sum-manager/releases/download/v0.2.4/SHA256SUMS)。macOS 用 `shasum -a 256 文件名`，Linux 用 `sha256sum 文件名`，PowerShell 用 `Get-FileHash 文件名 -Algorithm SHA256`。请通过可信渠道核对摘要。macOS 包未经 Apple 公证，Windows 包未做代码签名。
+解压前比对[六份压缩包的 SHA-256](https://github.com/fidelee/language-sum-manager/releases/download/v0.2.5/SHA256SUMS)。macOS 用 `shasum -a 256 文件名`，Linux 用 `sha256sum 文件名`，PowerShell 用 `Get-FileHash 文件名 -Algorithm SHA256`。请通过可信渠道核对摘要。macOS 包未经 Apple 公证，Windows 包未做代码签名。
 
-**从旧版升级**　请使用[升级命令](#怎样从旧版升级)。重新打开终端后运行 `lsm --version`，本版应显示 `lsm 0.2.4`。各版本的实测环境、结果和限制见[安装验证记录](docs/verification.md#一键安装实测)。
+**从旧版升级**　请使用[升级命令](#怎样从旧版升级)。重新打开终端后运行 `lsm --version`，本版应显示 `lsm 0.2.5`。各版本的实测环境、结果和限制见[安装验证记录](docs/verification.md#一键安装实测)。
 
-**手动升级**　解压 `v0.2.4` 后，在表中对应的安装命令末尾添加 `--force`（macOS / Linux）或 `-Force`（Windows）。如果旧版装在自定义位置，请同时指定原安装目录。
+**手动升级**　解压 `v0.2.5` 后，在表中对应的安装命令末尾添加 `--force`（macOS / Linux）或 `-Force`（Windows）。如果旧版装在自定义位置，请同时指定原安装目录。
 
 ### Wine 兼容安装
 
@@ -136,7 +136,7 @@ DOTNET_GCgen0size=0x8000000 wine 'C:\pwsh\pwsh.exe' -NoProfile -Command 'irm htt
 DOTNET_GCgen0size=0x8000000 wine 'C:\pwsh\pwsh.exe' -NoProfile -Command '& ([scriptblock]::Create((irm https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.ps1))) -Force'
 ```
 
-**验证**　看到 `Installed` 后，用新进程加载用户配置。升级到 `v0.2.4` 后应显示 `lsm 0.2.4`。
+**验证**　看到 `Installed` 后，用新进程加载用户配置。升级到 `v0.2.5` 后应显示 `lsm 0.2.5`。
 
 ```sh
 DOTNET_GCgen0size=0x8000000 wine 'C:\pwsh\pwsh.exe' -Command 'lsm --version'
@@ -168,7 +168,17 @@ curl -fsSL https://raw.githubusercontent.com/fidelee/language-sum-manager/main/i
 sh install.sh --wine --offline .
 ```
 
-## v0.2.4 更新
+## v0.2.5 更新
+
+从 v0.2.4 升级，先运行 `lsm update --check` 查看可用版本，再运行 `lsm update`。重新打开终端，用 `lsm --version` 确认显示 `lsm 0.2.5`。
+
+- 新安装的工具省去 `payload/` 和压缩包里多余的外层目录。保留 `bin/`、`lib/`、macOS 应用包等必需结构。
+- 原有工具留在原位。新旧目录可以共存，已有的版本选择、项目锁和导出清单仍可使用。
+- `plugins/` 继续存放自定义插件定义。若还要运行 v0.2.4 或更早的 lsm，请为旧程序指定单独的 `LSM_HOME`。
+
+详见[工具安装目录](#工具安装目录)和[脚本覆盖升级](#怎样从旧版升级)。
+
+### v0.2.4 更新
 
 从 v0.2.3 升级可先运行 `lsm update --check`，再执行 `lsm update`。重新打开终端，用 `lsm --version` 确认显示 `lsm 0.2.4`。使用安装脚本升级时请加[覆盖参数](#怎样从旧版升级)。
 
@@ -178,7 +188,7 @@ sh install.sh --wine --offline .
 
 **[v0.2.4 发布后实测](docs/verification.md#v024-一键安装与升级)**　六个平台均已完成一键首装和从 v0.2.3 升级。部分下载中断后重试成功。macOS x64 使用 Rosetta，Linux 使用 QEMU，Windows 使用 Wine。Windows ARM64 在 Wine 下出现过异常退出，详见 [Wine 兼容安装](#wine-兼容安装)。
 
-[上版 83 项插件实测](docs/plugin-switch-v0.2.3.md) · [逐项结果 JSON](docs/switch-results-v0.2.3.json)
+[v0.2.3 的 83 项插件实测](docs/plugin-switch-v0.2.3.md) · [逐项结果 JSON](docs/switch-results-v0.2.3.json)
 
 ### v0.2.3 更新
 
@@ -275,7 +285,7 @@ lsm use node@22.14.0 --require-checksum
 lsm exec -- node -v
 ```
 
-首行显示实际安装的版本，例如 `lsm 0.2.4`。`search --json` 显示最多五个候选版本及下载地址。最后一行应输出 `v22.14.0`。以后再次选择已安装的版本，可以直接切换。
+首行显示实际安装的版本，例如 `lsm 0.2.5`。`search --json` 显示最多五个候选版本及下载地址。最后一行应输出 `v22.14.0`。以后再次选择已安装的版本，可以直接切换。
 
 ### 给项目固定版本
 
@@ -364,7 +374,7 @@ $plugins
 
 ### 怎样从旧版升级？
 
-先运行 `lsm --version`。**已安装 v0.2.3** 或其他支持自更新的版本时，运行以下命令即可从 GitHub 下载并更新当前的 lsm。
+先运行 `lsm --version`。**已安装 v0.2.4** 或其他支持自更新的版本时，运行以下命令即可从 GitHub 下载并更新当前的 lsm。
 
 ```sh
 lsm update
@@ -386,7 +396,7 @@ curl -fsSL https://raw.githubusercontent.com/fidelee/language-sum-manager/main/i
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.ps1))) -Force
 ```
 
-也可先下载并检查[安装脚本](install.sh)或 [PowerShell 脚本](install.ps1)，在脚本所在目录运行 `sh install.sh --force` 或 `.\install.ps1 -Force`。升级后重新打开终端，执行 `lsm --version` 和 `lsm plugins`。本版应显示 `lsm 0.2.4`，插件列表末行应显示 `83 plugins`。
+也可先下载并检查[安装脚本](install.sh)或 [PowerShell 脚本](install.ps1)，在脚本所在目录运行 `sh install.sh --force` 或 `.\install.ps1 -Force`。升级后重新打开终端，执行 `lsm --version` 和 `lsm plugins`。本版应显示 `lsm 0.2.5`，插件列表末行应显示 `83 plugins`。
 
 ### 安装后找不到 lsm，或者 node 还是旧版本？
 

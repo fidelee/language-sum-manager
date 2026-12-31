@@ -160,6 +160,8 @@ function New-LsmReleaseClient($Handler, [int]$Limit) {
     $mock | Add-Member ScriptMethod Dispose {}
     $mock | Add-Member ScriptMethod SendAsync {
         param($request, $completion, $token)
+        $expectedSeconds = if ($Destination -is [IO.FileStream]) { 3600 } else { 300 }
+        if ($TimeoutSeconds -ne $expectedSeconds) { throw 'Incorrect release download deadline' }
         if ($probe.streaming -and ($completion -ne [Net.Http.HttpCompletionOption]::ResponseHeadersRead -or
             -not $token.CanBeCanceled)) { throw 'Buffered or unbounded HTTP download' }
         if ($probe.wine -and [Runtime.GCSettings]::LatencyMode -ne 'NoGCRegion') {

@@ -60,7 +60,7 @@ download() {
     # Allow GitHub's asset CDN redirects only over HTTPS. Do not read .curlrc.
     status=$(curl -q --silent --show-error --location --max-redirs 6 \
         --proto '=https' --proto-redir '=https' --connect-timeout 15 \
-        --max-time 300 --max-filesize "$3" --output "$2" --dump-header "$headers" \
+        --max-time "$4" --max-filesize "$3" --output "$2" --dump-header "$headers" \
         --write-out '%{http_code}' "$1") || status=''
     stop_progress
     if [ "$columns" -ge 36 ] && [ "$status" != 200 ]; then printf '\n' >&2; fi
@@ -215,7 +215,7 @@ install_latest() {
         offline=$(CDPATH='' cd -P "$offline" && pwd)
         cp "$offline/SHA256SUMS" "$tmp/SHA256SUMS"
     else
-        download "$releases/latest/download/SHA256SUMS" "$tmp/SHA256SUMS" 1048576
+        download "$releases/latest/download/SHA256SUMS" "$tmp/SHA256SUMS" 1048576 300
     fi
     entry=$(archive_entry "$cpu-$platform" "$tmp/SHA256SUMS" "$extension") ||
         fail "Missing, invalid or duplicate SHA-256 for $cpu-$platform."
@@ -252,7 +252,8 @@ install_latest() {
         else
             echo "Downloading $archive"
         fi
-        download "$releases/download/v$version/$archive" "$file" 67108864
+        # Slow connections may need more than five minutes for the archive.
+        download "$releases/download/v$version/$archive" "$file" 67108864 3600
         if [ "$columns" -ge 36 ]; then
             progress_frame 0 1 || :
             printf '\nVerifying SHA-256...\n' >&2

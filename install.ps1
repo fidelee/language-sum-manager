@@ -59,15 +59,15 @@
     }
 
     function Copy-LsmRelease([Uri]$Url, [int]$Limit, [IO.Stream]$Destination,
-                             [string]$Label, [int]$Columns, [string]$Style) {
+                             [int]$TimeoutSeconds, [string]$Label, [int]$Columns, [string]$Style) {
         # Windows PowerShell can otherwise follow a redirect to unencrypted HTTP.
         $handler = [Net.Http.HttpClientHandler]::new()
         $handler.AllowAutoRedirect = $false
         $handler.UseCookies = $false
         $handler.UseDefaultCredentials = $false
         $client = New-LsmReleaseClient $handler $Limit
-        # ResponseHeadersRead needs its own deadline and body size checks.
-        $deadline = [Threading.CancellationTokenSource]::new([TimeSpan]::FromMinutes(5))
+        # HttpClient.Timeout covers headers. Bound the entire streamed transfer separately.
+        $deadline = [Threading.CancellationTokenSource]::new([TimeSpan]::FromSeconds($TimeoutSeconds))
         try {
             $show = $Label -and $columns -ge 36
             if ($show) {
@@ -139,7 +139,7 @@
         $releases = 'https://github.com/fidelee/language-sum-manager/releases'
         $manifest = [IO.MemoryStream]::new()
         try {
-            Copy-LsmRelease "$releases/latest/download/SHA256SUMS" 1MB $manifest
+            Copy-LsmRelease "$releases/latest/download/SHA256SUMS" 1MB $manifest 300
             $sums = [Text.Encoding]::UTF8.GetString($manifest.GetBuffer(), 0, $manifest.Length)
         } finally { $manifest.Dispose() }
         # Select one unambiguous package. Prefer GNU LLVM when both ABIs are available.
@@ -184,7 +184,7 @@
             $stream = [IO.FileStream]::new((Join-Path $work $file), [IO.FileMode]::CreateNew,
                 [IO.FileAccess]::ReadWrite, [IO.FileShare]::None, 64KB, [IO.FileOptions]::DeleteOnClose)
             try {
-                Copy-LsmRelease "$releases/download/v$version/$file" 32MB $stream $file $columns $style
+                Copy-LsmRelease "$releases/download/v$version/$file" 32MB $stream 3600 $file $columns $style
                 if ($columns -ge 36) { [Console]::Error.WriteLine('Verifying SHA-256...') }
                 $stream.Position = 0
                 $sha = [Security.Cryptography.SHA256]::Create()

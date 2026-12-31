@@ -43,6 +43,7 @@ secure=no
 while test "$#" -gt 0; do
   case "$1" in
     --output) shift; output=$1;;
+    --max-time) shift; printf '%s\n' "$1" >> "$HOME/deadlines";;
     --netrc|-n|--header|-H|--location-trusted|--insecure|-k) exit 9;;
     --location|-L) redirect=yes;;
     --proto-redir) shift; test "$1" = '=https' && secure=yes;;
@@ -159,6 +160,12 @@ esac
         self.env['WINE_CPU'] = 'x86'
         self.assertNotEqual(self.run_bootstrap('--wine').returncode, 0)
         self.assertFalse(self.urls.exists())
+
+    def test_archive_has_a_longer_download_deadline(self):
+        self.sums.write_text('0'*64+f'  lsm-{TAG[1:]}-aarch64-apple-darwin.tar.gz\n')
+        result = self.run_bootstrap()
+        self.assertIn('SHA-256', result.stderr)
+        self.assertEqual((self.lab/'deadlines').read_text().splitlines(), ['300', '3600'])
 
     def test_targets_and_rejection(self):
         for system, target in [('Darwin', 'apple-darwin'), ('Linux', 'unknown-linux-gnu')]:
