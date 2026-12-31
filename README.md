@@ -149,6 +149,8 @@ sh install.sh --wine --offline .
 - **修复清单导入时选错来源的问题**　如果清单要求通过插件安装 `ninja@latest`，解析出的版本恰好已通过 Pixi 安装，lsm 会报告 `incompatible installation` 并保留原选择。来源一致时仍可复用已安装的版本。
 - **离线包增加实测报告**　六个平台的压缩包都包含 [v0.1.8 的 83 项插件实测](docs/plugin-switch-v0.1.8.md)和[逐步结果 JSON](docs/switch-results-v0.1.8.json)。
 
+**[v0.1.9 发布后实测](docs/verification.md#v019-一键安装与升级)**　六个平台均通过一键首装、同版重装和从 v0.1.8 升级。`lsm update` 和带覆盖参数的安装脚本都能升级，普通安装命令会保留旧版。macOS ARM64 使用原生环境，macOS x64 使用 Rosetta，Linux 使用 QEMU，Windows 使用 Wine。
+
 ### v0.1.8 更新
 
 - **导入清单前检查冲突**　清单写明具体版本号时，如果已有安装的来源或 Conda 包名不匹配，`lsm import --dry-run` 和 `lsm import` 都会在下载前提示冲突，保留原选择。
