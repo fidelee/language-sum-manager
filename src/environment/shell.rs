@@ -292,7 +292,13 @@ _lsm_prompt() {{ if [ "$PWD" != "${{_lsm_pwd:-}}" ]; then _lsm_refresh; fi; }}
 slsm() {{ eval "$({exe} init {shell})"; }}
 lsm() {{
   {exe} "$@" || return $?
-  case "${{1:-}}" in ''|use|u|h|install|import|uninstall|uni|r|remove|cdhook|setup) _lsm_refresh ;; esac
+  case "${{1:-}}" in
+    local|l)
+      if [ -t 0 ] && [ -t 1 ] && [ -z "${{LSM_NONINTERACTIVE+x}}" ] && [ "${{TERM:-}}" != dumb ]; then
+        case " $* " in *" -"*) ;; *) _lsm_refresh ;; esac
+      fi ;;
+    ''|use|u|h|install|import|uninstall|uni|r|remove|cdhook|setup) _lsm_refresh ;;
+  esac
 }}
 {hook}
 _lsm_refresh
@@ -312,6 +318,9 @@ function lsm
   or return $status
   if not set -q argv[1]; or contains -- "$argv[1]" use u h install import uninstall uni r remove cdhook setup
     __lsm_refresh
+  else if contains -- "$argv[1]" local l; and test -t 0; and test -t 1; \
+      and not set -q LSM_NONINTERACTIVE; and test "$TERM" != dumb; and not string match -q -- '-*' $argv
+    __lsm_refresh
   end
 end
 __lsm_refresh
@@ -326,7 +335,12 @@ function global:Update-LsmEnvironment {{
 }}
 function global:lsm {{
   & {exe} @args
-  if ($LASTEXITCODE -eq 0 -and ($args.Count -eq 0 -or $args[0] -in @('use','u','h','install','import','uninstall','uni','r','remove','cdhook','setup'))) {{ Update-LsmEnvironment }}
+  # PowerShell can redirect a single invocation while the console itself stays attached.
+  $localMenu = $args.Count -gt 0 -and $args[0] -in @('local','l') -and -not ($args -like '-*') -and
+    $null -eq $env:LSM_NONINTERACTIVE -and $env:TERM -ne 'dumb' -and
+    $MyInvocation.PipelineLength -eq 1 -and $MyInvocation.Statement -notmatch '>' -and
+    -not [Console]::IsInputRedirected -and -not [Console]::IsOutputRedirected
+  if ($LASTEXITCODE -eq 0 -and ($localMenu -or $args.Count -eq 0 -or $args[0] -in @('use','u','h','install','import','uninstall','uni','r','remove','cdhook','setup'))) {{ Update-LsmEnvironment }}
 }}
 Update-LsmEnvironment
 "#

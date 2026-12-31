@@ -122,11 +122,23 @@ pub(super) fn run(action: Action) -> Result<i32> {
             }
         }
         Action::Local {
-            sdk: None,
+            sdk,
             current: false,
             json: false,
         } if tui::interactive() => {
-            return tui::installed(&store).map(|()| 0);
+            if let Some(tui::Choice::Use { spec, scope }) = tui::installed(&store, sdk.as_deref())?
+            {
+                install::activate(
+                    &store,
+                    std::slice::from_ref(&spec),
+                    &install::Options {
+                        installed_only: true,
+                        project: scope == tui::Scope::Project,
+                        ..Default::default()
+                    },
+                )?;
+                println!("selected {spec}");
+            }
         }
         Action::InstalledInfo
         | Action::InstalledSdks
@@ -186,13 +198,6 @@ pub(super) fn run(action: Action) -> Result<i32> {
             current,
             json: machine,
         } => {
-            if let Some(id) = sdk.as_deref()
-                && !current
-                && !machine
-                && tui::interactive()
-            {
-                return tui::query(&store, id, None).map(|()| 0);
-            }
             let selected = store.effective()?;
             let mut rows = store.all(sdk.as_deref())?;
             if current {
@@ -281,6 +286,7 @@ pub(super) fn run(action: Action) -> Result<i32> {
                     manual_env: manual_conda,
                     strict: require_checksum,
                     fresh: no_cache,
+                    installed_only: false,
                 },
             )?;
             for (id, v) in &changed {

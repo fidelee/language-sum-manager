@@ -239,7 +239,8 @@ pub(crate) fn provision(
 ) -> Result<Installed> {
     let (strict, fresh) = (options.strict, options.fresh);
     ensure!(v != "all", "use requires a version or latest");
-    if v != "latest"
+    // 本地列表里的 latest 也可能是实际安装的版本名，不能解析成远端版本。
+    if (options.installed_only || v != "latest")
         && let Some(record) = store.reusable(id, v)?
     {
         ensure!(
@@ -256,6 +257,7 @@ pub(crate) fn provision(
         );
         return Ok(record);
     }
+    ensure!(!options.installed_only, "{id}@{v} is no longer installed");
     let tool = registry::lookup(store, id, pixi)?;
     let release = resolve(store, &tool, v, fresh)?;
     let version = release.version.as_str();
@@ -311,6 +313,8 @@ pub(crate) fn provision(
 
 #[derive(Default)]
 pub struct Options {
+    /// 在写锁内复查本地记录，选中行已失效时禁止回退到下载安装。
+    pub installed_only: bool,
     pub project: bool,
     pub session: bool,
     pub pixi: bool,

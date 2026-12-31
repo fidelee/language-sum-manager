@@ -337,9 +337,9 @@ impl Browser {
     }
 }
 
-fn local_table(store: &Store, id: &str) -> Result<Table> {
+fn local_table(store: &Store, id: &str, view: View) -> Result<Table> {
     let active = store.effective()?;
-    Ok(Table::new(
+    let mut table = Table::new(
         store
             .all(Some(id))?
             .into_iter()
@@ -356,7 +356,9 @@ fn local_table(store: &Store, id: &str) -> Result<Table> {
                 }
             })
             .collect(),
-    ))
+    );
+    table.search_focus = view == View::Manage;
+    Ok(table)
 }
 
 fn open_homepage(url: &str) -> Result<()> {
@@ -401,7 +403,10 @@ pub fn show(store: &Store) -> Result<()> {
 
 /// Use installed records as the source of truth, including unregistered Conda
 /// packages and tools whose custom definitions have since been removed.
-pub fn installed(store: &Store) -> Result<()> {
+pub fn installed(store: &Store, id: Option<&str>) -> Result<Option<Choice>> {
+    if let Some(id) = id {
+        return query(store, id, None);
+    }
     let catalog = registry::catalog(store)?;
     let mut entries = store.all(None)?;
     entries.dedup_by(|a, b| a.id == b.id);
@@ -419,11 +424,14 @@ pub fn installed(store: &Store) -> Result<()> {
         store,
         Browser::new(Table::new(rows), View::Installed),
         &catalog,
-    )?;
-    Ok(())
+    )
 }
 
-pub fn query(store: &Store, id: &str, versions: Option<(&Tool, &[Release], Target)>) -> Result<()> {
+pub fn query(
+    store: &Store,
+    id: &str,
+    versions: Option<(&Tool, &[Release], Target)>,
+) -> Result<Option<Choice>> {
     let mut browser = Browser::new(
         Table::new(vec![Row {
             value: id.to_owned(),
@@ -445,10 +453,9 @@ pub fn query(store: &Store, id: &str, versions: Option<(&Tool, &[Release], Targe
         )
     } else {
         browser.page = Page::Local;
-        local_table(store, id)?
+        local_table(store, id, browser.view)?
     });
-    browse(store, browser, &Default::default())?;
-    Ok(())
+    browse(store, browser, &Default::default())
 }
 
 pub fn select(store: &Store) -> Result<Option<Choice>> {
@@ -572,7 +579,7 @@ fn browse(
             continue;
         }
         if in_tools && browser.view != View::Query && key.code == Key::Char('l') && readable {
-            browser.versions = Some(local_table(store, &plugin.value)?);
+            browser.versions = Some(local_table(store, &plugin.value, browser.view)?);
             browser.page = Page::Local;
             browser.incomplete_status = false;
             browser.error = None;
@@ -587,11 +594,29 @@ fn browse(
             }
             continue;
         }
+        let selected = browser.versions.as_ref().and_then(Table::selected);
+        if readable && let Some(row) = selected {
+            let scope = match (browser.page, key.code) {
+                (Page::Local, Key::Char('i')) if !manage => Some(Scope::Global),
+                (Page::Local, Key::Char('u')) | (Page::Remote, Key::Char('i')) if manage => {
+                    Some(Scope::Global)
+                }
+                (Page::Local, Key::Char('l')) => Some(Scope::Project),
+                (Page::Remote, Key::Char('l')) if manage => Some(Scope::Project),
+                (_, Key::Char('s')) if manage => Some(Scope::Session),
+                _ => None,
+            };
+            if let Some(scope) = scope {
+                return Ok(Some(Choice::Use {
+                    spec: format!("{}@{}", plugin.value, row.value),
+                    scope,
+                }));
+            }
+        }
         if !manage {
             continue;
         }
         let tool = catalog.get(&plugin.value).context("unknown plugin")?;
-        let selected = browser.versions.as_ref().and_then(Table::selected);
         match (browser.page, key.code) {
             (Page::Tools, Key::Char('s')) if readable => browser.open(tool, false)?,
             (Page::Remote, Key::Char('R') | Key::F(5)) if !loading => browser.open(tool, true)?,
@@ -610,24 +635,6 @@ fn browse(
                     tool.id,
                     selected.map_or("all", |r| r.value.as_str())
                 ));
-            }
-            (Page::Remote | Page::Local, Key::Char(c))
-                if readable && matches!(c, 'l' | 's' | 'i' | 'u') =>
-            {
-                if (local && c == 'i') || (!local && c == 'u') {
-                    continue;
-                }
-                if let Some(row) = selected {
-                    let scope = match c {
-                        'l' => Scope::Project,
-                        's' => Scope::Session,
-                        _ => Scope::Global,
-                    };
-                    return Ok(Some(Choice::Use {
-                        spec: format!("{}@{}", tool.id, row.value),
-                        scope,
-                    }));
-                }
             }
             _ => (),
         }

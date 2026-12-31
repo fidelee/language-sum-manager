@@ -115,7 +115,7 @@ pub(super) enum Action {
         #[arg(long)]
         target: Option<String>,
     },
-    /// Show installed versions. -c shows only the effective selection
+    /// Browse local versions (i: user default, l: project lock). -c shows the effective selection
     #[command(visible_alias = "l")]
     Local {
         sdk: Option<String>,

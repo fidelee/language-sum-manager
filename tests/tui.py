@@ -3,6 +3,7 @@ import json
 import os
 import re
 import select
+import shutil
 import struct
 import subprocess
 import threading
@@ -42,15 +43,16 @@ class Interactive(unittest.TestCase):
         self.lock = self.workspace.project / '.lsm.lock'
         self.active = self.workspace.root / 'active.json'
 
-    def start(self, rows=28, cols=88, marker=b'agg', args=()):
+    def start(self, rows=28, cols=88, marker=b'agg', args=(), command=None):
         self.master, self.slave = pty.openpty()
         self.addCleanup(os.close, self.master)
         self.addCleanup(os.close, self.slave)
         fcntl.ioctl(self.slave, termios.TIOCSWINSZ, struct.pack('HHHH', rows, cols, 0, 0))
         self.original = self.terminal_modes()
+        # Keep shell wrappers from taking ownership of the PTY and revoking it on exit.
         self.child = subprocess.Popen(
-            [cli.BIN, *args], cwd=self.workspace.project, env=self.workspace.env,
-            stdin=self.slave, stdout=self.slave, stderr=self.slave, start_new_session=True)
+            command or [cli.BIN, *args], cwd=self.workspace.project, env=self.workspace.env,
+            stdin=self.slave, stdout=self.slave, stderr=self.slave, start_new_session=command is None)
         self.addCleanup(self.child.wait)
         self.addCleanup(self.child.kill)
         screen = self.read_until(marker)
@@ -203,20 +205,127 @@ class Interactive(unittest.TestCase):
         versions = self.read_until(b'<current>')
         self.assertIn(b'1.10.0', versions)
         self.assertIn(b'1.2.0', versions)
-        self.send(b'1.10\r')
-        self.read_until('返回插件列表'.encode())
-        self.send(b'iurscyb')
+        self.send(b'\t1.10\r')
+        self.read_until('列表  1/1'.encode())
+        self.send(b'urscyb')
         back = self.read_until(b'installed sdk')
+        self.assertIn('返回插件列表'.encode(), back)
         self.assertIn(b'dem', back)
         self.send(b'l')
         self.read_until(b'<current>')
-        self.send(b'\t' + LEFT)
+        self.send(LEFT)
         self.read_until(b'installed sdk')
         self.send(ESC)
         self.finish()
         self.assertEqual(before, self.active.read_bytes())
         self.assertEqual('demo', self.run_cli('l'))
         self.assertEqual(2, len(json.loads(self.run_cli('l', '--json'))))
+
+    def test_local_version_shortcuts(self):
+        self.workspace.fixture()
+        for version in ('1.2.0', '1.10.0'):
+            self.run_cli('use', 'demo@' + version)
+        self.workspace.web.files.clear()
+        (self.workspace.root / 'plugins/demo.json').unlink()
+        self.start(args=('l',), marker=b'installed sdk')
+        self.send(b'dem\rl')
+        frame = self.read_until(b'installed versions')
+        self.send(DOWN + b'i' + ESC)
+        output = self.finish()
+        self.assertEqual('1.2.0', self.run_cli('l', 'demo', '-c'),
+                         'local i did not switch the highlighted version')
+        self.assertEqual(0, self.child.returncode)
+        self.assertIn(b'selected demo@1.2.0', output)
+        self.assertFalse(self.lock.exists())
+        self.assertIn('列表  1/2'.encode(), frame)
+        self.assertIn('切换用户默认版本'.encode(), frame + output)
+        self.assertIn('锁定到当前项目'.encode(), frame + output)
+
+        self.lock.write_text('{"node":"20.11.0"}')
+        self.start(args=('local', 'demo'), marker=b'<current>')
+        self.send(b'l')
+        self.selected('1.10.0')
+        self.assertEqual({'demo': '1.2.0'}, json.loads(self.active.read_text()))
+        self.assertEqual({'node': '20.11.0', 'demo': '1.10.0'}, json.loads(self.lock.read_text()))
+
+    def test_local_search_and_empty_selection_cannot_write(self):
+        self.workspace.fixture()
+        self.run_cli('use', 'demo@1.2.0')
+        before = self.active.read_bytes()
+        self.start(args=('l', 'demo'), marker=b'<current>')
+        self.send(b'\til\r')
+        self.read_until('没有匹配项'.encode())
+        self.send(b'il' + ESC)
+        self.assertNotIn(b'selected demo@', self.finish())
+        self.assertEqual(0, self.child.returncode)
+        self.start(args=('local', 'demo'), cols=6, marker=b'> 1.')
+        self.send(b'il' + ESC)
+        self.assertNotIn(b'selected demo@', self.finish())
+        self.assertEqual(0, self.child.returncode)
+        self.assertEqual(before, self.active.read_bytes())
+        self.assertFalse(self.lock.exists())
+
+    def test_local_selection_does_not_reinstall_removed_version(self):
+        self.workspace.fixture()
+        self.run_cli('use', 'demo@1.10.0')
+        self.run_cli('use', 'demo@1.2.0')
+        self.start(args=('l', 'demo'), marker=b'<current>')
+        self.run_cli('r', 'demo@1.10.0')
+        self.send(b'i')
+        self.assertIn(b'demo@1.10.0 is no longer installed', self.finish())
+        self.assertNotEqual(0, self.child.returncode)
+        self.assertEqual('1.2.0<current>', self.run_cli('l', 'demo'))
+        self.assertFalse(self.lock.exists())
+
+    def test_local_literal_latest_and_compact_shortcuts(self):
+        self.workspace.fixture()
+        row = json.loads(self.workspace.web.files['/list'])[0]
+        self.workspace.web.files['/list'] = json.dumps([dict(row, version='latest')]).encode()
+        self.run_cli('use', 'demo@latest')
+        shutil.rmtree(self.workspace.root / 'cache')
+        self.workspace.web.files.clear()
+        self.start(args=('l',), rows=8, cols=32, marker=b'homepage')
+        self.send(b'\tl')
+        frame = self.read_until('l 锁定'.encode())
+        self.assertIn('i 切换'.encode(), frame)
+        self.send(b'l')
+        self.assertIn(b'selected demo@latest', self.finish())
+        self.assertEqual({'demo': 'latest'}, json.loads(self.lock.read_text()))
+
+    def test_local_selection_refreshes_same_shell(self):
+        self.workspace.fixture()
+        for shell, alias in [('bash', 'l'), ('zsh', 'local')]:
+            if not shutil.which(shell):
+                continue
+            for version in ('1.10.0', '1.2.0'):
+                self.run_cli('use', 'demo@' + version)
+            script = '''set -e
+eval "$("$1" init "$2")"
+test "$(demo)" = 1.2.0
+lsm "$3" demo
+echo "now $(demo)"'''
+            self.start(command=[shell, '-c', script, 'test', cli.BIN, shell, alias], marker=b'<current>')
+            self.send(b'i')
+            self.assertIn(b'now 1.10.0', self.finish())
+            self.assertEqual(0, self.child.returncode)
+
+    def test_local_queries_preserve_shell_path(self):
+        self.workspace.fixture()
+        self.run_cli('use', 'demo@1.2.0')
+        for shell in ('bash', 'zsh'):
+            if not shutil.which(shell):
+                continue
+            script = '''set -e
+eval "$("$1" init "$2")"
+export PATH="/user-override:$PATH"
+original=$PATH
+lsm l demo -c
+lsm local --json
+lsm l demo >/dev/null
+test "$original" = "$PATH" && echo PATH_PRESERVED'''
+            frame = self.start(command=[shell, '-c', script, 'test', cli.BIN, shell], marker=None)
+            self.assertIn(b'PATH_PRESERVED', frame)
+            self.assertEqual(0, self.child.returncode)
 
     def test_local_browser_empty_installation(self):
         self.start(args=('local',), marker='暂无已安装工具'.encode())

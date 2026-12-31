@@ -74,7 +74,12 @@ fn help(page: Page, view: View, search: bool, width: usize, height: usize) -> Ve
             (Page::Tools, View::Installed) => {
                 keys.extend([("l", "查看本地版本"), ("o", "打开官网")])
             }
-            (Page::Local, View::Installed) => keys.push(("b / ←", "返回插件列表")),
+            (Page::Local, View::Installed | View::Query) => {
+                keys.extend([("i", "切换用户默认版本"), ("l", "锁定到当前项目")]);
+                if view == View::Installed {
+                    keys.push(("b / ←", "返回插件列表"));
+                }
+            }
             (Page::Remote, View::Manage) => keys.extend([
                 ("i", "安装为用户默认"),
                 ("b / ←", "返回插件列表"),
@@ -108,6 +113,7 @@ fn help(page: Page, view: View, search: bool, width: usize, height: usize) -> Ve
     if height < 12 || width < 34 {
         let (first, action) = keys[0];
         return vec![match first {
+            "i" if page == Page::Local => "i 切换  l 锁定  esc 退出".into(),
             "i" => "i 安装  b 返回  esc 退出".into(),
             "s" => "s 版本  l 本地  esc 退出".into(),
             "u" => "u 切换  b 返回  esc 退出".into(),

@@ -8,7 +8,7 @@ const GROUPS: &[(&str, &[(&str, &str)])] = &[
             ("show  S", "列出支持的工具及官网"),
             ("search  s", "查版本       lsm s node"),
             ("use  u / h / install", "安装或切换   lsm u node@22.14.0"),
-            ("local  l", "查本地版本   lsm l node"),
+            ("local  l", "查看或切换本地版本  lsm l node"),
             ("installed-sdks  in", "列出已安装的工具名"),
             ("installed-info  ii / list", "汇总各工具的已安装版本"),
             (
