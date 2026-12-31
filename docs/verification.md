@@ -2,6 +2,31 @@
 
 ## 一键安装实测
 
+### v0.2.3 一键安装与升级
+
+2026-12-31，在 Apple Silicon Mac 上使用 Rust 1.101.0 和锁定的依赖编译了 [v0.2.3 的六个安装包](https://github.com/fidelee/language-sum-manager/releases/tag/v0.2.3)，对应[提交 979f55b](https://github.com/fidelee/language-sum-manager/commit/979f55baa167910907ccef7956e414d90779a9af)。发布后确认 GitHub Latest 指向 v0.2.3。匿名下载的两个安装脚本、六个压缩包和 [SHA256SUMS](https://github.com/fidelee/language-sum-manager/releases/download/v0.2.3/SHA256SUMS) 均与本地文件逐字节一致。
+
+| 实测环境 | 首次安装 | 同版重装 | 拒绝覆盖旧版 | 脚本升级 | `lsm update` 升级 | `lsm update --force` 重装 |
+| --- | --- | --- | --- | --- | --- | --- |
+| macOS ARM64 · 原生 | 通过 | 通过 | 通过 | 通过 | 通过 | 通过 |
+| macOS x64 · Rosetta | 通过 | 通过 | 通过 | 通过 | 通过 | 通过 |
+| Debian 13.8 ARM64 · QEMU | 通过 | 通过 | 通过 | 通过 | 通过 | 通过 |
+| Debian 13.8 x64 · QEMU | 通过 | 通过 | 通过 | 通过 | 通过 | 重试后通过 |
+| Windows ARM64 · Wine 12.0-rc3 · PowerShell 7.7.1 | 通过 | 通过 | 通过 | 通过 | 通过 | 通过 |
+| Windows x64 · Wine 11 · PowerShell 7.4.22 | 通过 | 通过 | 通过 | 通过 | 通过 | 通过 |
+
+**测试方法**　在独立用户目录运行 [README 一键命令](../README.md#一键安装)。首装和重装后重新启动 Shell，核对 `lsm 0.2.3`、`83 plugins` 和程序的 SHA-256。旧版来自 [v0.2.2 正式包](https://github.com/fidelee/language-sum-manager/releases/tag/v0.2.2)，其压缩包和校验表均与 GitHub 记录一致。普通安装命令遇到旧版应退出并保留旧程序。升级分别从 v0.2.2 执行 `lsm update` 和[带覆盖参数的安装命令](../README.md#怎样从旧版升级)，核对原配置和项目锁。
+
+**目录与终端**　两种 macOS 架构均验证了回车使用默认目录、输入带中文和空格的路径、重装保留旧路径，以及 `ZDOTDIR` 下只写入一份初始化配置。执行 `lsm ac` 后，输入 `lsm up` 再按 Tab 可以补全为 `lsm update`。Linux 和 Windows 两种架构也分别检查了默认目录和自定义路径。在线安装时，macOS 和 Linux 两种架构以及 Windows x64 均显示了墨绿色进度条。
+
+**网络重试**　Debian x64 首轮已从 v0.2.2 升至 v0.2.3，随后在 v0.2.3 上执行 `lsm update --force` 重装时 TLS 连接提前关闭。在全新 QEMU 环境重跑整组测试后通过。Windows x64 测试前单独核对 GitHub 元数据时收到一次 HTTP 403，重试成功，实际一键安装和旧版升级均首次通过。
+
+**本地版本切换**　在 macOS ARM64 升级后的隔离目录中使用两份真实 JDK 副本。通过 `lsm l` 选中 JDK，按 `i` 把用户默认版本从 27.0.1.0.3+5 切为 21.0.13.1+5。运行 `lsm l jdk` 后直接按 `l`，项目锁变为 27，离开项目后回到 21。逐步检查 `java -version`、`JAVA_HOME` 和可执行文件路径。macOS x64 拒绝加载 ARM64 的 JDK 记录，符合架构检查预期。macOS x64、Linux 和 Windows 使用对应架构的模拟安装记录验证同一组快捷键和选择文件。`83 plugins` 是插件目录计数，逐个下载、切换和导入的历史结果见 [v0.2.1 插件测试](plugin-switch-v0.2.1.md)。
+
+**Wine 限制**　未在原生 Windows 上测试。ARM64 按 [Wine 兼容说明](../README.md#wine-兼容安装)启动 PowerShell。第一次离线完整性测试时，PowerShell 子进程在等待命令结束时出现 `0x80131506`。当时仍在验证暂存副本，尚未替换程序。使用相同命令在全新环境复测，67 项均通过。另在预装 v0.2.2 的环境连续运行三次离线安装脚本测试，旧程序、启动配置、项目锁和安装记录的校验值均未变。
+
+**本地回归**　格式检查、Clippy 和 42 项 Rust 测试通过。macOS 两种架构各通过 74 项命令行与菜单测试，另通过 4 项安装目录、4 项进度和 16 项打包发布测试。Windows x64 与 ARM64 分别通过 68 和 67 项离线检查。两个 Linux 程序所需的最高 glibc 符号版本均为 2.28。
+
 ### v0.2.2 一键安装与升级
 
 2026-12-31，在 Apple Silicon Mac 上用 Rust 1.101.0 和锁定的依赖编译了 [v0.2.2 的六个安装包](https://github.com/fidelee/language-sum-manager/releases/tag/v0.2.2)。发布后匿名下载了两个安装脚本、六个安装包和 [SHA256SUMS](https://github.com/fidelee/language-sum-manager/releases/download/v0.2.2/SHA256SUMS)，内容均与本地文件一致。

@@ -43,7 +43,7 @@ irm https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.
 
 [查看一键安装实测](docs/verification.md#一键安装实测) · [手动下载指定平台的安装包](#手动安装) · [Wine 兼容安装](#wine-兼容安装)
 
-> **在 Wine 里运行 Windows ARM64 版时**，请用 [Wine 专用的 PowerShell 启动命令](#wine-兼容安装)，避免 PowerShell 在安装脚本执行前异常退出。Windows 验证使用 Wine，具体版本和架构见[测试记录](docs/verification.md)。
+> **在 Wine 里运行 Windows ARM64 版时**，请用 [Wine 专用的 PowerShell 启动命令](#wine-兼容安装)，降低 PowerShell 异常退出的概率。Windows 验证使用 Wine，具体版本和架构见[测试记录](docs/verification.md)。
 
 <details>
 <summary><strong>安装位置、环境要求和脚本说明</strong></summary>
@@ -156,6 +156,8 @@ sh install.sh --wine --offline .
 - `lsm l` 和 `lsm local` 进入本地版本表后直接聚焦列表。按 `i` 切换用户默认版本，按 `l` 写入项目锁。按 `Enter` 或 `Tab` 可返回搜索框。
 - 仅选用已安装的版本。如果选中的版本刚被移除，会提示错误并保留原选择。`-c`、`--json` 和管道查询仍只读。
 - 在已加载 `lsm init` 的 Bash、Zsh、Fish 和 PowerShell 中，通过本地菜单切换后会刷新当前终端的环境。
+
+**[v0.2.3 发布后实测](docs/verification.md#v023-一键安装与升级)**　六个平台均通过一键首装和从 v0.2.2 升级。`lsm update` 和脚本覆盖升级都能保留已有配置。macOS x64 使用 Rosetta，Linux 使用 QEMU，Windows 使用 Wine。Linux x64 的同版强制重装在网络中断后重试通过。
 
 ### v0.2.2 更新
 
