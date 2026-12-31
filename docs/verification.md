@@ -2,6 +2,28 @@
 
 ## 一键安装实测
 
+### v0.2.1 一键安装与升级
+
+2026-12-31，在 Apple Silicon Mac 上使用 Rust 1.101.0 和锁定依赖，本地编译了 [v0.2.1 的六个安装包](https://github.com/fidelee/language-sum-manager/releases/tag/v0.2.1)。标签对应 [提交 df529d2](https://github.com/fidelee/language-sum-manager/commit/df529d232e2c366813ea894a3dea51b4170888e7)。发布后，GitHub 最新正式版接口和 [releases/latest](https://github.com/fidelee/language-sum-manager/releases/latest) 均指向 v0.2.1。匿名下载的六个安装包、[SHA256SUMS](https://github.com/fidelee/language-sum-manager/releases/download/v0.2.1/SHA256SUMS) 和两份在线安装脚本与本地逐字节一致。
+
+| 实测环境 | 首装与同版重装 | 旧版保护 | 脚本覆盖升级 | `lsm update` 升级 | `lsm update --force` 重装 |
+| --- | --- | --- | --- | --- | --- |
+| macOS ARM64 · 原生 | 通过 | 通过 | 通过 | 通过 | 通过 |
+| macOS x64 · Rosetta | 重试后通过 | 通过 | 通过 | 通过 | 通过 |
+| Debian 13.8 ARM64 · QEMU | 通过 | 通过 | 通过 | 通过 | 通过 |
+| Debian 13.8 x64 · QEMU | 通过 | 通过 | 通过 | 通过 | 通过 |
+| Windows ARM64 · Wine 12.0-rc3 · PowerShell 7.7.1 | 通过 | 通过 | 通过 | 通过 | 通过 |
+| Windows x64 · Wine 11 · PowerShell 7.4.22 | 通过 | 通过 | 通过 | 通过 | 通过 |
+
+- **实际安装**　在独立用户目录运行 [README 一键命令](../README.md#一键安装)。安装后重开相应 Shell，确认 `lsm 0.2.1`、`83 plugins` 和实际安装程序的 SHA-256。Windows ARM64 按 [Wine 兼容安装说明](../README.md#wine-兼容安装)启动 PowerShell。没有在原生 Windows 上执行。
+- **从 v0.1.9 升级**　先用 [v0.1.9 的校验表](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.9/SHA256SUMS) 核对旧包。在旧版上运行普通安装命令，退出码为 1，旧程序保留。`lsm update --check` 识别 v0.2.1 且不替换程序。分别从 v0.1.9 执行 `lsm update` 和[脚本覆盖升级](../README.md#怎样从旧版升级)，均得到 v0.2.1。核对了用户启动配置和项目 `.lsm.lock`，Windows 还检查了更新临时文件。
+- **目录选择**　macOS 两种架构和 Windows 的在线交互安装都验证了回车选择默认目录。Linux 在线验证设置 `LSM_NONINTERACTIVE=1`，另在两种架构的终端用正式包验证目录提示。macOS、Linux 和 Windows x64 都验证了自定义路径及重装回车沿用原选择。Linux 还验证了从旧版升级时保留自定义目录和其中的缓存文件。
+- **macOS 的 zsh**　设置 `SHELL=/bin/bash`，在自定义 `ZDOTDIR` 放入带有原配置的 `.zshrc`，然后执行一键安装。两种架构都正确选择了该文件，保留原内容，只写一个初始化块。重新打开 zsh 后，`lsm` 为函数，目录切换钩子已加载。另行重复执行 `lsm ac` 只添加一份补全配置。在新终端输入 `lsm up` 并按 Tab，得到 `lsm update`。
+- **网络重试**　匿名下载检查曾遇到连接中断。macOS x64 的一键命令首次下载压缩包时也遇到 `curl: (18)`。在全新的测试目录重跑原命令后通过，所有成功安装的程序都与发布包一致。
+- **本地回归**　Rust 格式检查、Clippy、41 项 Rust 测试、macOS 两种架构各 59 项 CLI 和菜单测试、4 项安装目录测试及 16 项打包发布测试通过。Windows x64 和 ARM64 分别通过 67 和 66 项离线检查。两个 Linux 程序所需的最高 glibc 符号版本均为 2.28。
+
+本轮验证安装与升级，包含两项清单修复的回归测试。逐个插件的双版本安装和清单恢复结果见 [v0.1.9 的 83 项插件复测](plugin-switch-v0.1.9.md)。
+
 ### v0.1.9 一键安装与升级
 
 2026-12-31，使用 Rust 1.101.0 和锁定依赖，在 Apple Silicon Mac 上本地编译了 [v0.1.9](https://github.com/fidelee/language-sum-manager/releases/tag/v0.1.9) 的六个安装包。发布标签对应提交 [3a9b0e8](https://github.com/fidelee/language-sum-manager/commit/3a9b0e8eea67e417dd1376ad09df408bda920b6c)。发布后，GitHub 最新正式版接口和 [releases/latest](https://github.com/fidelee/language-sum-manager/releases/latest) 均指向 v0.1.9。匿名下载的六个安装包、[SHA256SUMS](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.9/SHA256SUMS) 和两份在线安装脚本均与本地文件一致。

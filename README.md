@@ -48,7 +48,7 @@ irm https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.
 <summary><strong>安装位置、环境要求和脚本说明</strong></summary>
 
 - macOS 和 Linux 默认安装到 `~/.local/bin/lsm`，Windows 安装到 `$HOME\.local\bin\lsm.exe`。可重复安装同一版本。
-- macOS 检测到 zsh 或已有 `.zshrc` 时，会将 PATH 和 `eval "$(lsm init zsh)"` 追加到 `~/.zshrc`。若设置了 `ZDOTDIR`，则使用 `$ZDOTDIR/.zshrc`。已有配置会保留，重复安装只写一份。需要 Tab 补全时，另运行一次 `lsm ac`，再打开新终端。
+- macOS 检测到 zsh 或已有 `.zshrc` 时，会将 PATH 和 `eval "$(lsm init zsh)"` 追加到 `~/.zshrc`。若设置了 `ZDOTDIR`，则使用 `$ZDOTDIR/.zshrc`。已有配置会保留，重复安装只写一份。需要 Tab 补全时，另运行一次 `lsm ac`（即 `lsm add-completions`）。打开新的 zsh 终端，输入 `lsm up` 后按 Tab，即可补全为 `lsm update`。
 - 自动化环境可设置 `LSM_NONINTERACTIVE=1` 跳过提问。`LSM_HOME` 可直接指定数据目录，优先于保存在用户目录 `.lsm-home.json` 的选择。
 - macOS 和 Linux 需要 `curl`、`tar`、`awk`，以及 `sha256sum` 或 `shasum`。Linux 要求 glibc 2.28 或更高版本。支持 Bash、zsh 和 Fish。
 - Windows 请在 PowerShell 中运行，使用的终端需要允许执行可信的本地脚本。安装器会更新用户 PATH，并将初始化命令写入当前 PowerShell 的 `$PROFILE`。
@@ -149,6 +149,8 @@ sh install.sh --wine --offline .
 - **避免重复导入同一版本**　如果清单里的 `latest` 和具体版本号指向同一份安装，`lsm import` 会报告 `duplicate version`，保留原来的默认选择。请删除重复条目后重试。`--dry-run` 不联网解析 `latest`。
 - **保留自定义 Pixi 插件的包名映射**　插件 ID 和 Conda 包名不同时，`lsm freeze` 会保留插件 ID。`lsm use -p` 和 `lsm use -c` 会检查实际包名，防止复用错误的安装。
 - **离线资料**　六个平台的安装包均附带 [v0.1.9 的 83 项插件实测](docs/plugin-switch-v0.1.9.md)和[逐项结果 JSON](docs/switch-results-v0.1.9.json)。
+
+**[v0.2.1 发布后实测](docs/verification.md#v021-一键安装与升级)**　六个平台均通过一键安装、同版重装和从 v0.1.9 升级。`lsm update` 和带覆盖参数的安装脚本都可升级。macOS x64 使用 Rosetta，Linux 使用 QEMU，Windows 使用 Wine。Intel 版 macOS 第一次下载中断，重新运行后通过。
 
 ### v0.1.9 更新
 
