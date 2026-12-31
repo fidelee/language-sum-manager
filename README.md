@@ -1,7 +1,7 @@
 <h1 align="center">Language Sum Manager · lsm</h1>
 
 <p align="center">
-  <a href="https://github.com/fidelee/language-sum-manager/releases/tag/v0.1.7"><strong>v0.1.7</strong></a>
+  <a href="https://github.com/fidelee/language-sum-manager/releases/tag/v0.1.8"><strong>v0.1.8</strong></a>
   · macOS / Linux / Windows · x64 / ARM64<br><br>
   在终端输入 <code>lsm</code>，从 83 种语言和开发工具中选择一个，查看版本并安装。<br>
   同一台电脑上，老项目继续用 Node.js 20，新项目用 Node.js 22。
@@ -76,19 +76,19 @@ irm https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.
 
 ## 手动安装
 
-打开 [GitHub Releases](https://github.com/fidelee/language-sum-manager/releases/latest)，按系统和架构选择文件。Windows ARM 设备和 Apple Silicon 选 ARM64，64 位 Intel、AMD 设备选 x64。下表是 `v0.1.7` 的固定下载链接。
+打开 [GitHub Releases](https://github.com/fidelee/language-sum-manager/releases/latest)，按系统和架构选择文件。Windows ARM 设备和 Apple Silicon 选 ARM64，64 位 Intel、AMD 设备选 x64。下表是 `v0.1.8` 的固定下载链接。
 
 | 系统 | x64 | ARM64 | 解压后进入安装包目录运行 |
 | --- | --- | --- | --- |
-| macOS | [Intel · tar.gz](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.7/lsm-0.1.7-x86_64-apple-darwin.tar.gz) | [Apple Silicon · tar.gz](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.7/lsm-0.1.7-aarch64-apple-darwin.tar.gz) | `sh install.sh --setup zsh` |
-| Linux | [x64 · tar.gz](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.7/lsm-0.1.7-x86_64-unknown-linux-gnu.tar.gz) | [ARM64 · tar.gz](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.7/lsm-0.1.7-aarch64-unknown-linux-gnu.tar.gz) | `sh install.sh --setup bash` |
-| Windows | [x64 · ZIP](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.7/lsm-0.1.7-x86_64-pc-windows-gnullvm.zip) | [ARM64 · ZIP](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.7/lsm-0.1.7-aarch64-pc-windows-gnullvm.zip) | `.\install.ps1 -Setup` |
+| macOS | [Intel · tar.gz](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.8/lsm-0.1.8-x86_64-apple-darwin.tar.gz) | [Apple Silicon · tar.gz](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.8/lsm-0.1.8-aarch64-apple-darwin.tar.gz) | `sh install.sh --setup zsh` |
+| Linux | [x64 · tar.gz](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.8/lsm-0.1.8-x86_64-unknown-linux-gnu.tar.gz) | [ARM64 · tar.gz](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.8/lsm-0.1.8-aarch64-unknown-linux-gnu.tar.gz) | `sh install.sh --setup bash` |
+| Windows | [x64 · ZIP](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.8/lsm-0.1.8-x86_64-pc-windows-gnullvm.zip) | [ARM64 · ZIP](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.8/lsm-0.1.8-aarch64-pc-windows-gnullvm.zip) | `.\install.ps1 -Setup` |
 
-解压前比对[六份压缩包的 SHA-256](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.7/SHA256SUMS)。macOS 用 `shasum -a 256 文件名`，Linux 用 `sha256sum 文件名`，PowerShell 用 `Get-FileHash 文件名 -Algorithm SHA256`。请通过可信渠道核对摘要。macOS 包未经 Apple 公证，Windows 包未做代码签名。
+解压前比对[六份压缩包的 SHA-256](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.8/SHA256SUMS)。macOS 用 `shasum -a 256 文件名`，Linux 用 `sha256sum 文件名`，PowerShell 用 `Get-FileHash 文件名 -Algorithm SHA256`。请通过可信渠道核对摘要。macOS 包未经 Apple 公证，Windows 包未做代码签名。
 
-**从旧版升级**　请使用[升级命令](#怎样从旧版升级)。重新打开终端后运行 `lsm --version`，本版应显示 `lsm 0.1.7`。各版本的实测环境、结果和限制见[安装验证记录](docs/verification.md#一键安装实测)。
+**从旧版升级**　请使用[升级命令](#怎样从旧版升级)。重新打开终端后运行 `lsm --version`，本版应显示 `lsm 0.1.8`。各版本的实测环境、结果和限制见[安装验证记录](docs/verification.md#一键安装实测)。
 
-**手动升级**　解压 `v0.1.7` 后，在表中对应的安装命令末尾添加 `--force`（macOS / Linux）或 `-Force`（Windows）。如果旧版装在自定义位置，请同时指定原安装目录。
+**手动升级**　解压 `v0.1.8` 后，在表中对应的安装命令末尾添加 `--force`（macOS / Linux）或 `-Force`（Windows）。如果旧版装在自定义位置，请同时指定原安装目录。
 
 ### Wine 兼容安装
 
@@ -110,7 +110,7 @@ DOTNET_GCgen0size=0x8000000 wine 'C:\pwsh\pwsh.exe' -NoProfile -Command 'irm htt
 DOTNET_GCgen0size=0x8000000 wine 'C:\pwsh\pwsh.exe' -NoProfile -Command '& ([scriptblock]::Create((irm https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.ps1))) -Force'
 ```
 
-**验证**　看到 `Installed` 后，用新进程加载用户配置。升级到 `v0.1.7` 后应显示 `lsm 0.1.7`。
+**验证**　看到 `Installed` 后，用新进程加载用户配置。升级到 `v0.1.8` 后应显示 `lsm 0.1.8`。
 
 ```sh
 DOTNET_GCgen0size=0x8000000 wine 'C:\pwsh\pwsh.exe' -Command 'lsm --version'
@@ -142,13 +142,22 @@ curl -fsSL https://raw.githubusercontent.com/fidelee/language-sum-manager/main/i
 sh install.sh --wine --offline .
 ```
 
-## v0.1.7 更新
+## v0.1.8 更新
+
+从 **v0.1.7** 升级，在终端运行 `lsm update`。完成后运行 `lsm --version`，应显示 `lsm 0.1.8`。只想查看版本差异时用 `lsm update --check`。也可以[用一键安装脚本覆盖旧版](#怎样从旧版升级)。
+
+- **导入清单前检查冲突**　如果已有安装的来源或 Conda 包名不匹配，`lsm import --dry-run` 和 `lsm import` 都会在下载前提示冲突，保留原选择。
+- **识别损坏的安装**　`lsm use` 和清单导入拒绝复用空目录。已安装且版本名为 `latest` 的安装器可以离线复用。
+- **改善限流时的版本选择**　GitHub API 限流后，尝试从近期发布记录中找到两个不同的稳定版本，跳过指向同一文件的别名。
+- **源码按模块归类**　插件、安装、网络、存储和命令行等模块有了[独立目录](#源码结构)，常用命令和快捷键保持不变。
+
+### v0.1.7 更新
 
 修复 Windows 自更新后可能残留旧程序和解压文件的问题。新版先清理解压目录，待旧程序退出后再删除备份。关闭发起更新的 PowerShell 窗口也可以完成清理。
 
 **Windows 上从 v0.1.6 升级**时，建议这一次用[带 `-Force` 的 PowerShell 安装命令](#怎样从旧版升级)，跳过旧版的清理逻辑。新版本不会扫描删除以前留下的目录。
 
-**[发布后实测](docs/verification.md#一键安装实测)**　六个平台均能全新安装、从 v0.1.6 升级并恢复同一份工具清单。实测安装了两个 Ninja 版本和一个 fzf 版本，重新导入后仍选中较旧的 Ninja 1.13.1。macOS x64 使用 Rosetta，Linux 使用 QEMU，Windows 使用 Wine，未在原生 Windows 上验证。
+**[v0.1.7 发布后实测](docs/verification.md#一键安装实测)**　六个平台均能全新安装、从 v0.1.6 升级并恢复同一份工具清单。实测安装了两个 Ninja 版本和一个 fzf 版本，重新导入后仍选中较旧的 Ninja 1.13.1。macOS x64 使用 Rosetta，Linux 使用 QEMU，Windows 使用 Wine，未在原生 Windows 上验证。
 
 ### v0.1.6 更新
 
@@ -194,7 +203,7 @@ lsm use node@22.14.0 --require-checksum
 lsm exec -- node -v
 ```
 
-首行显示实际安装的版本，例如 `lsm 0.1.7`。`search --json` 显示最多五个候选版本及下载地址。最后一行应输出 `v22.14.0`。以后再次选择已安装的版本，可以直接切换。
+首行显示实际安装的版本，例如 `lsm 0.1.8`。`search --json` 显示最多五个候选版本及下载地址。最后一行应输出 `v22.14.0`。以后再次选择已安装的版本，可以直接切换。
 
 ### 给项目固定版本
 
@@ -259,7 +268,7 @@ lsm list                      # 查看已安装版本
 
 **Windows 数据来自 Wine 11。** Flutter 的版本和入口路径能切换，批处理启动器未通过三次运行检查。Groovy 与 WasmEdge 输出了版本号并返回 0，同时有额外报错。Cygwin、MSYS2、Rustup 只验证安装器入口。Linux 使用 QEMU，测试范围不覆盖原生 Windows 和另外三个架构。
 
-**`main` 分支的新修复**　导入前检查安装来源和空目录，离线复用已安装的 `latest` 版本，GitHub 接口限流时尝试获取两个不同的稳定版本。三个环境都用 Ninja 和 fd 复测了修复后的清单恢复与冲突保护。已发布的 v0.1.7 安装包保持原样。
+**本轮修复范围**　v0.1.8 包含清单恢复和版本查询修复。开发期间在上表三个环境中用 Ninja 和 fd 复测了清单恢复与冲突保护。表中完整的 83 项数据来自 v0.1.7。
 
 [查看 83 项版本和限制](docs/plugin-switch-v0.1.7.md) · [逐步结果 JSON](docs/switch-results-v0.1.7.json) · [v0.1.5 实测](docs/plugin-switch-v0.1.5.md) · [历史记录](docs/plugin-switch.md)
 
@@ -281,7 +290,7 @@ $plugins
 
 ### 怎样从旧版升级？
 
-先运行 `lsm --version`。**已安装 v0.1.6 或更新版本**时，运行以下命令即可从 GitHub 下载并更新当前的 lsm。
+先运行 `lsm --version`。**已安装 v0.1.7** 或其他支持自更新的版本时，运行以下命令即可从 GitHub 下载并更新当前的 lsm。
 
 ```sh
 lsm update
@@ -303,7 +312,7 @@ curl -fsSL https://raw.githubusercontent.com/fidelee/language-sum-manager/main/i
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.ps1))) -Force
 ```
 
-也可先下载并检查[安装脚本](install.sh)或 [PowerShell 脚本](install.ps1)，在脚本所在目录运行 `sh install.sh --force` 或 `.\install.ps1 -Force`。升级后重新打开终端，执行 `lsm --version` 和 `lsm plugins`。本版应显示 `lsm 0.1.7`，插件列表末行应显示 `83 plugins`。
+也可先下载并检查[安装脚本](install.sh)或 [PowerShell 脚本](install.ps1)，在脚本所在目录运行 `sh install.sh --force` 或 `.\install.ps1 -Force`。升级后重新打开终端，执行 `lsm --version` 和 `lsm plugins`。本版应显示 `lsm 0.1.8`，插件列表末行应显示 `83 plugins`。
 
 ### 安装后找不到 lsm，或者 node 还是旧版本？
 
