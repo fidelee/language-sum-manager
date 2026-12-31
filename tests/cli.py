@@ -430,6 +430,37 @@ class Commands(unittest.TestCase):
         self.assertIn('empty installation', self.run_cli('use', 'demo@1.2.0', ok=False))
         self.run_cli('r', 'demo@1.2.0')
 
+    def test_project_activation_rejects_unusable_installations(self):
+        self.fixture()
+        self.run_cli('use', 'demo@1.2.0', '-l')
+        lock = self.project / '.lsm.lock'
+        original = lock.read_bytes()
+        folder = self.root / 'installed/demo/1.2.0'
+        for problem in ('empty installation', 'wrong host'):
+            self.assertEqual('demo@1.2.0 installed', self.run_cli('cdhook'))
+            if problem == 'empty installation':
+                shutil.rmtree(folder / 'payload')
+                (folder / 'payload').mkdir()
+                (folder / 'payload/.DS_Store').touch()
+            else:
+                record = folder / '.installed.json'
+                data = json.loads(record.read_text())
+                data['platform'] = 'other-platform'
+                record.write_text(json.dumps(data))
+            for args in [('cdhook',), ('cdhook', '--install'), ('use', '-E'),
+                         ('env', '--json'), ('exec', '--', 'demo')]:
+                error = self.run_cli(*args, ok=False)
+                self.assertIn(problem, error)
+                self.assertIn('demo@1.2.0', error)
+            checks = json.loads(self.run_cli('doctor', '--json'))['checks']
+            self.assertEqual('WARN', next(r['status'] for r in checks if r['check'] == 'demo'))
+            self.assertEqual(original, lock.read_bytes())
+            self.run_cli('r', 'demo@1.2.0')
+            self.assertEqual('demo@1.2.0 missing', self.run_cli('cdhook'))
+            self.run_cli('cdhook', '--install')
+            self.assertEqual('1.2.0', self.run_cli('exec', '--', 'demo'))
+            self.assertEqual(original, lock.read_bytes())
+
     def test_empty_installation_is_not_reused_and_can_be_repaired(self):
         self.fixture()
         self.run_cli('use', 'demo@1.2.0')

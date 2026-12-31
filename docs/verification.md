@@ -27,6 +27,14 @@
 
 **本地回归**　格式检查、Clippy 和 42 项 Rust 测试通过。macOS 两种架构各通过 74 项命令行与菜单测试，另通过 4 项安装目录、4 项进度和 16 项打包发布测试。Windows x64 与 ARM64 分别通过 68 和 67 项离线检查。两个 Linux 程序所需的最高 glibc 符号版本均为 2.28。
 
+### v0.2.3 的 83 项插件复测
+
+这轮在 macOS ARM64、Debian 13.8 x64（QEMU）和 Windows x64（Wine 11）运行了三个平台的 v0.2.3 正式程序。详见[各平台的版本对、依赖与限制](plugin-switch-v0.2.3.md)和[逐步结果 JSON](switch-results-v0.2.3.json)。本节记录插件安装与切换，前一节记录管理器自身的安装与升级。
+
+**发布后修复**　三平台均用正式包复现了空安装和其他平台的记录被项目锁接受、下载正文中断后直接失败的问题。换用从同一份源码编译的修复版后，前者会报告异常，后者在第二次返回完整归档时通过校验并安装。另在 macOS 伪终端复现并修复了主菜单本地列表重新安装消失版本、把本地 `latest` 当作远端查询的问题。参见[验证步骤与恢复方式](plugin-switch-v0.2.3.md#问题与修复)。
+
+**修复版回归**　macOS ARM64 通过 Rust 格式检查、Clippy 和 42 项 Rust 单元测试。Python 回归共 108 项通过，另有 78 个子测试通过，无跳过。包括 88 项命令行、菜单、进度和下载测试，4 项安装目录测试，以及 16 项打包和发布测试。打包测试使用六份正式程序核对目标架构，验证离线文档会带上本轮报告及 JSON。已发布的 v0.2.3 包保持原样。
+
 ### v0.2.2 一键安装与升级
 
 2026-12-31，在 Apple Silicon Mac 上用 Rust 1.101.0 和锁定的依赖编译了 [v0.2.2 的六个安装包](https://github.com/fidelee/language-sum-manager/releases/tag/v0.2.2)。发布后匿名下载了两个安装脚本、六个安装包和 [SHA256SUMS](https://github.com/fidelee/language-sum-manager/releases/download/v0.2.2/SHA256SUMS)，内容均与本地文件一致。

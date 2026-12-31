@@ -16,7 +16,7 @@
   · <a href="docs/usage.md">使用手册</a>
   · <a href="docs/usage.md#命令和简写">33 个命令及简写</a>
   · <a href="docs/tools.md">83 项工具速查</a>
-  · <a href="docs/plugin-switch-v0.2.1.md">三平台插件实测</a>
+  · <a href="docs/plugin-switch-v0.2.3.md">三平台插件实测</a>
   · <a href="#源码结构">源码结构</a>
   · <a href="#常见问题">常见问题</a>
 </p>
@@ -150,6 +150,14 @@ sh install.sh --wine --offline .
 ```
 
 ## v0.2.3 更新
+
+**发布后的源码修复**　[三平台插件实测](#插件实测)发现了本地选择、安装记录和下载中断问题。`main` 已修复，以下改动尚未包含在 v0.2.3 正式包中。
+
+- 主菜单按 `l` 打开的本地版本表只选用现有版本。版本名为 `latest` 时可离线切换，已经删除的版本不会被重新下载。
+- `lsm cdhook` 和 `lsm use -E` 不再把空目录或其他平台的安装当成可用版本。遇到损坏记录时可按[项目锁恢复说明](docs/usage.md#固定项目版本)处理。
+- 下载内容中途断开时最多自动重试两次，每次从头下载并重新校验。持续失败时保留原选择。
+
+**正式版功能**
 
 从 v0.2.2 升级，先用 `lsm update --check` 查看版本，再运行 `lsm update`。重新打开终端以加载新版 Shell 函数，确认 `lsm --version` 显示 `lsm 0.2.3`。使用安装脚本升级时请加[覆盖参数](#怎样从旧版升级)。
 
@@ -303,7 +311,7 @@ lsm list                      # 查看已安装版本
 
 ## 插件实测
 
-以下为 **v0.2.1 正式包** 的插件测试记录。三个环境分别检查了 83 个插件，共 249 个组合。**239 个组合实装了两个不同版本，完成 A → B → A 切换，导入清单后恢复了原选择**。再次导出的 239 份清单都与原文件逐字节一致。另有 10 个组合没有匹配的安装包。
+用 **v0.2.3 正式版** 在下列环境分别查询 83 个插件，共 249 组。**239 组有适配包，均实装了两个不同版本，完成 A → B → A 切换，导入清单后恢复原选择**。重新导出的 239 份清单均与原件逐字节一致。另有 10 组没有适配包。
 
 | 环境 | 已查 | 无包 | 实装两版 | A → B → A | 导出和恢复 | 路径切换 | 三次启动 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -311,11 +319,11 @@ lsm list                      # 查看已安装版本
 | Debian 13.8 x64 · QEMU | 83 | 4 | 79 | 79 | 79 | 79 | 79 |
 | Windows x64 · Wine 11 | 83 | 1 | 82 | 82 | 82 | 82 | 81 |
 
-**238 个组合的入口命令三次均以 0 退出并有输出。** Wine 下的 `flutter.bat` 三次都超时，改用 SDK 自带的 Dart 查询时，依次返回了 Flutter 3.7.12 → 3.7.11 → 3.7.12。Groovy 和 WasmEdge 在 Wine 下输出了版本号，同时有额外报错。仓颉的 GitCode 接口返回 429，三个平台改用官网稳定版补测。Windows 使用 Wine，未在原生 Windows 上运行这轮测试。
+**启动检查**　在 238 组中，三个阶段的入口均指向所选版本，命令退出码为 0 且有输出。Wine 下 `flutter.bat` 三次启动均超时，改用 SDK 自带 Dart 查询时，依次返回 3.7.12 → 3.7.11 → 3.7.12。Wine 下的 Groovy 和 WasmEdge 同时输出了额外报错。Windows 使用 Wine，未覆盖原生 Windows。
 
-**清单恢复**　v0.2.2 已修复两项问题。导入文本清单失败后会保留原有 PATH 设置。插件 ID 和包名不同时，即使暂时缺少插件定义，导出清单仍会保留正确来源。两个问题均已在三平台复现并用修复版复测。使用 v0.2.1 时请保留自定义插件定义，导入前先备份现有选择。详见[复现和恢复方法](docs/plugin-switch-v0.2.1.md#清单问题与修复)。从 v0.1.9 迁移时请先[排查重复版本和包名冲突](docs/usage.md#避免重复版本和包名冲突)。
+**如何复核**　[逐项版本与环境说明](docs/plugin-switch-v0.2.3.md)和[逐步结果 JSON](docs/switch-results-v0.2.3.json)列出了版本对、下载重试、启动异常和导入前卸载的版本。[修复版的补测](docs/plugin-switch-v0.2.3.md#问题与修复)未计入表格。
 
-[83 项版本对与限制](docs/plugin-switch-v0.2.1.md) · [逐步结果 JSON](docs/switch-results-v0.2.1.json) · [v0.1.9 实测](docs/plugin-switch-v0.1.9.md) · [v0.1.8 实测](docs/plugin-switch-v0.1.8.md) · [v0.1.7 实测](docs/plugin-switch-v0.1.7.md) · [v0.1.5 实测](docs/plugin-switch-v0.1.5.md) · [历史记录](docs/plugin-switch.md)
+[上轮 v0.2.1 实测](docs/plugin-switch-v0.2.1.md) · [v0.1.9 实测](docs/plugin-switch-v0.1.9.md) · [v0.1.8 实测](docs/plugin-switch-v0.1.8.md) · [v0.1.7 实测](docs/plugin-switch-v0.1.7.md) · [v0.1.5 实测](docs/plugin-switch-v0.1.5.md) · [历史记录](docs/plugin-switch.md)
 
 ## 常见问题
 
@@ -381,7 +389,7 @@ curl -fsSL https://raw.githubusercontent.com/fidelee/language-sum-manager/main/i
 
 ### 所有工具都支持六个平台吗？
 
-每个插件依赖上游为相应系统和架构提供发行包。可用 `lsm search node --target linux-arm64` 先查目标平台。Cygwin 和 MSYS2 提供官方安装器。部分工具需要 Java、.NET 等额外运行时。见[三平台实测版本](docs/plugin-switch-v0.2.1.md)和[逐项查询与恢复记录](docs/switch-results-v0.2.1.json)。
+每个插件依赖上游为相应系统和架构提供发行包。可用 `lsm search node --target linux-arm64` 先查目标平台。Cygwin 和 MSYS2 提供官方安装器。部分工具需要 Java、.NET 等额外运行时。见[三平台实测版本](docs/plugin-switch-v0.2.3.md)和[逐项查询与恢复记录](docs/switch-results-v0.2.3.json)。
 
 ## 源码结构
 
@@ -419,6 +427,8 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo build --locked
 python3 -B tests/cli.py
 python3 -B tests/tui.py
+python3 -B tests/download_test.py
+python3 -B -m unittest discover -s tests -p install_progress.py
 python3 -B tests/install_home.py
 python3 -B tests/package_test.py
 python3 -B tests/release_test.py

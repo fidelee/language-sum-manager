@@ -126,7 +126,8 @@ pub(super) fn run(action: Action) -> Result<i32> {
             current: false,
             json: false,
         } if tui::interactive() => {
-            if let Some(tui::Choice::Use { spec, scope }) = tui::installed(&store, sdk.as_deref())?
+            if let Some(tui::Choice::Use { spec, scope, .. }) =
+                tui::installed(&store, sdk.as_deref())?
             {
                 install::activate(
                     &store,
@@ -226,6 +227,7 @@ pub(super) fn run(action: Action) -> Result<i32> {
             }
         }
         Action::Use {
+            installed_only,
             spec,
             file,
             enable_locked_version,
@@ -244,7 +246,7 @@ pub(super) fn run(action: Action) -> Result<i32> {
                 }
                 for (id, version) in &locked {
                     ensure!(
-                        store.get(id, version)?.is_some(),
+                        store.reusable(id, version)?.is_some(),
                         "missing {id}@{version}, run lsm cdhook --install first"
                     );
                 }
@@ -286,7 +288,7 @@ pub(super) fn run(action: Action) -> Result<i32> {
                     manual_env: manual_conda,
                     strict: require_checksum,
                     fresh: no_cache,
-                    installed_only: false,
+                    installed_only,
                 },
             )?;
             for (id, v) in &changed {
@@ -352,7 +354,7 @@ pub(super) fn run(action: Action) -> Result<i32> {
         Action::Cdhook { install: apply } => {
             let mut pending = vec![];
             for (k, v) in state::versions(&state::project()?)? {
-                let exists = store.get(&k, &v)?.is_some();
+                let exists = store.reusable(&k, &v)?.is_some();
                 println!("{k}@{v} {}", if exists { "installed" } else { "missing" });
                 if !exists {
                     pending.push(format!("{k}@{v}"));

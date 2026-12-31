@@ -277,6 +277,38 @@ class Interactive(unittest.TestCase):
         self.assertEqual('1.2.0<current>', self.run_cli('l', 'demo'))
         self.assertFalse(self.lock.exists())
 
+    def test_manage_local_selection_does_not_reinstall_removed_version(self):
+        self.workspace.fixture()
+        self.workspace.env['SHELL'] = shutil.which('true') or '/bin/false'
+        for key in (b'u', b'l', b's'):
+            self.run_cli('use', 'demo@1.10.0')
+            self.run_cli('use', 'demo@1.2.0')
+            self.start()
+            self.send(b'demo\rl')
+            self.read_until(b'<current>')
+            self.run_cli('r', 'demo@1.10.0')
+            self.send(b'\t' + key)
+            self.assertIn(b'demo@1.10.0 is no longer installed', self.finish())
+            self.assertNotEqual(0, self.child.returncode)
+            self.assertEqual('1.2.0<current>', self.run_cli('l', 'demo'))
+            self.assertFalse(self.lock.exists())
+
+    def test_manage_local_latest_is_literal_offline(self):
+        self.workspace.fixture()
+        row = json.loads(self.workspace.web.files['/list'])[0]
+        self.workspace.web.files['/list'] = json.dumps([dict(row, version='latest')]).encode()
+        self.run_cli('use', 'demo@latest')
+        shutil.rmtree(self.workspace.root / 'cache')
+        self.workspace.web.files.clear()
+        self.start()
+        self.send(b'demo\rl')
+        self.read_until(b'<current>')
+        self.send(b'\tu')
+        self.assertIn(b'selected demo@latest', self.finish())
+        self.assertEqual(0, self.child.returncode)
+        self.assertEqual('latest', self.run_cli('local', 'demo', '-c'))
+        self.assertEqual(row['version'], self.run_cli('exec', '--', 'demo'))
+
     def test_local_literal_latest_and_compact_shortcuts(self):
         self.workspace.fixture()
         row = json.loads(self.workspace.web.files['/list'])[0]

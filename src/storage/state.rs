@@ -416,19 +416,31 @@ impl Store {
         );
         Ok(Some(data))
     }
-    /// An empty payload must remain removable, but cannot be activated or reused.
+    /// 读取可复用的本机安装。仅查看或移除损坏记录时仍可调用 get。
     pub fn reusable(&self, id: &str, v: &str) -> Result<Option<Installed>> {
         let record = self.get(id, v)?;
-        if record.is_some() {
-            let payload = self.dir(id, v)?.join("payload");
-            let mut entries = installation_entries(&payload)?;
-            ensure!(
-                entries.next().transpose()?.is_some(),
-                "empty installation {id}@{v}, run `lsm r {id}@{v}` and reinstall"
-            );
+        if let Some(installed) = &record {
+            self.check_activation(installed)?;
         }
         Ok(record)
     }
+
+    /// 激活前检查目标平台和实际内容，避免把空目录或其他平台的文件加入 PATH。
+    pub fn check_activation(&self, installed: &Installed) -> Result<()> {
+        let (id, v) = (&installed.id, &installed.version);
+        ensure!(
+            installed.platform == registry::Target::host().triple(),
+            "wrong host for {id}@{v}: installation belongs to another platform"
+        );
+        let payload = self.dir(id, v)?.join("payload");
+        let mut entries = installation_entries(&payload)?;
+        ensure!(
+            entries.next().transpose()?.is_some(),
+            "empty installation {id}@{v}, run `lsm r {id}@{v}` and reinstall"
+        );
+        Ok(())
+    }
+
     pub fn commit(&self, stage: tempfile::TempDir, record: &Installed) -> Result<()> {
         directory(&self.parent(&record.id)?)?;
         let dest = self.dir(&record.id, &record.version)?;

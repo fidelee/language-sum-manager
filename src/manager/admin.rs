@@ -47,13 +47,10 @@ pub fn doctor(
     let installed = store.all(None)?;
     check("installed", true, installed.len().to_string());
     for (id, v) in store.effective()? {
-        check(
-            &id,
-            store
-                .get(&id, &v)?
-                .is_some_and(|m| m.platform == registry::Target::host().triple()),
-            v,
-        );
+        match store.reusable(&id, &v) {
+            Ok(record) => check(&id, record.is_some(), v),
+            Err(error) => check(&id, false, error.to_string()),
+        }
     }
     let warnings = rows.iter().filter(|r| r["status"] != "OK").count();
     if quiet {

@@ -24,9 +24,16 @@ pub enum Scope {
 }
 
 pub enum Choice {
-    Use { spec: String, scope: Scope },
+    Use {
+        spec: String,
+        scope: Scope,
+        installed_only: bool,
+    },
     Remove(String),
-    Clear { id: String, version: Option<String> },
+    Clear {
+        id: String,
+        version: Option<String>,
+    },
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -610,6 +617,7 @@ fn browse(
                 return Ok(Some(Choice::Use {
                     spec: format!("{}@{}", plugin.value, row.value),
                     scope,
+                    installed_only: local,
                 }));
             }
         }

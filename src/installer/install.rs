@@ -248,10 +248,6 @@ pub(crate) fn provision(
             "version already installed with a different backend or Conda package"
         );
         ensure!(
-            record.platform == Target::host().triple(),
-            "installation belongs to another platform"
-        );
-        ensure!(
             !strict || record.pixi || record.verified,
             "installed version is unverified"
         );
@@ -265,7 +261,7 @@ pub(crate) fn provision(
     ensure!(version != "all", "reserved version");
     if let Some(m) = store.reusable(id, version)? {
         ensure!(
-            m.platform == Target::host().triple() && (!pixi || m.matches_conda_package(id)),
+            !pixi || m.matches_conda_package(id),
             "incompatible installation"
         );
         ensure!(

@@ -127,6 +127,9 @@ pub(super) enum Action {
     /// Install or select TOOL@VERSION, or restore a file
     #[command(visible_aliases=["u","h","install"])]
     Use {
+        // 仅由菜单传入，命令行 use 仍允许安装缺失版本。
+        #[arg(skip)]
+        installed_only: bool,
         #[arg(required_unless_present_any = ["file", "enable_locked_version"])]
         spec: Option<String>,
         #[arg(short, long, conflicts_with = "spec")]

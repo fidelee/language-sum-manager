@@ -31,7 +31,7 @@ fn start() -> Result<i32> {
         });
     }
     let store = Store::open()?;
-    let (spec, scope) = match tui::select(&store)? {
+    let (spec, scope, installed_only) = match tui::select(&store)? {
         None => return Ok(0),
         Some(tui::Choice::Remove(spec)) => return run(Action::Uninstall { spec }),
         Some(tui::Choice::Clear { id, version }) => {
@@ -42,10 +42,15 @@ fn start() -> Result<i32> {
             );
             return Ok(0);
         }
-        Some(tui::Choice::Use { spec, scope }) => (spec, scope),
+        Some(tui::Choice::Use {
+            spec,
+            scope,
+            installed_only,
+        }) => (spec, scope, installed_only),
     };
     eprintln!("正在安装或切换 {spec}");
     run(Action::Use {
+        installed_only,
         spec: Some(spec),
         file: None,
         enable_locked_version: false,

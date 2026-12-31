@@ -98,10 +98,7 @@ impl Environment {
             if m.manual_env {
                 continue;
             }
-            ensure!(
-                m.platform == registry::Target::host().triple(),
-                "wrong host for {id}@{v}"
-            );
+            store.check_activation(&m)?;
             let payload = store.dir(&id, &v)?.join("payload");
             let home = if m.pixi {
                 payload.clone()

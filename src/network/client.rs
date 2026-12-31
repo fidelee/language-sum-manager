@@ -9,7 +9,7 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::{
     env,
-    io::{Read, Write},
+    io::{Read, Seek, Write},
     time::Duration,
 };
 
@@ -97,7 +97,12 @@ impl Net {
     pub fn json(&self, url: &str) -> Result<Value> {
         serde_json::from_str(&self.text(url)?).context("unexpected JSON from publisher")
     }
-    pub fn download(&self, address: &str, name: &str, file: &mut impl Write) -> Result<String> {
+    pub fn download(
+        &self,
+        address: &str,
+        name: &str,
+        file: &mut tempfile::NamedTempFile,
+    ) -> Result<String> {
         let url = Url::parse(address)?;
         validate(&url)?;
         let stats = Transfer::default();
@@ -120,54 +125,106 @@ impl Net {
             if let Some(token) = token(&url) {
                 req = req.bearer_auth(token);
             }
-            let template = req.try_clone();
-            let mut response = req.send().await.map_err(|e| e.without_url())?;
-            check(response.status(), &url)?;
-            let length = response.content_length();
-            stats.total.set(length);
-            ensure!(
-                length.is_none_or(|n| n <= 4 << 30),
-                "download exceeds 4 GiB"
-            );
-            let mut hash = Sha256::new();
-            if self.config.threads > 1
-                && let (Some(n), Some(request)) = (length, template)
-                && n > PART_SIZE
-                && response
-                    .headers()
-                    .get("accept-ranges")
-                    .is_some_and(|v| v == "bytes")
-                && let Some(etag) = response
-                    .headers()
-                    .get("etag")
-                    .filter(|v| v.as_bytes().starts_with(b"\""))
-                && ranges(request, etag, n, self.config.threads, |part| {
-                    file.write_all(part)?;
-                    hash.update(part);
-                    stats.bytes.set(stats.bytes.get() + part.len() as u64);
-                    Ok(())
-                })
-                .await?
-            {
-                file.flush()?;
-                return Ok(hex::encode(hash.finalize()));
+            let file = file.as_file_mut();
+            let mut retries = 0;
+            loop {
+                match download_once(&req, &url, file, &stats, self.config.threads).await {
+                    Err(e) if e.is::<IncompleteBody>() && retries < 2 => {}
+                    result => return result,
+                }
+                // A fresh GET may return a different object. Discard the entire previous attempt.
+                file.set_len(0)?;
+                file.rewind()?;
+                stats.bytes.set(0);
+                stats.total.set(None);
+                retries += 1;
+                tokio::time::sleep(Duration::from_millis(250 * retries)).await;
             }
-            let mut total = 0u64;
-            while let Some(buf) = response.chunk().await.map_err(|e| e.without_url())? {
-                total += buf.len() as u64;
-                ensure!(total <= 4 << 30, "download exceeds 4 GiB");
-                hash.update(&buf);
-                file.write_all(&buf)?;
-                stats.bytes.set(total);
-            }
-            ensure!(
-                total > 0 && length.is_none_or(|n| n == total),
-                "empty or incomplete download"
-            );
-            file.flush()?;
-            Ok(hex::encode(hash.finalize()))
         }))
     }
+}
+
+// Only interrupted response bodies are retryable. HTTP, validation and disk errors
+// must propagate without another request, even if they occur inside a range task.
+#[derive(Debug)]
+struct IncompleteBody;
+
+impl std::fmt::Display for IncompleteBody {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("incomplete download")
+    }
+}
+
+async fn read_body(
+    mut response: reqwest::Response,
+    expected: Option<u64>,
+    mut consume: impl FnMut(&[u8]) -> Result<()>,
+) -> Result<()> {
+    let mut total = 0u64;
+    while let Some(buf) = response
+        .chunk()
+        .await
+        .map_err(|e| e.without_url())
+        .context(IncompleteBody)?
+    {
+        total += buf.len() as u64;
+        ensure!(total <= 4 << 30, "download exceeds 4 GiB");
+        ensure!(expected.is_none_or(|n| total <= n), "oversized response");
+        consume(&buf)?;
+    }
+    ensure!(expected.is_none_or(|n| total == n), IncompleteBody);
+    ensure!(total > 0, "empty download");
+    Ok(())
+}
+
+async fn download_once(
+    request: &reqwest::RequestBuilder,
+    url: &Url,
+    file: &mut impl Write,
+    stats: &Transfer,
+    threads: usize,
+) -> Result<String> {
+    let response = request
+        .try_clone()
+        .context("cannot clone download request")?
+        .send()
+        .await
+        .map_err(|e| e.without_url())?;
+    check(response.status(), url)?;
+    let length = response.content_length();
+    stats.total.set(length);
+    ensure!(
+        length.is_none_or(|n| n <= 4 << 30),
+        "download exceeds 4 GiB"
+    );
+    let mut hash = Sha256::new();
+    let mut write = |part: &[u8]| -> Result<()> {
+        file.write_all(part)?;
+        hash.update(part);
+        stats.bytes.set(stats.bytes.get() + part.len() as u64);
+        Ok(())
+    };
+    let ranged = if threads > 1
+        && let Some(n) = length
+        && n > PART_SIZE
+        && response
+            .headers()
+            .get("accept-ranges")
+            .is_some_and(|v| v == "bytes")
+        && let Some(etag) = response
+            .headers()
+            .get("etag")
+            .filter(|v| v.as_bytes().starts_with(b"\""))
+    {
+        ranges(request, etag, n, threads, &mut write).await?
+    } else {
+        false
+    };
+    if !ranged {
+        read_body(response, length, write).await?;
+    }
+    file.flush()?;
+    Ok(hex::encode(hash.finalize()))
 }
 
 const PART_SIZE: u64 = 2 * 1024 * 1024;
@@ -175,7 +232,7 @@ const PART_SIZE: u64 = 2 * 1024 * 1024;
 /// Bound outstanding memory to threads × 2 MiB. A server that ignores Range
 /// on the first batch can still use the original, unmodified full response.
 async fn ranges(
-    request: reqwest::RequestBuilder,
+    request: &reqwest::RequestBuilder,
     tag: &reqwest::header::HeaderValue,
     size: u64,
     threads: usize,
@@ -197,7 +254,7 @@ async fn ranges(
                 .header("If-Range", tag.clone());
             let etag = tag.clone();
             tasks.spawn(async move {
-                let mut r = part.send().await.map_err(|e| e.without_url())?;
+                let r = part.send().await.map_err(|e| e.without_url())?;
                 let expected = format!("bytes {start}-{end}/{size}");
                 ensure!(
                     r.status() == reqwest::StatusCode::PARTIAL_CONTENT
@@ -209,11 +266,11 @@ async fn ranges(
                 );
                 let len = (end - start + 1) as usize;
                 let mut data = Vec::with_capacity(len);
-                while let Some(c) = r.chunk().await.map_err(|e| e.without_url())? {
-                    ensure!(data.len() + c.len() <= len, "oversized range response");
-                    data.extend_from_slice(&c);
-                }
-                ensure!(data.len() == len, "short range response");
+                read_body(r, Some(len as u64), |chunk| {
+                    data.extend_from_slice(chunk);
+                    Ok(())
+                })
+                .await?;
                 Ok::<_, anyhow::Error>((start, data))
             });
         }
