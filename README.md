@@ -15,7 +15,7 @@
   · <a href="#把工具和选中的版本带到另一台机器">导出与恢复</a>
   · <a href="docs/usage.md">使用手册</a>
   · <a href="docs/tools.md">83 项工具速查</a>
-  · <a href="docs/plugin-switch-v0.1.8.md">三平台插件实测</a>
+  · <a href="docs/plugin-switch-v0.1.9.md">三平台插件实测</a>
   · <a href="#源码结构">源码结构</a>
   · <a href="#常见问题">常见问题</a>
 </p>
@@ -267,7 +267,7 @@ lsm list                      # 查看已安装版本
 
 ## 插件实测
 
-用 **v0.1.8 正式包**在三个环境分别查询 83 个插件。249 个组合中，239 个有匹配包。每个组合都从清单安装两个不同版本，按 A → B → A 切换，导出后改选 B，再导入清单恢复 A。**239 份清单再次导出后都与原文件逐字节相同。**
+使用 **v0.1.9 正式包**，在三个环境分别查询 83 个插件。249 个组合中有 10 个没有匹配的安装包。其余 **239 个组合都实际安装了两个版本，完成 A → B → A 切换，并从清单恢复了原选择**。再次导出的 239 份清单与原文件逐字节一致。
 
 | 环境 | 已查 | 无包 | 实装两版 | A → B → A | 导出和恢复 | 路径切换 | 三次启动 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -275,11 +275,11 @@ lsm list                      # 查看已安装版本
 | Debian 13.8 x64 · QEMU | 83 | 4 | 79 | 79 | 79 | 79 | 79 |
 | Windows x64 · Wine 11 | 83 | 1 | 82 | 82 | 82 | 82 | 81 |
 
-**238 个组合的标准入口三次都能启动。** 唯一例外是 Wine 下的 `flutter.bat`，三次都超时。通过 SDK 自带的 Dart 启动 Flutter，版本号依次为 3.7.12、3.7.11、3.7.12。Groovy 和 WasmEdge 输出版本号且退出码为 0，同时有额外报错。Cygwin、MSYS2、Rustup 只检查安装器入口。本轮插件测试未覆盖原生 Windows、macOS x64、Linux ARM64 和 Windows ARM64。
+**238 个组合的入口命令三次均以 0 退出并有输出。** Wine 下的 `flutter.bat` 三次都超时。改用 SDK 自带的 Dart 启动 Flutter，读到的版本依次为 3.7.12 → 3.7.11 → 3.7.12。Groovy 和 WasmEdge 在 Wine 下输出了版本号且退出码为 0，同时有额外报错。Cygwin、MSYS2、Rustup 仅检查安装器入口。本轮插件测试未覆盖原生 Windows、macOS x64、Linux ARM64 和 Windows ARM64。[Wine 下核对 Flutter 版本](docs/plugin-switch-v0.1.9.md#在-wine-中核对-flutter-版本)
 
-**清单兼容性**　上表使用 v0.1.8 正式包。若清单中的 `latest` 解析到其他来源的已安装版本，请升级至 v0.1.9 再导入。要在另一台机器上恢复相同版本，请保留导出时的具体版本号。[查看复现和复测结果](docs/plugin-switch-v0.1.8.md#main-分支的修复与复测)
+**用 v0.1.9 恢复清单时**，建议保留 `lsm export` 写出的具体版本号。不要同时列出 `latest` 和它指向的版本。自定义 Pixi 插件的 ID 与实际包名不同时，直接用插件 ID 安装，避免附加 `-p` 或 `-c`。这两个问题已在 `main` 修复并通过三平台复测，已发布的 v0.1.9 安装包保持不变。[查看复现与修复](docs/plugin-switch-v0.1.9.md#清单问题与修复) · [修复旧清单](docs/usage.md#避免重复版本和包名冲突)
 
-[查看 83 项版本和限制](docs/plugin-switch-v0.1.8.md) · [逐步结果 JSON](docs/switch-results-v0.1.8.json) · [v0.1.7 实测](docs/plugin-switch-v0.1.7.md) · [v0.1.5 实测](docs/plugin-switch-v0.1.5.md) · [历史记录](docs/plugin-switch.md)
+[查看 83 项版本和限制](docs/plugin-switch-v0.1.9.md) · [逐步结果 JSON](docs/switch-results-v0.1.9.json) · [v0.1.8 实测](docs/plugin-switch-v0.1.8.md) · [v0.1.7 实测](docs/plugin-switch-v0.1.7.md) · [v0.1.5 实测](docs/plugin-switch-v0.1.5.md) · [历史记录](docs/plugin-switch.md)
 
 ## 常见问题
 
@@ -343,7 +343,7 @@ curl -fsSL https://raw.githubusercontent.com/fidelee/language-sum-manager/main/i
 
 ### 所有工具都支持六个平台吗？
 
-每个插件依赖上游为相应系统和架构提供发行包。可用 `lsm search node --target linux-arm64` 先查目标平台。Cygwin 和 MSYS2 提供官方安装器。部分工具需要 Java、.NET 等额外运行时。见[三平台实测版本](docs/plugin-switch-v0.1.8.md)和[逐项查询与恢复记录](docs/switch-results-v0.1.8.json)。
+每个插件依赖上游为相应系统和架构提供发行包。可用 `lsm search node --target linux-arm64` 先查目标平台。Cygwin 和 MSYS2 提供官方安装器。部分工具需要 Java、.NET 等额外运行时。见[三平台实测版本](docs/plugin-switch-v0.1.9.md)和[逐项查询与恢复记录](docs/switch-results-v0.1.9.json)。
 
 ## 源码结构
 

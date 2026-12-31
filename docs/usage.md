@@ -211,6 +211,14 @@ lsm local node -c
 
 **手写清单中的 `latest`**　使用 v0.1.8 时，建议保留 `lsm export` 导出的具体版本号。把版本号改成 `latest` 后，如果解析出的版本已通过其他来源安装，v0.1.8 可能误选它。例如清单要求用插件安装 Ninja，本机却只有同一版本的 Pixi 安装。v0.1.9 已补上解析后的来源检查，发现冲突会报 `incompatible installation`，原默认选择不变。`--dry-run` 不联网解析别名，无法预判此类冲突。版本名本身就是 `latest` 的已装安装器仍可离线复用。
 
+### 避免重复版本和包名冲突
+
+**v0.1.9 用户**　跨机器恢复时，保留 `lsm export` 写出的具体版本号。手写清单里不要给同一工具同时列出 `latest` 和它所指向的具体版本。假如 `ninja@latest` 解析为 `1.13.2`，两条记录可能被当作两份安装，导入时改变默认选择，再次导出却只剩一条。
+
+自定义 Pixi 插件的 ID 可以和包名不同。例如插件 `aliaslua` 映射到 conda-forge 的 `lua` 时，使用 `lsm use aliaslua@5.5.0`。`-p` 和 `-c` 会直接按 `aliaslua` 这个包名查找。若旧清单因此报告 `incompatible installation`，先备份 JSON，确认目标机器有相同的插件定义，且安装来源确为 `conda-forge/lua`，再将该条目的 `backend` 改回 `plugin`。先运行 `lsm import --dry-run`，核对预览后执行 `lsm import`。
+
+**发布后的源码修复**　`main` 在解析 `latest` 后检查重复版本，遇到冲突会报告 `duplicate version` 并保留原默认选择。`-p`、`-c` 复用安装前会核对实际包名，`lsm freeze` 保留异名插件的 ID。这些修复未包含在 v0.1.9 安装包中。[查看三平台复测](plugin-switch-v0.1.9.md#清单问题与修复)
+
 ### 兼容已有的文本清单
 
 `.lsm.lock` 用来共享一个项目的版本要求。`freeze` 用来导出当前用户已安装的全部受管版本，包括同一工具的其他版本。若想导出用户默认选择，请在没有项目锁和临时会话的目录执行。

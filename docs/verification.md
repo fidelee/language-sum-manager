@@ -20,7 +20,11 @@
 - **配置与清理**　macOS 的 `.zshrc`、Linux 的 `.bashrc` 和项目 `.lsm.lock` 内容保持不变。Windows 两种架构的 PowerShell 初始化块均只有一处，自更新后安装目录中只剩 `lsm.exe`。ARM64 使用 [Wine 兼容命令](../README.md#wine-兼容安装)，按回车选择默认目录 `C:\users\lsm\.lsm`。本轮未在原生 Windows 上运行。
 - **本地回归**　格式检查、Clippy、41 项 Rust 测试、macOS ARM64 的 61 项命令行、菜单及安装目录测试、Rosetta x64 的 57 项命令行和菜单测试、16 项打包发布测试均通过。Windows x64 和 ARM64 分别通过 67 和 66 项离线检查。Linux 包需要的最高 glibc 符号版本为 2.28。
 
-本轮验证了安装、升级和插件列表。下方 [83 项插件的逐项安装与切换记录](plugin-switch-v0.1.8.md)使用 v0.1.8。
+### v0.1.9 的 83 项插件复测
+
+在 macOS ARM64、Debian 13.8 x64（QEMU）和 Windows x64（Wine 11）分别检查 83 项插件。239 个有包的组合均完成双版本实装、切换、导出、导入恢复和逐字节再导出比对，另外 10 个组合没有匹配包。**238 个组合的入口命令三次均以 0 退出并有输出。** Wine 下的 `flutter.bat` 三次都超时。改用 SDK 自带的 Dart 启动 Flutter，读到的版本依次为 3.7.12 → 3.7.11 → 3.7.12。Groovy 和 WasmEdge 在 Wine 下输出了版本号且退出码为 0，同时有额外报错。Cygwin、MSYS2、Rustup 仅检查安装器入口。
+
+[逐项版本和限制](plugin-switch-v0.1.9.md) · [逐步结果 JSON](switch-results-v0.1.9.json) · [两项清单问题与三平台补丁复测](plugin-switch-v0.1.9.md#清单问题与修复) · [上轮 v0.1.8 实测](plugin-switch-v0.1.8.md)
 
 ### v0.1.8 一键安装与升级
 
