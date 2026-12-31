@@ -2,6 +2,27 @@
 
 ## 一键安装实测
 
+### v0.2.4 一键安装与升级
+
+2026-12-31，在 Apple Silicon Mac 上用 Rust 1.101.0 和锁定的依赖本地编译了 [v0.2.4 的六个安装包](https://github.com/fidelee/language-sum-manager/releases/tag/v0.2.4)，对应[提交 abc2367](https://github.com/fidelee/language-sum-manager/commit/abc2367365c5b768990d3414dab4e5535a93911f)。发布后确认 GitHub Latest 指向 v0.2.4。匿名下载的两个安装脚本、六个压缩包和 [SHA256SUMS](https://github.com/fidelee/language-sum-manager/releases/download/v0.2.4/SHA256SUMS) 均与本地文件逐字节一致。
+
+| 实测环境 | 首次安装 | 同版重装 | 拒绝覆盖旧版 | 脚本升级 | `lsm update` 升级 | `lsm update --force` 重装 |
+| --- | --- | --- | --- | --- | --- | --- |
+| macOS ARM64 · 原生 | 通过 | 通过 | 通过 | 通过 | 通过 | 通过 |
+| macOS x64 · Rosetta | 通过 | 通过 | 通过 | 通过 | 重试后通过 | 通过 |
+| Debian 13.8 ARM64 · QEMU | 通过 | 通过 | 通过 | 通过 | 通过 | 通过 |
+| Debian 13.8 x64 · QEMU | 重试后通过 | 通过 | 通过 | 通过 | 通过 | 通过 |
+| Windows ARM64 · Wine 12.0-rc3 · PowerShell 7.7.1 | 重试后通过 | 通过 | 通过 | 重试后通过 | 通过 | 通过 |
+| Windows x64 · Wine 11 · PowerShell 7.4.22 | 通过 | 通过 | 通过 | 重试后通过 | 通过 | 通过 |
+
+**测试方法**　在隔离用户目录执行 [README 一键命令](../README.md#一键安装)，重开终端核对 `lsm 0.2.4`、`83 plugins` 和程序 SHA-256。升级分别从校验过的 [v0.2.3 正式包](https://github.com/fidelee/language-sum-manager/releases/tag/v0.2.3) 开始。普通安装命令遇到旧版时应拒绝覆盖。分别用 `lsm update` 和[带覆盖参数的安装脚本](../README.md#怎样从旧版升级)升级，检查 Shell 初始化、版本选择和项目锁。`83 plugins` 是插件目录计数。[上一版的插件逐项测试](plugin-switch-v0.2.3.md)使用 v0.2.3。
+
+**网络中断**　macOS x64 首次执行 `lsm update` 时 TLS 连接提前关闭。核对旧程序和数据未变后，在原目录重复该命令成功，随后在全新目录重跑整组测试也通过。Debian x64 首装下载压缩包时遇到 `curl: (56)`，换用全新虚拟机执行原命令成功。两个 Windows 环境第一次用 `-Force` 升级时均遇到 `unexpected EOF`，旧程序和配置仍然完整。重试后都升至 v0.2.4。
+
+**Wine 限制**　未在原生 Windows 上测试。Windows ARM64 按 [Wine 兼容说明](../README.md#wine-兼容安装)启动 PowerShell。首次在线安装时 Wine 在下载过程中以 `232` 退出，留下临时下载目录，未安装程序。换用独立虚拟机顺序复测后，首装和重装均成功。另一次连续离线检查的第三轮，PowerShell 在等待子进程退出时出现 `0x80131506`。旧程序、配置及项目锁校验一致，换用全新虚拟机按原命令连续复测三次均通过。这两种异常仍可能发生。
+
+**切换和回归**　macOS ARM64 使用升级后的程序和两份真实 JDK 副本，在 `lsm l` 中按 `i` 将用户默认版本从 27 切到 21，再按 `l` 将项目锁定为 27。离开项目后恢复 21，`java -version` 与 `JAVA_HOME` 一致。其余架构用测试安装记录验证选择。格式检查、Clippy、42 项 Rust 测试通过。macOS 两种架构各通过 84 项命令行、菜单和下载测试，另有 4 项目录、4 项进度和 16 项打包发布测试通过。Windows x64 与 ARM64 的独立离线检查分别通过 68 和 67 项。
+
 ### v0.2.3 一键安装与升级
 
 2026-12-31，在 Apple Silicon Mac 上使用 Rust 1.101.0 和锁定的依赖编译了 [v0.2.3 的六个安装包](https://github.com/fidelee/language-sum-manager/releases/tag/v0.2.3)，对应[提交 979f55b](https://github.com/fidelee/language-sum-manager/commit/979f55baa167910907ccef7956e414d90779a9af)。发布后确认 GitHub Latest 指向 v0.2.3。匿名下载的两个安装脚本、六个压缩包和 [SHA256SUMS](https://github.com/fidelee/language-sum-manager/releases/download/v0.2.3/SHA256SUMS) 均与本地文件逐字节一致。

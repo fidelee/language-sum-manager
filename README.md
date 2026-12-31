@@ -101,7 +101,7 @@ irm https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.
 
 #### 使用 Windows ARM64 PowerShell
 
-ARM64 版 PowerShell 在 Wine 中偶尔会在脚本开始执行前退出。下方命令在启动 PowerShell 时设置进程参数，并使用[在线安装脚本](install.ps1)分块下载最新的 Windows 安装包。
+ARM64 版 PowerShell 在 Wine 中偶尔会在启动时或安装过程中退出。下方命令在启动 PowerShell 时设置进程参数，并使用[在线安装脚本](install.ps1)分块下载最新的 Windows 安装包。
 
 从 **Linux 终端**运行以下命令。示例使用 Wine 12.0-rc3，Windows ARM64 版 PowerShell 7 解压在 `C:\pwsh`。请按实际位置替换 `C:\pwsh\pwsh.exe`。使用自定义 `WINEPREFIX` 时，先导出该变量，安装、升级和验证都用同一个环境。
 
@@ -127,7 +127,7 @@ DOTNET_GCgen0size=0x8000000 wine 'C:\pwsh\pwsh.exe' -Command 'lsm --version'
 
 #### 不使用 PowerShell
 
-若未安装 PowerShell，或 Wine 报证书链错误、以 `139` 退出，可使用下面的命令。它使用宿主系统的 HTTPS 和解压工具，在当前 Wine 环境中安装 Windows 版 `lsm.exe`。如果需要 Linux 版 lsm，请用[普通安装命令](#一键安装)。
+若未安装 PowerShell，或 Wine 报证书链错误、出现 `0x80131506`、以 `139` 或 `232` 退出，可使用下面的命令。它使用宿主系统的 HTTPS 和解压工具，在当前 Wine 环境中安装 Windows 版 `lsm.exe`。如果需要 Linux 版 lsm，请用[普通安装命令](#一键安装)。
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.sh | sh -s -- --wine
@@ -157,7 +157,9 @@ sh install.sh --wine --offline .
 - **项目锁检查**　`lsm cdhook`、`lsm use -E` 和环境加载会拒绝空安装或其他平台的记录。用 `lsm doctor` 定位问题，按[项目锁恢复说明](docs/usage.md#固定项目版本)修复。
 - **下载重试**　接收文件时连接中断，最多自动重试两次。每次从头下载并重新计算校验值。校验失败不会启用新版本。
 
-[上版 83 项插件实测](docs/plugin-switch-v0.2.3.md) · [逐项结果 JSON](docs/switch-results-v0.2.3.json) · [安装与升级记录](docs/verification.md#一键安装实测)
+**[v0.2.4 发布后实测](docs/verification.md#v024-一键安装与升级)**　六个平台均已完成一键首装和从 v0.2.3 升级。部分下载中断后重试成功。macOS x64 使用 Rosetta，Linux 使用 QEMU，Windows 使用 Wine。Windows ARM64 在 Wine 下出现过异常退出，详见 [Wine 兼容安装](#wine-兼容安装)。
+
+[上版 83 项插件实测](docs/plugin-switch-v0.2.3.md) · [逐项结果 JSON](docs/switch-results-v0.2.3.json)
 
 ### v0.2.3 更新
 
@@ -381,7 +383,7 @@ curl -fsSL https://raw.githubusercontent.com/fidelee/language-sum-manager/main/i
 
 ### 无法下载或校验失败怎么办？
 
-如果看到 `curl: (18)`、`unexpected EOF` 或 `peer closed connection`，下载可能中途断开。先用 `lsm --version` 查看已有版本。仍是旧版时，网络恢复后重新运行 `lsm update`。首次安装未完成时，重新运行[一键安装命令](#一键安装)。
+如果看到 `curl: (18)`、`curl: (56)`、`unexpected EOF` 或 `peer closed connection`，下载可能中途断开。首次安装未完成时，网络恢复后重新运行[一键安装命令](#一键安装)。升级中断时，先用 `lsm --version` 查看已有版本。仍是旧版时，重新运行 `lsm update` 或原来的[脚本升级命令](#怎样从旧版升级)。
 
 确认能访问 [GitHub Releases](https://github.com/fidelee/language-sum-manager/releases) 和脚本所在的 `raw.githubusercontent.com`。校验失败时请停止安装，重新下载相同版本的安装包与 `SHA256SUMS`。如果网络限制访问，可以在其他设备下载并核对后进行[离线安装](#手动安装)。
 
