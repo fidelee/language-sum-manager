@@ -15,7 +15,8 @@
   · <a href="#把工具和选中的版本带到另一台机器">导出与恢复</a>
   · <a href="docs/usage.md">使用手册</a>
   · <a href="docs/tools.md">83 项工具速查</a>
-  · <a href="docs/plugin-switch-v0.1.5.md">三平台插件实测</a>
+  · <a href="docs/plugin-switch-v0.1.7.md">三平台插件实测</a>
+  · <a href="#源码结构">源码结构</a>
   · <a href="#常见问题">常见问题</a>
 </p>
 
@@ -248,17 +249,19 @@ lsm list                      # 查看已安装版本
 
 ## 插件实测
 
-用 **v0.1.5** 对 83 项工具执行三平台查询。对有包的项目依次选择 A、B、A，分别检查安装清单、生效版本、可执行文件路径及实际启动。Cygwin、MSYS2 和 Rustup 检查安装器。
+使用 **v0.1.7 正式包**在三个环境分别查询 83 个插件。249 个组合中，239 个有匹配包。逐项在尚未安装该工具的环境中导入两个版本，按 A → B → A 切换，导出后改选 B，再用清单恢复 A。239 份清单再次导出后都与原文件逐字节相同。
 
-| 测试环境 | 已查 | 无包 | 三次选版 | 路径切换 | 三次启动 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| macOS ARM64 | 83 | 5 | 77 | 77 | 77 |
-| Debian 13.8 x64 · QEMU | 83 | 4 | 79 | 79 | 79 |
-| Windows x64 · Wine 11 | 83 | 1 | 82 | 80 | 77 |
+| 环境 | 已查 | 无包 | 实装两版 | A → B → A | 导出和恢复 | 路径切换 | 三次启动 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| macOS ARM64 | 83 | 5 | 78 | 78 | 78 | 78 | 78 |
+| Debian 13.8 x64 · QEMU | 83 | 4 | 79 | 79 | 79 | 79 | 79 |
+| Windows x64 · Wine 11 | 83 | 1 | 82 | 82 | 82 | 82 | 81 |
 
-macOS 的 `v` 在旧版解压时遇到失效链接，Wine 中 `git-win` 的初始化超时。两项在 v0.1.6 开发版中均已完成两版切换和三次启动，未计入 v0.1.5 的通过数。Wine 下 `miniconda` 初始化超时，`php`、`ruby` 的运行库不兼容，`flutter` 未找到可用的 Git。
+**Windows 数据来自 Wine 11。** Flutter 的版本和入口路径能切换，批处理启动器未通过三次运行检查。Groovy 与 WasmEdge 输出了版本号并返回 0，同时有额外报错。Cygwin、MSYS2、Rustup 只验证安装器入口。Linux 使用 QEMU，测试范围不覆盖原生 Windows 和另外三个架构。
 
-[查看逐项版本和限制](docs/plugin-switch-v0.1.5.md) · [逐步结果 JSON](docs/switch-results-v0.1.5.json) · [历史版本记录](docs/plugin-switch.md)
+**`main` 分支的新修复**　导入前检查安装来源和空目录，离线复用已安装的 `latest` 版本，GitHub 接口限流时尝试获取两个不同的稳定版本。三个环境都用 Ninja 和 fd 复测了修复后的清单恢复与冲突保护。已发布的 v0.1.7 安装包保持原样。
+
+[查看 83 项版本和限制](docs/plugin-switch-v0.1.7.md) · [逐步结果 JSON](docs/switch-results-v0.1.7.json) · [v0.1.5 实测](docs/plugin-switch-v0.1.5.md) · [历史记录](docs/plugin-switch.md)
 
 ## 常见问题
 

@@ -1,6 +1,6 @@
 # 83 项工具速查
 
-[安装与下载](../README.md) · [使用手册](usage.md) · [实装记录](verification.md)
+[安装与下载](../README.md) · [使用手册](usage.md) · [三平台插件实测](plugin-switch-v0.1.7.md) · [安装与升级记录](verification.md)
 
 **按 ID 安装，按命令名运行。** 例如 GitHub CLI 的 ID 是 `github-cli`，安装后的命令是 `gh`。运行 `lsm`，搜索表中的 ID，按 `Enter` 切到表格，再按 `s` 查看版本。按 `Tab` 切到版本表格，选中版本后按 `i` 安装并设为用户默认。更多按键见[使用手册](usage.md#第一次使用)。
 
@@ -61,7 +61,7 @@ lsm exec -- gh --version
 | `cmake` | CMake | `cmake --version` |
 | `codon` | Codon，Python 编译器 | `codon --version` |
 | `coursier` | Coursier，JVM 依赖管理 | `cs version` |
-| `flutter` | Flutter SDK，预留下载和解压空间 | `flutter --version --no-version-check` |
+| `flutter` | Flutter SDK，需要 Git，部分版本首次启动还会下载 Dart | `flutter --version --no-version-check` |
 | `gcc` | GCC，GNU C 编译器 | `gcc --version` |
 | `gradle` | Gradle，先选兼容的 JDK | `gradle --version` |
 | `gxx` | G++，GNU C++ 编译器 | `g++ --version` |
@@ -141,6 +141,7 @@ lsm exec -- gh --version
 - **Rust**。要直接获得编译器可用 `lsm use rust@latest`。`lsm use rustup@latest` 只提供 `rustup-init`。继续执行安装向导会改变用户的 Rust 环境。
 - **JVM 工具**。先用 `lsm search jdk` 查找项目兼容的 Java 版本，再选 JDK 和相应工具。例如 `lsm use jdk@latest`、`lsm use maven@latest`、`lsm exec -- mvn --version`。
 - **Garnet**。Garnet 2.2.15 需要 .NET 10，可先运行 `lsm use dotnet@10.0.405`。
+- **Flutter**　在精简 Linux 环境中，先用 `command -v git curl unzip which` 检查依赖。Flutter 1.22 在 Debian 下首次启动还会下载 Dart。若出现 `Cannot find executable for which`，Debian 13 的 `debianutils` 提供了 `which`。在 Wine 下，`where git` 能找到程序时，旧版启动脚本使用的 `where /Q git` 仍可能返回失败。
 - **.NET SDK**。版本来自微软的发行索引。对带官方 SHA-512 的 `builds.dotnet.microsoft.com/dotnet/Sdk/` 发行包，优先从微软 `dotnetcli.blob.core.windows.net` 的相同路径下载，传输失败后重试原地址。摘要不符时停止，安装清单保留实际下载来源和本地 SHA-256。
 - **R**。在 PowerShell 中请用 `R.exe --version` 或 `lsm exec -- R --version`，避免 `R` 命中 PowerShell 的命令别名。
 - **Cygwin 和 MSYS2**。lsm 只管理上游提供的安装程序。后续通过安装向导部署的内容由各自的工具管理。
