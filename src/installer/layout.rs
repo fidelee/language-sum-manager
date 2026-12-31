@@ -1,7 +1,7 @@
 //! Layouts that need more than extracting a relocatable archive.
 use crate::{
-    shell,
-    state::{self, Store},
+    environment::shell,
+    storage::state::{self, Store},
 };
 use anyhow::{Context, Result, bail, ensure};
 use sha2::{Digest, Sha256};
@@ -110,7 +110,7 @@ fn extract_portable_git(archive: &Path, prefix: &Path) -> Result<()> {
     let mut data = tempfile::NamedTempFile::new_in(parent)?;
     exe.seek(SeekFrom::Start(offset as u64))?;
     io::copy(&mut exe, &mut data)?;
-    crate::archive::unpack(data.path(), "PortableGit.7z", "git", stage.path())?;
+    super::archive::unpack(data.path(), "PortableGit.7z", "git", stage.path())?;
     let git = stage.path().join("cmd/git.exe");
     ensure!(state::real(&git, false)?, "missing portable git command");
     #[cfg(windows)]
@@ -137,7 +137,7 @@ pub fn setup(store: &Store, id: &str) -> Result<()> {
         .context("select a version with lsm use first")?;
     let manifest = store.get(id, v)?.context("selected version is missing")?;
     ensure!(
-        manifest.platform == crate::registry::Target::host().triple() && !manifest.pixi,
+        manifest.platform == crate::plugins::registry::Target::host().triple() && !manifest.pixi,
         "incompatible installation"
     );
     let payload = store.dir(id, v)?.join("payload");

@@ -1,5 +1,5 @@
 //! Terminal-only download display. Cancelling drops the future, including a pending read.
-use crate::tui::clip;
+use super::clip;
 use anyhow::Result;
 use crossterm::{
     cursor::{Hide, MoveUp, Show},

@@ -255,7 +255,7 @@ pub fn unpack(file: &Path, filename: &str, executable: &str, base: &Path) -> Res
             !name.ends_with(".dmg") && !name.ends_with(".pkg"),
             "unsupported format {name}"
         );
-        crate::state::component(executable)?;
+        crate::storage::state::component(executable)?;
         let mut dest = executable.to_string();
         if (cfg!(windows) || name.ends_with(".exe")) && !dest.ends_with(".exe") {
             dest.push_str(".exe");

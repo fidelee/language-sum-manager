@@ -1,8 +1,8 @@
+use super::{github, sources};
 use crate::{
-    conda, github,
-    net::Net,
-    sources,
-    state::{self, Store},
+    installer::conda,
+    network::client::Net,
+    storage::state::{self, Store},
 };
 use anyhow::{Context, Result, bail, ensure};
 use serde::{Deserialize, Serialize};

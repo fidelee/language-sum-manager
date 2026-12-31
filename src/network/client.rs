@@ -1,4 +1,4 @@
-use crate::progress::{self, Transfer};
+use crate::tui::progress::{self, Transfer};
 use anyhow::{Context, Result, ensure};
 use reqwest::{
     Url,
@@ -59,11 +59,11 @@ fn check(status: reqwest::StatusCode, url: &Url) -> Result<()> {
 
 pub struct Net {
     client: Client,
-    pub config: crate::network::Config,
+    pub config: super::config::Config,
 }
 impl Net {
-    pub fn new(store: &crate::state::Store) -> Result<Self> {
-        let config = crate::network::Config::load(store)?;
+    pub fn new(store: &crate::storage::state::Store) -> Result<Self> {
+        let config = super::config::Config::load(store)?;
         let mut client = Client::builder();
         if let Some(proxy) = &config.proxy {
             client = client.proxy(reqwest::Proxy::all(proxy)?);

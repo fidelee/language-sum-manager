@@ -1,8 +1,8 @@
 //! conda-forge metadata and dependency-aware installations.
 use crate::{
-    net::Net,
-    registry::{Release, Target, Tool},
-    state::{self, Store},
+    network::client::Net,
+    plugins::registry::{Release, Target, Tool},
+    storage::state::{self, Store},
 };
 use anyhow::{Context, Result, ensure};
 use rattler::{install::Installer, package_cache::PackageCache};
@@ -177,21 +177,25 @@ pub fn install(
     }
     let runtime = tokio::runtime::Runtime::new()?;
     let label = format!("{}@{} · {} 个包", tool.id, version, solved.len());
-    runtime.block_on(crate::progress::track(&label, &Default::default(), async {
-        let mut installer = Installer::new().with_max_concurrent_requests(net.config.threads);
-        if let Some(proxy) = &net.config.proxy {
-            let client = reqwest_conda::Client::builder()
-                .proxy(reqwest_conda::Proxy::all(proxy)?)
-                .build()?;
-            installer = installer.with_download_client(client);
-        }
-        installer
-            .with_package_cache(PackageCache::new(cache))
-            .with_execute_link_scripts(false)
-            .with_alternative_target_prefix(final_dir)
-            .install(stage, solved)
-            .await?;
-        Ok(())
-    }))?;
+    runtime.block_on(crate::tui::progress::track(
+        &label,
+        &Default::default(),
+        async {
+            let mut installer = Installer::new().with_max_concurrent_requests(net.config.threads);
+            if let Some(proxy) = &net.config.proxy {
+                let client = reqwest_conda::Client::builder()
+                    .proxy(reqwest_conda::Proxy::all(proxy)?)
+                    .build()?;
+                installer = installer.with_download_client(client);
+            }
+            installer
+                .with_package_cache(PackageCache::new(cache))
+                .with_execute_link_scripts(false)
+                .with_alternative_target_prefix(final_dir)
+                .install(stage, solved)
+                .await?;
+            Ok(())
+        },
+    ))?;
     Ok(())
 }

@@ -141,7 +141,7 @@ def distribute(target,binary):
         installer='install.ps1' if windows else 'install.sh'
         shutil.copy2(ROOT/'scripts'/installer,folder/installer)
         (folder/'docs').mkdir()
-        shutil.copy2(ROOT/'src/tools.json',folder/'docs/tools.json')
+        shutil.copy2(ROOT/'src/plugins/tools.json',folder/'docs/tools.json')
         for rel in ('plugin-checks.json','dependencies.json','test-results.txt'):
             shutil.copy2(ROOT/'docs'/rel,folder/'docs'/rel)
         for rel in ('install-results.json', 'platform-tests.txt', 'tools.md', 'usage.md',
@@ -157,7 +157,7 @@ def distribute(target,binary):
                 if image.is_file() and not image.is_symlink():
                     shutil.copy2(image,folder/'docs/images'/image.name)
         report=(ROOT/'docs/verification.md').read_text(encoding='utf-8')
-        report=report.replace('](../src/tools.json)','](tools.json)')
+        report=report.replace('](../src/plugins/tools.json)','](tools.json)')
         report=re.sub(r'\[([^\]]+)\]\(\.\./[^)]+\)',r'\1（见源码包）',report)
         (folder/'docs/verification.md').write_text(report,encoding='utf-8')
         (folder/'README.md').write_text(binary_readme(target, folder/'docs'), encoding='utf-8')

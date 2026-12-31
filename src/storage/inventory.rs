@@ -1,8 +1,8 @@
 //! Portable inventories contain version IDs, never download addresses, scripts or user paths.
 use crate::{
-    install::{self, Options},
-    registry::{self, Target},
-    state::{self, Installed, Store},
+    installer::install::{self, Options},
+    plugins::registry::{self, Target},
+    storage::state::{self, Installed, Store},
 };
 use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};

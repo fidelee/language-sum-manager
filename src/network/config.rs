@@ -1,5 +1,5 @@
 //! Explicit, per-data-directory overrides. No third-party proxy is enabled by default.
-use crate::state::{self, Store};
+use crate::storage::state::{self, Store};
 use anyhow::{Result, ensure};
 use reqwest::Url;
 use serde::{Deserialize, Serialize};

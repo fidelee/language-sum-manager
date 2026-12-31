@@ -1,6 +1,7 @@
 use crate::{
-    registry, shell,
-    state::{self, Store},
+    environment::shell,
+    plugins::registry,
+    storage::state::{self, Store},
 };
 use anyhow::{Context, Result, ensure};
 use serde_json::json;
@@ -59,7 +60,7 @@ pub fn doctor(
         rows.retain(|r| r["status"] != "OK");
     }
     if machine {
-        crate::json(&json!({"checks":rows,"warnings":warnings}))?;
+        crate::cli::json(&json!({"checks":rows,"warnings":warnings}))?;
     } else {
         for r in rows {
             println!(

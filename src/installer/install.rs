@@ -1,8 +1,14 @@
+use super::{archive, conda, layout};
 use crate::{
-    archive, conda,
-    net::Net,
-    registry::{self, Release, Target, Tool},
-    state::{self, Installed, Store, Versions},
+    environment::shell,
+    network::client::Net,
+    plugins::{
+        github,
+        registry::{self, Release, Target, Tool},
+        sources,
+    },
+    storage::state::{self, Installed, Store, Versions},
+    tui::progress,
 };
 use anyhow::{Context, Result, ensure};
 use reqwest::Url;
@@ -22,7 +28,7 @@ pub fn resolve(store: &Store, tool: &Tool, version: &str, fresh: bool) -> Result
         && version.split('.').count() == 3
         && version.split('.').all(|s| s.parse::<u32>().is_ok())
     {
-        chosen = Some(crate::sources::kubectl(version, target));
+        chosen = Some(sources::kubectl(version, target));
     }
     if chosen.is_none() && tool.kind == "github" {
         let net = Net::new(store)?;
@@ -32,11 +38,10 @@ pub fn resolve(store: &Store, tool: &Tool, version: &str, fresh: bool) -> Result
                 tool.source
             );
             if let Ok(row) = net.json(&url) {
-                chosen =
-                    crate::github::parse(&serde_json::Value::Array(vec![row]), &tool.id, target)?
-                        .into_iter()
-                        .find(|r| r.version == version);
-            } else if let Ok(rows) = crate::github::by_tag(
+                chosen = github::parse(&serde_json::Value::Array(vec![row]), &tool.id, target)?
+                    .into_iter()
+                    .find(|r| r.version == version);
+            } else if let Ok(rows) = github::by_tag(
                 &net,
                 &tool.source,
                 &tool.id,
@@ -157,7 +162,7 @@ fn fetch(
         && let Some(blob) = release.dotnet_blob()
     {
         match download(&blob) {
-            Err(e) if !e.is::<crate::progress::Cancelled>() => download(url.as_str())?,
+            Err(e) if !e.is::<progress::Cancelled>() => download(url.as_str())?,
             result => result?,
         }
     } else {
@@ -199,7 +204,7 @@ fn fetch(
             tool.id == "moonbit" && !strict,
             "unverified secondary archive"
         );
-        let dest = crate::shell::root(payload, "moonbit")?.join("lib/core");
+        let dest = shell::root(payload, "moonbit")?.join("lib/core");
         ensure!(!dest.exists(), "unexpected moonbit core directory");
         fs::create_dir_all(&dest)?;
         let mut bundle =
@@ -282,7 +287,7 @@ pub(crate) fn provision(
         (file.source, Some(file.sha256), file.verified)
     };
     if !pixi {
-        crate::layout::prepare(&payload, id)?;
+        layout::prepare(&payload, id)?;
     }
     let manifest = Installed {
         id: id.into(),

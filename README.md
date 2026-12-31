@@ -324,6 +324,23 @@ curl -fsSL https://raw.githubusercontent.com/fidelee/language-sum-manager/main/i
 
 每个插件依赖上游为相应系统和架构提供发行包。可用 `lsm search node --target linux-arm64` 先查目标平台。Cygwin 和 MSYS2 提供官方安装器。部分工具需要 Java、.NET 等额外运行时。见[实装范围](docs/verification.md)和[逐项查询记录](docs/plugin-checks.json)。
 
+## 源码结构
+
+[程序入口](src/main.rs)只负责加载模块和启动命令行。以 `lsm use node@22.14.0` 为例，命令行解析参数，插件模块查询版本，安装模块下载并展开文件，存储模块记录选择，环境模块生成对应的 PATH。
+
+| 目录 | 职责 | 常用入口 |
+| --- | --- | --- |
+| [cli](src/cli) | 命令、帮助、分发和 MCP | [参数与别名](src/cli/args.rs) · [执行逻辑](src/cli/dispatch.rs) |
+| [plugins](src/plugins) | 插件定义、上游版本查询和平台匹配 | [83 项定义](src/plugins/tools.json) · [注册与缓存](src/plugins/registry.rs) |
+| [installer](src/installer) | 安装、校验、解压、Conda 和工具初始化 | [安装流程](src/installer/install.rs) · [目录布局](src/installer/layout.rs) |
+| [network](src/network) | HTTP 请求、并行下载、代理和镜像 | [客户端](src/network/client.rs) · [网络配置](src/network/config.rs) |
+| [storage](src/storage) | 本地安装记录、默认选择、锁和清单迁移 | [数据目录](src/storage/state.rs) · [清单读写](src/storage/inventory.rs) |
+| [environment](src/environment) | 切换 PATH、Shell 初始化和启动文件 | [环境生成](src/environment/shell.rs) · [启动配置](src/environment/profile.rs) |
+| [manager](src/manager) | 诊断、迁移和 lsm 自更新 | [诊断与迁移](src/manager/admin.rs) · [自更新](src/manager/update.rs) |
+| [tui](src/tui) | 交互选择、按键、渲染和下载进度 | [选择器](src/tui/mod.rs) · [进度条](src/tui/progress.rs) |
+
+模块内部测试与源码放在一起。[跨模块测试](src/tests)按插件目录、发行包来源和安装行为分类。[命令行与实装测试](tests)和[安装、打包脚本](scripts)仍在项目根目录下。
+
 ## 验证和打包
 
 本项目用 Rust 实现。源码构建需要 Rust 1.95 以上、C/C++ 编译工具和 CMake。macOS 需要 Xcode Command Line Tools，Linux 需要常规编译工具和 liblzma 开发头文件，Windows 源码安装默认使用 MSVC。
@@ -359,6 +376,12 @@ cargo build --locked
 python3 tests/install_matrix.py small --bin target/debug/lsm --only node@22.14.0,20.19.0 --output node-cycle.jsonl
 ```
 
+增加 `--inventory` 可从空目录导入两个版本，切换后导出，再改选第二版、预览并恢复原选择。脚本会核对再次导出的清单与原文件逐字节相同，成功时最后一条记录含 `"inventory_restored": true`。
+
+```sh
+python3 tests/install_matrix.py small --bin target/debug/lsm --only ninja@1.13.2,1.13.1 --inventory --output ninja-cycle.jsonl
+```
+
 Windows 使用 `python` 或 `py -3`，将二进制路径改为 `target\debug\lsm.exe`。输出文件按次追加。
 
 </details>
@@ -369,4 +392,4 @@ GitHub Release 使用 `vX.Y.Z` 标签。上传六个目标的安装包和名为 
 
 ## 致谢
 
-命令行为参考 [VMR v0.8.7](https://github.com/gvcgo/version-manager/tree/v0.8.7)。本项目采用独立的 Rust 实现，内置[工具定义](src/tools.json)。预编译包的依赖说明见包内 `THIRD_PARTY.txt` 和 `notices/`。
+命令行为参考 [VMR v0.8.7](https://github.com/gvcgo/version-manager/tree/v0.8.7)。本项目采用独立的 Rust 实现，内置[工具定义](src/plugins/tools.json)。预编译包的依赖说明见包内 `THIRD_PARTY.txt` 和 `notices/`。

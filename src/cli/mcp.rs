@@ -1,6 +1,8 @@
 use crate::{
-    install, registry, shell,
-    state::{self, Store},
+    environment::shell,
+    installer::install,
+    plugins::registry,
+    storage::state::{self, Store},
 };
 use anyhow::{Context, Result, bail, ensure};
 use serde_json::{Value, json};

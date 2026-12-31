@@ -1,7 +1,7 @@
+use super::github;
 use crate::{
-    github,
-    net::Net,
-    registry::{Release, Target, Tool},
+    network::client::Net,
+    plugins::registry::{Release, Target, Tool},
 };
 use anyhow::{Context, Result, bail};
 use regex::Regex;
@@ -450,7 +450,7 @@ pub fn kubectl_releases(stable: &str, history: &str, t: Target) -> Result<Vec<Re
     for cell in page.select(&first_column) {
         let text = cell.text().collect::<String>();
         let v = text.trim();
-        if number.is_match(v) && crate::registry::compare(v, stable).is_lt() {
+        if number.is_match(v) && super::registry::compare(v, stable).is_lt() {
             rows.push(kubectl(v, t));
         }
     }

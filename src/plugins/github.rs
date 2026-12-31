@@ -1,8 +1,8 @@
 //! Match binary assets by project, OS and CPU. Never use a source archive as a fallback.
 use crate::{
-    net::Net,
-    registry::{Release, Target, Tool},
-    state::component,
+    network::client::Net,
+    plugins::registry::{Release, Target, Tool},
+    storage::state::component,
 };
 use anyhow::{Result, ensure};
 use serde_json::Value;

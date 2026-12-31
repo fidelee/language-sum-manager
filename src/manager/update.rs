@@ -1,9 +1,9 @@
 //! In-place, checksum-verified updates from the official stable release channel.
 use crate::{
-    archive,
-    net::Net,
-    registry::Target,
-    state::{self, Store},
+    installer::archive,
+    network::client::Net,
+    plugins::registry::Target,
+    storage::state::{self, Store},
 };
 use anyhow::{Context, Result, ensure};
 use semver::Version;
@@ -168,7 +168,7 @@ for ($i = 0; $i -lt 100; $i++) {
 }
 exit 1
 "#;
-    let helper = Command::new(crate::shell::powershell())
+    let helper = Command::new(crate::environment::shell::powershell())
         .args(["-NoProfile", "-NonInteractive", "-Command", CLEANUP])
         .env("LSM_OLD_EXE", backup)
         .creation_flags(CREATE_NO_WINDOW)

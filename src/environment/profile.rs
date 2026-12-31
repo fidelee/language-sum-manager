@@ -1,5 +1,5 @@
 //! Shell integration and installation of the running lsm binary.
-use crate::{registry::Target, shell, state};
+use crate::{environment::shell, plugins::registry::Target, storage::state};
 use anyhow::{Context, Result, ensure};
 use sha2::{Digest, Sha256};
 use std::{
@@ -53,7 +53,7 @@ pub fn install() -> Result<()> {
     let mut cmd = if cfg!(windows) {
         fs::write(
             dir.join("install.ps1"),
-            include_bytes!("../scripts/install.ps1"),
+            include_bytes!("../../scripts/install.ps1"),
         )?;
         let mut cmd = Command::new(shell::powershell());
         cmd.args(["-NoProfile", "-File"])
@@ -63,7 +63,7 @@ pub fn install() -> Result<()> {
     } else {
         fs::write(
             dir.join("install.sh"),
-            include_bytes!("../scripts/install.sh"),
+            include_bytes!("../../scripts/install.sh"),
         )?;
         let mut cmd = Command::new("/bin/sh");
         cmd.arg(dir.join("install.sh"))

@@ -27,11 +27,11 @@ class Packaging(unittest.TestCase):
         self.root = Path(tmp.name)
         self.out = self.root / 'dist'
         self.out.mkdir()
-        for folder in ('scripts', 'src', 'docs'):
-            (self.root / folder).mkdir()
+        for folder in ('scripts', 'src/plugins', 'docs'):
+            (self.root / folder).mkdir(parents=True)
         for file in ('.gitignore', 'Cargo.lock', 'README.md', 'install.sh', 'install.ps1',
                      'scripts/install.ps1', 'scripts/install.sh',
-                     'src/tools.json', 'docs/plugin-checks.json', 'docs/dependencies.json',
+                     'src/plugins/tools.json', 'docs/plugin-checks.json', 'docs/dependencies.json',
                      'docs/test-results.txt', 'docs/verification.md'):
             (self.root / file).write_text('fixture', encoding='utf-8')
         (self.root / 'Cargo.toml').write_text('version = "0.1.1"\n', encoding='utf-8')

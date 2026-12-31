@@ -1,3 +1,4 @@
+use crate::plugins::registry;
 use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use std::{
@@ -311,11 +312,11 @@ impl Store {
                 fs::remove_file(path)?;
             }
         }
-        let tool = crate::registry::lookup(self, id, false)
-            .or_else(|_| crate::registry::lookup(self, id, true))?;
+        let tool =
+            registry::lookup(self, id, false).or_else(|_| registry::lookup(self, id, true))?;
         for os in ["macos", "linux", "windows"] {
             for arm in [false, true] {
-                let path = tool.cache(self, crate::registry::Target { os, arm })?;
+                let path = tool.cache(self, registry::Target { os, arm })?;
                 if real(&path, false)? {
                     fs::remove_file(path)?;
                 }
@@ -447,7 +448,7 @@ impl Store {
         }
         out.sort_by(|a, b| {
             a.id.cmp(&b.id)
-                .then_with(|| crate::registry::compare(&b.version, &a.version))
+                .then_with(|| registry::compare(&b.version, &a.version))
         });
         Ok(out)
     }

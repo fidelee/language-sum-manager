@@ -1,10 +1,11 @@
 //! Keyboard-driven selector. Installation happens only after the terminal is restored.
+pub(crate) mod progress;
 mod render;
 pub(crate) use render::clip;
 
 use crate::{
-    registry::{self, Release, Target, Tool},
-    state::Store,
+    plugins::registry::{self, Release, Target, Tool},
+    storage::state::Store,
 };
 use anyhow::{Context, Result, ensure};
 use crossterm::event::{self, Event, KeyCode as Key, KeyEventKind, KeyModifiers};

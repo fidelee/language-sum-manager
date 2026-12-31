@@ -1,4 +1,7 @@
-use crate::state::{Store, Versions};
+use crate::{
+    plugins::registry,
+    storage::state::{self, Store, Versions},
+};
 use anyhow::{Context, Result, bail, ensure};
 use std::{
     collections::BTreeMap,
@@ -10,13 +13,9 @@ use std::{
 };
 
 pub fn root(payload: &Path, id: &str) -> Result<PathBuf> {
-    if matches!(id, "miniconda" | "git-win") && crate::state::real(&payload.join(".ready"), false)?
-    {
+    if matches!(id, "miniconda" | "git-win") && state::real(&payload.join(".ready"), false)? {
         let prepared = payload.join("runtime");
-        ensure!(
-            crate::state::real(&prepared, true)?,
-            "missing installed runtime"
-        );
+        ensure!(state::real(&prepared, true)?, "missing installed runtime");
         return Ok(prepared);
     }
     let mut p = payload.to_owned();
@@ -100,7 +99,7 @@ impl Environment {
                 continue;
             }
             ensure!(
-                m.platform == crate::registry::Target::host().triple(),
+                m.platform == registry::Target::host().triple(),
                 "wrong host for {id}@{v}"
             );
             let payload = store.dir(&id, &v)?.join("payload");
@@ -117,7 +116,7 @@ impl Environment {
             } else {
                 "windows/bin"
             };
-            let os = crate::registry::Target::host().os_name("osx/bin", "linux/bin64", windows);
+            let os = registry::Target::host().os_name("osx/bin", "linux/bin64", windows);
             for sub in [
                 "bin",
                 "sbin",
@@ -164,7 +163,7 @@ impl Environment {
         }
         for old in env::var("LSM_KEYS").unwrap_or_default().split(',') {
             if !keys.contains(&old)
-                && crate::registry::builtin()?
+                && registry::builtin()?
                     .iter()
                     .any(|t| home_key(&t.id) == Some(old))
             {
