@@ -157,6 +157,13 @@ pub struct Installed {
     pub platform: String,
 }
 
+impl Installed {
+    /// 自定义插件的 ID 可以和实际安装的 conda-forge 包名不同。
+    pub fn matches_conda_package(&self, package: &str) -> bool {
+        self.pixi && self.source.strip_prefix("conda-forge/") == Some(package)
+    }
+}
+
 pub struct Store {
     pub root: PathBuf,
     pub cache: PathBuf,

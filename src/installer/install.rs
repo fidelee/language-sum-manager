@@ -238,8 +238,8 @@ pub(crate) fn provision(
         && let Some(record) = store.reusable(id, v)?
     {
         ensure!(
-            !pixi || record.pixi,
-            "version already installed with a different backend"
+            !pixi || record.matches_conda_package(id),
+            "version already installed with a different backend or Conda package"
         );
         ensure!(
             record.platform == Target::host().triple(),
@@ -258,7 +258,7 @@ pub(crate) fn provision(
     ensure!(version != "all", "reserved version");
     if let Some(m) = store.reusable(id, version)? {
         ensure!(
-            m.platform == Target::host().triple() && (!pixi || m.pixi),
+            m.platform == Target::host().triple() && (!pixi || m.matches_conda_package(id)),
             "incompatible installation"
         );
         ensure!(
@@ -362,10 +362,9 @@ pub fn freeze(store: &Store) -> Result<String> {
     all.sort_by_key(|m| effective.get(&m.id) == Some(&m.version));
     let mut result = String::new();
     for m in all {
-        if m.manual_env {
-            result.push_str("conda:");
-        } else if m.pixi {
-            result.push_str("pixi:");
+        // 显式前缀会直接按 ID 查询同名包。异名插件需保留原插件映射。
+        if m.matches_conda_package(&m.id) {
+            result.push_str(if m.manual_env { "conda:" } else { "pixi:" });
         }
         result.push_str(&format!("{}@{}\n", m.id, m.version));
     }

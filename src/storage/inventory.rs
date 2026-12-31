@@ -35,14 +35,10 @@ enum Backend {
     Conda,
 }
 
-fn matches_conda_package(installed: &Installed, package: &str) -> bool {
-    installed.pixi && installed.source.strip_prefix("conda-forge/") == Some(package)
-}
-
 fn matches_plugin(installed: &Installed, catalog: &registry::Catalog) -> bool {
     match catalog.get(&installed.id) {
         Some(tool) if tool.is_conda(Target::host()) => {
-            matches_conda_package(installed, &tool.source)
+            installed.matches_conda_package(&tool.source)
         }
         _ => !installed.pixi,
     }
@@ -52,7 +48,7 @@ impl Entry {
     fn check_installation(&self, m: &Installed, catalog: &registry::Catalog) -> Result<()> {
         let compatible = match self.backend {
             Backend::Plugin => matches_plugin(m, catalog),
-            Backend::Pixi | Backend::Conda => matches_conda_package(m, &self.id),
+            Backend::Pixi | Backend::Conda => m.matches_conda_package(&self.id),
         };
         ensure!(
             m.platform == Target::host().triple() && compatible,
@@ -182,6 +178,7 @@ pub fn import(store: &Store, path: &Path, dry_run: bool, strict: bool) -> Result
         return Ok(());
     }
     let mut changes: Vec<Installed> = Vec::new();
+    let mut resolved = BTreeSet::new();
     for (entry, installed) in plan {
         let (id, version) = (&entry.id, &entry.version);
         let manual = entry.backend == Backend::Conda;
@@ -203,6 +200,12 @@ pub fn import(store: &Store, path: &Path, dry_run: bool, strict: bool) -> Result
                 record
             }
         };
+        // latest 可能与清单中的具体版本指向同一安装，提交选择前按实际版本去重。
+        ensure!(
+            resolved.insert((id, m.version.clone())),
+            "duplicate version {id}@{}",
+            m.version
+        );
         if entry.selected {
             active.insert(id.clone(), m.version.clone());
         }

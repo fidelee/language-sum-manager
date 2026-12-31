@@ -318,6 +318,50 @@ class Commands(unittest.TestCase):
         self.run_cli('import')
         self.assertEqual(self.run_cli('local', 'demo', '-c'), '1.10.0')
 
+    def test_import_rejects_duplicate_after_resolution(self):
+        self.fixture()
+        self.run_cli('use', 'demo@1.2.0')
+        path = self.project / 'lsm-export.json'
+        alias = dict(id='demo', version='latest', backend='plugin', selected=True)
+        exact = dict(alias, version='1.10.0', selected=False)
+        for pair in ([alias, exact], [exact, alias]):
+            with self.subTest(first=pair[0]['version']):
+                path.write_text(json.dumps(dict(schema=1, tools=pair)))
+                self.run_cli('import', '--dry-run')
+                self.assertIn('duplicate version demo@1.10.0', self.run_cli('import', ok=False))
+                self.assertEqual('1.2.0', self.run_cli('local', 'demo', '-c'))
+
+        # A concrete version different from the resolved alias remains valid.
+        path.write_text(json.dumps(dict(schema=1, tools=[alias, dict(exact, version='1.2.0')])))
+        self.run_cli('import')
+        self.assertEqual('1.10.0', self.run_cli('local', 'demo', '-c'))
+
+    def test_pixi_alias_preserves_package_on_reuse(self):
+        self.fixture()
+        self.run_cli('use', 'demo@1.2.0')
+        self.run_cli('use', 'demo@1.10.0')
+        (self.root / 'plugins/demo.json').write_text(json.dumps(
+            dict(id='demo', name='Demo', kind='pixi', source='lua')))
+        for version in ('1.2.0', '1.10.0'):
+            record = self.root / 'installed/demo' / version / '.installed.json'
+            data = json.loads(record.read_text())
+            record.write_text(json.dumps(dict(data, pixi=True, source='conda-forge/lua')))
+        before = self.root / 'installed/demo/1.2.0/.installed.json'
+        original = before.read_bytes()
+        for flag in ('-p', '-c'):
+            with self.subTest(flag=flag):
+                self.assertIn('different', self.run_cli('use', 'demo@1.2.0', flag, ok=False))
+                self.assertEqual(original, before.read_bytes())
+                self.assertEqual('1.10.0', self.run_cli('local', 'demo', '-c'))
+        self.run_cli('freeze', 'tools.txt')
+        lines = (self.project / 'tools.txt').read_text().splitlines()
+        self.assertEqual(['demo@1.2.0', 'demo@1.10.0'], lines)
+        self.run_cli('use', '-f', 'tools.txt')
+        self.run_cli('export')
+        self.run_cli('import', '--dry-run')
+        self.run_cli('import')
+        self.assertEqual('1.10.0', self.run_cli('local', 'demo', '-c'))
+
     def test_empty_installation_is_not_reused_and_can_be_repaired(self):
         self.fixture()
         self.run_cli('use', 'demo@1.2.0')
