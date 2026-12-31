@@ -101,6 +101,16 @@ class Commands(unittest.TestCase):
         self.run_cli('uni', 'demo@all')
         self.assertEqual('', self.run_cli('in'))
 
+    def test_windows_only_github_tools_do_not_need_network_on_unix(self):
+        self.fixture()
+        self.run_cli('sp', f'http://127.0.0.1:{self.web.server_port}')
+        for name in ('gsudo', 'git-win'):
+            for target in ('linux-x64', 'macos-arm64'):
+                with self.subTest(name=name, target=target):
+                    error = self.run_cli('search', name, '--target', target, '--json', ok=False)
+                    self.assertIn('no published package', error)
+                    self.assertNotIn('github.com', error)
+
     def test_reference_network_configuration(self):
         self.run_cli('st', '3')
         self.run_cli('sp', 'http://127.0.0.1:1234')
@@ -250,6 +260,66 @@ class Commands(unittest.TestCase):
         self.run_cli('export','copied file.json')
         self.assertEqual((self.project/'copied file.json').read_text(),raw)
 
+    def test_import_checks_installed_backend_before_changing_anything(self):
+        self.fixture()
+        self.run_cli('use', 'demo@1.2.0')
+        self.run_cli('export')
+        path = self.project / 'lsm-export.json'
+        inventory = json.loads(path.read_text())
+        record = inventory['tools'][0]
+        # A second machine already has the same ID/version via explicit Conda.
+        manifest = self.root / 'installed/demo/1.2.0/.installed.json'
+        local = json.loads(manifest.read_text())
+        local.update(pixi=True, source='conda-forge/demo', manual_env=True)
+        manifest.write_text(json.dumps(local))
+        active = self.root / 'active.json'
+        active.write_text('{}')
+        original = manifest.read_bytes()
+        inventory['tools'].insert(0, dict(record, version='1.10.0', selected=False))
+        path.write_text(json.dumps(inventory))
+        for flags in (('--dry-run',), ()):
+            with self.subTest(flags=flags):
+                message = self.run_cli('import', *flags, ok=False)
+                self.assertIn('demo@1.2.0', message)
+                self.assertFalse((self.root / 'installed/demo/1.10.0').exists())
+                self.assertEqual(manifest.read_bytes(), original)
+                self.assertEqual(active.read_text(), '{}')
+        # Explicit pixi may reuse the same Conda package and switch PATH mode.
+        inventory['tools'] = [dict(record, backend='pixi')]
+        path.write_text(json.dumps(inventory))
+        self.run_cli('import')
+        self.assertFalse(json.loads(manifest.read_text())['manual_env'])
+        self.assertEqual('1.2.0', self.run_cli('local', 'demo', '-c'))
+
+    def test_empty_installation_is_not_reused_and_can_be_repaired(self):
+        self.fixture()
+        self.run_cli('use', 'demo@1.2.0')
+        self.run_cli('export')
+        self.run_cli('use', 'demo@1.10.0')
+        payload = self.root / 'installed/demo/1.2.0/payload'
+        shutil.rmtree(payload)
+        payload.mkdir()
+        for args in [('import', '--dry-run'), ('import',), ('use', 'demo@1.2.0')]:
+            with self.subTest(args=args):
+                self.assertIn('demo@1.2.0', self.run_cli(*args, ok=False))
+                self.assertEqual('1.10.0', self.run_cli('local', 'demo', '-c'))
+        self.run_cli('r', 'demo@1.2.0')
+        self.run_cli('import')
+        self.assertTrue(any(payload.iterdir()))
+        self.assertEqual('1.2.0', self.run_cli('local', 'demo', '-c'))
+
+    def test_import_reuses_literal_latest_offline(self):
+        self.fixture()
+        release = json.loads(self.web.files['/list'])[0]
+        self.web.files['/list'] = json.dumps([dict(release, version='latest')]).encode()
+        self.run_cli('use', 'demo@latest')
+        self.run_cli('export')
+        shutil.rmtree(self.root / 'cache')
+        self.web.files.clear()
+        self.assertIn('复用 demo@latest', self.run_cli('import', '--dry-run'))
+        self.run_cli('import')
+        self.assertEqual('latest', self.run_cli('local', 'demo', '-c'))
+
     def test_export_import_project_selection_and_unselected_versions(self):
         self.fixture()
         self.run_cli('u','demo@1.2.0')
@@ -334,6 +404,18 @@ class Commands(unittest.TestCase):
         self.assertEqual(['1.2.0', '1.10.0', '1.2.0'], [r['output'] for r in records])
         self.assertEqual(records[0]['sha256'], records[2]['sha256'])
         self.assertNotEqual(records[0]['sha256'], records[1]['sha256'])
+
+    def test_matrix_inventory_installs_missing_and_restores_selection(self):
+        from install_matrix import inventory_cycle
+        self.fixture()
+        self.root.rename(self.home / 'lsm')
+        self.project.rename(self.home / 'work')
+        self.env['LSM_HOME'] = str(self.home / 'lsm')
+        steps = ('1.2.0', '1.10.0', '1.2.0')
+        records = inventory_cycle(Path(BIN), self.home, 'demo', steps, self.env, None)
+        self.assertEqual([r['output'] for r in records], list(steps))
+        self.assertTrue(records[-1]['inventory_restored'])
+        self.assertEqual([r['version'] for r in records], list(steps))
 
     def test_sha512_is_checked_before_installation(self):
         self.fixture()

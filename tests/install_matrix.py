@@ -4,6 +4,7 @@ Run with an unprivileged account in a disposable machine. Package binaries are
 executed. On macOS the launch step has no network or writes outside the lab.
 Use --only dotnet@10.0.405 garnet --keep to test Garnet with .NET 10.
 Use --only node@22.14.0,20.19.0 to install both versions and return to 22.14.0.
+Add --inventory to install the pair by import and verify an export/import round trip.
 The java group starts with the JDK. Set TMPDIR on a volume with space for
 both the Flutter archive and the unpacked SDK.
 """
@@ -166,6 +167,47 @@ def sample(binary, base, name, requested, env, add, keep):
             encoded=encoded.replace(json.dumps(str(location))[1:-1],token)
     return json.loads(encoded)
 
+def inventory_cycle(binary, base, name, steps, env, command):
+    """Import a previously absent pair, switch A/B/A, then recover A from B."""
+    work = base / 'work'
+    folder = base / 'lsm' / 'installed' / name
+    a, b, _ = steps
+    expected = [dict(id=name, version=v, selected=v == a, backend='plugin') for v in (a, b)]
+
+    def call(*args):
+        result = run([str(binary), *args], env, work, 3600)
+        if result.returncode:
+            raise RuntimeError(f'{args[0]} failed: ' + (result.stderr or result.stdout)[-500:])
+        return result.stdout.strip()
+
+    with tempfile.TemporaryDirectory(dir=work) as tmp:
+        seed, exported, copy = (Path(tmp) / f'{file}.json' for file in ('seed', 'export', 'copy'))
+        seed.write_text(json.dumps(dict(schema=1, tools=expected)), encoding='utf-8')
+        if folder.exists() and any(folder.iterdir()):
+            raise RuntimeError(f'{name} must start with no installed versions')
+        call('import', str(seed), '--dry-run')
+        if folder.exists() and any(folder.iterdir()):
+            raise RuntimeError('preview installed a version')
+        call('import', str(seed))
+        if call('local', name, '-c') != a or not all((folder / v / '.installed.json').is_file()
+                                                    for v in (a, b)):
+            raise RuntimeError('initial import did not install and select the pair')
+        records = [sample(binary, base, name, v, env, command, True) for v in steps]
+        call('export', str(exported))
+        rows = json.loads(exported.read_bytes())['tools']
+        if [row for row in rows if row['id'] == name] not in (expected, expected[::-1]):
+            raise RuntimeError('export did not preserve versions, backend and selection')
+        call('use', f'{name}@{b}')
+        call('import', str(exported), '--dry-run')
+        if call('local', name, '-c') != b:
+            raise RuntimeError('selection changed before import')
+        call('import', str(exported))
+        call('export', str(copy))
+        if call('local', name, '-c') != a or copy.read_bytes() != exported.read_bytes():
+            raise RuntimeError('selection or inventory changed after round trip')
+        records[-1]['inventory_restored'] = True
+        return records
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('group',choices=GROUPS)
@@ -174,6 +216,8 @@ def main():
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--command')
     parser.add_argument('--keep',action='store_true')
+    parser.add_argument('--inventory', action='store_true',
+                        help='test manifest installation and restore with --only ID@A,B')
     args=parser.parse_args()
     catalog=json.loads((ROOT/'docs/plugin-checks.json').read_text(encoding='utf-8'))
     available={r['id'] for r in catalog}
@@ -213,11 +257,20 @@ def main():
             print('START',key,flush=True)
             try:
                 steps=version_cycle(version)
+                if args.inventory and len(steps) != 3:
+                    parser.error('--inventory requires two explicit versions for every tool')
             except ValueError as exc:
                 parser.error(str(exc))
             keep=args.keep or len(steps)>1 or (name=='dotnet' and 'garnet' in tools)
-            for index,step in enumerate(steps,1):
-                r=sample(binary,base,name,step,env,args.command,keep)
+            if args.inventory:
+                try:
+                    records = inventory_cycle(binary, base, name, steps, env, args.command)
+                except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
+                    records = [dict(id=name, launched=False, inventory_restored=False,
+                                    error=str(exc).replace(str(base), '$LAB'))]
+            else:
+                records = (sample(binary,base,name,step,env,args.command,keep) for step in steps)
+            for index,r in enumerate(records,1):
                 if len(steps)>1:
                     r.update(cycle=key,step=index)
                 with args.output.open('a',encoding='utf-8') as log:

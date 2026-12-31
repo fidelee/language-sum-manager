@@ -230,7 +230,7 @@ pub(crate) fn provision(
     let (strict, fresh) = (options.strict, options.fresh);
     ensure!(v != "all", "use requires a version or latest");
     if v != "latest"
-        && let Some(record) = store.get(id, v)?
+        && let Some(record) = store.reusable(id, v)?
     {
         ensure!(
             !pixi || record.pixi,
@@ -251,7 +251,7 @@ pub(crate) fn provision(
     let version = release.version.as_str();
     state::component(version)?;
     ensure!(version != "all", "reserved version");
-    if let Some(m) = store.get(id, version)? {
+    if let Some(m) = store.reusable(id, version)? {
         ensure!(
             m.platform == Target::host().triple() && (!pixi || m.pixi),
             "incompatible installation"

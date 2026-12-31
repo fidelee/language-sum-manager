@@ -276,6 +276,9 @@ pub fn repo(net: &Net, source: &str, id: &str, target: Target) -> Result<Vec<Rel
 }
 
 pub fn fetch(tool: &Tool, net: &Net, t: Target) -> Result<Vec<Release>> {
+    if t.os != "windows" && matches!(tool.id.as_str(), "git-win" | "gsudo") {
+        return Ok(Vec::new());
+    }
     let mut all = repo(net, &tool.source, &tool.id, t)?;
     for extra in &tool.extra {
         if tool.id == "coursier" && (!all.is_empty() || !t.arm || t.os != "macos") {
@@ -330,33 +333,99 @@ pub fn by_tag(net: &Net, repo: &str, id: &str, tag: &str, t: Target) -> Result<V
 
 fn recent(net: &Net, repo: &str, id: &str, t: Target) -> Result<Vec<Release>> {
     let prefix = format!("/{repo}/releases/tag/");
+    let mut rows = Vec::new();
+    let mut latest_tag = None;
     if let Ok(latest) = net.get(&format!("https://github.com/{repo}/releases/latest"))
         && let Some(tag) = latest.url().path().strip_prefix(&prefix)
-        && let Ok(rows) = by_tag(net, repo, id, tag, t)
-        && !rows.is_empty()
+        && let Ok(batch) = by_tag(net, repo, id, tag, t)
+        && !batch.is_empty()
     {
-        return Ok(rows);
+        rows = batch;
+        latest_tag = Some(tag.to_owned());
     }
-    let feed = net.text(&format!("https://github.com/{repo}/releases.atom"))?;
+    // A single cached release makes the switch menu unusable until the cache expires.
+    // Keep the usable latest build even if the feed is temporarily unavailable.
+    let feed = match net.text(&format!("https://github.com/{repo}/releases.atom")) {
+        Ok(feed) => feed,
+        Err(_) if !rows.is_empty() => return Ok(rows),
+        Err(error) => return Err(error),
+    };
+    append_recent(&feed, repo, latest_tag.as_deref(), &mut rows, |tag| {
+        by_tag(net, repo, id, tag, t)
+    })?;
+    Ok(rows)
+}
+
+fn append_recent(
+    feed: &str,
+    repo: &str,
+    latest_tag: Option<&str>,
+    rows: &mut Vec<Release>,
+    mut fetch: impl FnMut(&str) -> Result<Vec<Release>>,
+) -> Result<()> {
     let prefix = regex::escape(&format!("https://github.com/{repo}/releases/tag/"));
     let links = regex::Regex::new(&format!(r#"href="{prefix}([a-zA-Z0-9_.+-]+)""#))?;
-    let mut rows = vec![];
-    for cap in links.captures_iter(&feed).take(10) {
+    let mut seen = std::collections::HashSet::new();
+    for cap in links.captures_iter(feed).take(10) {
         let tag = &cap[1];
-        if let Ok(batch) = by_tag(net, repo, id, tag, t) {
-            rows.extend(batch);
-            if rows.iter().any(|r| !r.prerelease) {
+        if Some(tag) == latest_tag || !seen.insert(tag.to_owned()) {
+            continue;
+        }
+        if let Ok(batch) = fetch(tag) {
+            for row in batch {
+                // Rolling aliases such as Neovim's "stable" can point at the
+                // identical archive as a numbered tag on the same page.
+                let duplicate = rows.iter().any(|r| {
+                    r.version == row.version || (row.sha256.is_some() && r.sha256 == row.sha256)
+                });
+                if !duplicate {
+                    rows.push(row);
+                }
+            }
+            if rows.iter().filter(|r| !r.prerelease).count() >= 2 {
                 break;
             }
         }
     }
-    Ok(rows)
+    Ok(())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn rate_limit_fallback_keeps_latest_and_finds_an_older_stable_build() {
+        let feed = r#"
+            <link href="https://github.com/other/tool/releases/tag/v4"/>
+            <link href="https://github.com/a/tool/releases/tag/v3"/>
+            <link href="https://github.com/a/tool/releases/tag/stable"/>
+            <link href="https://github.com/a/tool/releases/tag/v2-rc1"/>
+            <link href="https://github.com/a/tool/releases/tag/v2-rc1"/>
+            <link href="https://github.com/a/tool/releases/tag/v2"/>
+            <link href="https://github.com/a/tool/releases/tag/v1"/>
+            <link href="https://github.com/a/tool/releases/tag/v0"/>"#;
+        let mut tags = vec![];
+        let digest = "a".repeat(64);
+        let mut rows = vec![Release::new("3", "https://example.org/3").checked(Some(&digest))];
+        append_recent(feed, "a/tool", Some("v3"), &mut rows, |tag| {
+            tags.push(tag.to_string());
+            if tag == "stable" {
+                return Ok(vec![
+                    Release::new(tag, "https://example.org/alias").checked(Some(&digest)),
+                ]);
+            }
+            if tag == "v2" {
+                anyhow::bail!("unavailable");
+            }
+            Ok(vec![Release::new(&tag[1..], "https://example.org/file")])
+        })
+        .unwrap();
+        assert_eq!(tags, ["stable", "v2-rc1", "v2", "v1"]);
+        assert_eq!(rows[0].version, "3");
+        assert_eq!(rows.last().unwrap().version, "1");
+    }
 
     fn selected(id: &str, os: &'static str, arm: bool, files: &[&str]) -> Option<String> {
         let assets = files

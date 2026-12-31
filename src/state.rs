@@ -397,6 +397,18 @@ impl Store {
         );
         Ok(Some(data))
     }
+    /// An empty payload must remain removable, but cannot be activated or reused.
+    pub fn reusable(&self, id: &str, v: &str) -> Result<Option<Installed>> {
+        let record = self.get(id, v)?;
+        if record.is_some() {
+            let payload = self.dir(id, v)?.join("payload");
+            ensure!(
+                fs::read_dir(payload)?.next().transpose()?.is_some(),
+                "empty installation {id}@{v}, run `lsm r {id}@{v}` and reinstall"
+            );
+        }
+        Ok(record)
+    }
     pub fn commit(&self, stage: tempfile::TempDir, record: &Installed) -> Result<()> {
         directory(&self.parent(&record.id)?)?;
         let dest = self.dir(&record.id, &record.version)?;

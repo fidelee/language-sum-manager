@@ -35,6 +35,19 @@ enum Backend {
     Conda,
 }
 
+fn matches_conda_package(installed: &Installed, package: &str) -> bool {
+    installed.pixi && installed.source.strip_prefix("conda-forge/") == Some(package)
+}
+
+fn matches_plugin(installed: &Installed, catalog: &registry::Catalog) -> bool {
+    match catalog.get(&installed.id) {
+        Some(tool) if tool.is_conda(Target::host()) => {
+            matches_conda_package(installed, &tool.source)
+        }
+        _ => !installed.pixi,
+    }
+}
+
 impl Inventory {
     fn check(&self) -> Result<()> {
         ensure!(
@@ -73,12 +86,9 @@ pub fn export(store: &Store, path: &Path, force: bool) -> Result<()> {
     for m in store.all(None)? {
         // A built-in plugin may use a different Conda package name, or offer a
         // native build on another OS. Leave that choice to the target plugin.
-        let via_plugin = catalog.get(&m.id).is_some_and(|t| {
-            t.is_conda(Target::host()) && m.source == format!("conda-forge/{}", t.source)
-        });
         let backend = if m.manual_env {
             Backend::Conda
-        } else if m.pixi && !via_plugin {
+        } else if m.pixi && !matches_plugin(&m, &catalog) {
             Backend::Pixi
         } else {
             Backend::Plugin
@@ -118,15 +128,19 @@ pub fn import(store: &Store, path: &Path, dry_run: bool, strict: bool) -> Result
     let original = state::versions(&store.active)?;
     let mut active = original.clone();
     let catalog = registry::catalog(store)?;
+    let mut plan = Vec::with_capacity(inventory.tools.len());
     // Validate the whole input and pre-existing installations before any downloads.
     for entry in &inventory.tools {
         let (id, version) = (&entry.id, &entry.version);
-        let installed = store.get(id, version)?;
+        let installed = store.reusable(id, version)?;
         if let Some(m) = &installed {
+            let compatible = match entry.backend {
+                Backend::Plugin => matches_plugin(m, &catalog),
+                Backend::Pixi | Backend::Conda => matches_conda_package(m, id),
+            };
             ensure!(
-                m.platform == Target::host().triple()
-                    && (entry.backend == Backend::Plugin || m.pixi),
-                "incompatible installation {id}@{version}"
+                m.platform == Target::host().triple() && compatible,
+                "incompatible installation {id}@{version}: check platform and package source"
             );
             ensure!(
                 !strict || m.pixi || m.verified,
@@ -152,13 +166,14 @@ pub fn import(store: &Store, path: &Path, dry_run: bool, strict: bool) -> Result
             };
             println!("{action} {id}@{version}{mark}");
         }
+        plan.push((entry, installed));
     }
     if dry_run || inventory.tools.is_empty() {
         println!("清单共 {} 个版本，未更改选择", inventory.tools.len());
         return Ok(());
     }
     let mut changes: Vec<Installed> = Vec::new();
-    for entry in &inventory.tools {
+    for (entry, installed) in plan {
         let (id, version) = (&entry.id, &entry.version);
         let manual = entry.backend == Backend::Conda;
         let opts = Options {
@@ -166,8 +181,13 @@ pub fn import(store: &Store, path: &Path, dry_run: bool, strict: bool) -> Result
             manual_env: manual,
             ..Default::default()
         };
-        let m = install::provision(store, id, version, entry.backend != Backend::Plugin, &opts)
-            .with_context(|| format!("import {id}@{version}"))?;
+        // The writer lock protects this snapshot. A literal "latest" may be an
+        // installed installer ID, not a request to resolve a new release.
+        let m = match installed {
+            Some(record) => record,
+            None => install::provision(store, id, version, entry.backend != Backend::Plugin, &opts)
+                .with_context(|| format!("import {id}@{version}"))?,
+        };
         if entry.selected {
             active.insert(id.clone(), m.version.clone());
         }

@@ -125,7 +125,7 @@ class Packaging(unittest.TestCase):
             if 'windows' in actual:
                 package.check_binary(binary, actual.replace('gnullvm', 'msvc'))
         reports = ('install-results.json', 'platform-tests.txt', 'plugin-switch.md',
-                   'switch-results.json')
+                   'switch-results.json', 'plugin-switch-v0.1.7.md', 'switch-results-v0.1.7.json')
         for report in reports:
             (self.root / 'docs' / report).write_bytes(b'results')
         target = 'x86_64-pc-windows-gnullvm'
