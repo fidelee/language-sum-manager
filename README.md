@@ -158,6 +158,8 @@ sh install.sh --wine --offline .
 
 六个离线包均附带[使用手册](docs/usage.md)、[v0.2.1 的 83 项插件实测](docs/plugin-switch-v0.2.1.md)及[逐项结果 JSON](docs/switch-results-v0.2.1.json)。
 
+**[v0.2.2 发布后实测](docs/verification.md#v022-一键安装与升级)**　六个平台均完成一键首装和从 v0.2.1 升级，验证了 `lsm update` 和脚本覆盖安装。macOS x64 使用 Rosetta，Linux 使用 QEMU，Windows 使用 Wine。部分下载中断后重试成功，详见[下载故障处理](#无法下载或校验失败怎么办)。
+
 ### v0.2.1 更新
 
 - **避免重复导入同一版本**　如果清单里的 `latest` 和具体版本号指向同一份安装，`lsm import` 会报告 `duplicate version`，保留原来的默认选择。请删除重复条目后重试。`--dry-run` 不联网解析 `latest`。
@@ -360,6 +362,8 @@ curl -fsSL https://raw.githubusercontent.com/fidelee/language-sum-manager/main/i
 如果 `lsm` 能运行但 `node` 版本不对，比较 `lsm local node -c` 和 `lsm exec -- node -v`。如果两者符合预期而 `node -v` 不同，按[终端初始化说明](docs/usage.md#让终端识别所选版本)检查 Shell 集成和 PATH 顺序。
 
 ### 无法下载或校验失败怎么办？
+
+如果看到 `curl: (18)`、`unexpected EOF` 或 `peer closed connection`，下载可能中途断开。先用 `lsm --version` 查看已有版本。仍是旧版时，网络恢复后重新运行 `lsm update`。首次安装未完成时，重新运行[一键安装命令](#一键安装)。
 
 确认能访问 [GitHub Releases](https://github.com/fidelee/language-sum-manager/releases) 和脚本所在的 `raw.githubusercontent.com`。校验失败时请停止安装，重新下载相同版本的安装包与 `SHA256SUMS`。如果网络限制访问，可以在其他设备下载并核对后进行[离线安装](#手动安装)。
 

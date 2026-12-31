@@ -2,6 +2,29 @@
 
 ## 一键安装实测
 
+### v0.2.2 一键安装与升级
+
+2026-12-31，在 Apple Silicon Mac 上用 Rust 1.101.0 和锁定的依赖编译了 [v0.2.2 的六个安装包](https://github.com/fidelee/language-sum-manager/releases/tag/v0.2.2)。发布后匿名下载了两个安装脚本、六个安装包和 [SHA256SUMS](https://github.com/fidelee/language-sum-manager/releases/download/v0.2.2/SHA256SUMS)，内容均与本地文件一致。
+
+| 实测环境 | 首次安装 | 同版重装 | 拒绝覆盖旧版 | 脚本升级 | `lsm update` 升级 | `lsm update --force` 重装 |
+| --- | --- | --- | --- | --- | --- | --- |
+| macOS ARM64 · 原生 | 通过 | 通过 | 通过 | 通过 | 重试后通过 | 通过 |
+| macOS x64 · Rosetta | 通过 | 重试后通过 | 通过 | 通过 | 通过 | 通过 |
+| Debian 13.8 ARM64 · QEMU | 通过 | 通过 | 通过 | 通过 | 通过 | 通过 |
+| Debian 13.8 x64 · QEMU | 通过 | 通过 | 通过 | 通过 | 通过 | 通过 |
+| Windows ARM64 · Wine 12.0-rc3 · PowerShell 7.7.1 | 通过 | 通过 | 通过 | 通过 | 通过 | 通过 |
+| Windows x64 · Wine 11 · PowerShell 7.4.22 | 通过 | 通过 | 通过 | 重试后通过 | 重试后通过 | 通过 |
+
+**测试方法**　在独立用户目录运行 [README 一键命令](../README.md#一键安装)。重新打开终端后核对 `lsm 0.2.2`、`83 plugins` 及安装程序的 SHA-256。升级测试先核对 [v0.2.1 正式包](https://github.com/fidelee/language-sum-manager/releases/tag/v0.2.1)。普通安装命令遇到旧版时应退出并提示使用覆盖参数。分别从旧版测试 `lsm update` 和 [带覆盖参数的安装脚本](../README.md#怎样从旧版升级)，确认原有设置保留。
+
+**交互安装**　macOS 和 Linux 两种架构、Windows x64 均实测回车接受默认目录和墨绿色下载进度。macOS 还验证了带中文和空格的自定义路径、重装保留目录、`ZDOTDIR` 中的 `.zshrc` 仅初始化一次及 Tab 补全。Windows 使用 Wine，未在原生 Windows 上测试。ARM64 按 [Wine 兼容说明](../README.md#wine-兼容安装) 启动 PowerShell，串口环境显示纯文本下载提示。
+
+**网络中断**　macOS x64 重装遇到 `curl: (18)`。macOS ARM64 的旧版自更新和 Windows x64 的下载也遇到连接提前关闭。中断后核对原程序未被替换。Windows x64 的覆盖保护首次验证通过，重复验证时也出现过中断。对下载中断的步骤重新执行原命令后通过，表中记录了各项首次验证的结果及是否需要重试。
+
+**本地版本查询**　在测试安装目录写入 JDK 记录和两层 `.DS_Store` 文件。旧版能复现查询报错。升级后 `lsm l jdk -c` 能返回原选择，安装记录和 Finder 文件保留。这里用的是测试记录，`83 plugins` 只验证插件目录计数。逐个下载安装和切换的结果见 [v0.2.1 插件测试](plugin-switch-v0.2.1.md)。
+
+**本地回归**　格式检查、Clippy、42 项 Rust 测试、macOS 两种架构各 68 项命令行和菜单测试、4 项目录测试、4 项安装进度测试及 16 项打包发布测试通过。Windows x64 和 ARM64 分别通过 68 项和 67 项离线检查。
+
 ### v0.2.1 一键安装与升级
 
 2026-12-31，在 Apple Silicon Mac 上使用 Rust 1.101.0 和锁定依赖，本地编译了 [v0.2.1 的六个安装包](https://github.com/fidelee/language-sum-manager/releases/tag/v0.2.1)。标签对应 [提交 df529d2](https://github.com/fidelee/language-sum-manager/commit/df529d232e2c366813ea894a3dea51b4170888e7)。发布后，GitHub 最新正式版接口和 [releases/latest](https://github.com/fidelee/language-sum-manager/releases/latest) 均指向 v0.2.1。匿名下载的六个安装包、[SHA256SUMS](https://github.com/fidelee/language-sum-manager/releases/download/v0.2.1/SHA256SUMS) 和两份在线安装脚本与本地逐字节一致。
