@@ -65,6 +65,17 @@ pub fn real(path: &Path, dir: bool) -> Result<bool> {
     Ok(true)
 }
 
+/// Finder 会在各层目录写入 .DS_Store。只略过普通文件，保留读取错误并拒绝同名目录和链接。
+fn installation_entries(path: &Path) -> Result<impl Iterator<Item = Result<fs::DirEntry>>> {
+    Ok(fs::read_dir(path)?.filter_map(|entry| match entry {
+        Ok(entry) if entry.file_name() == ".DS_Store" => match real(&entry.path(), false) {
+            Ok(_) => None,
+            Err(error) => Some(Err(error)),
+        },
+        other => Some(other.map_err(Into::into)),
+    }))
+}
+
 fn directory(p: &Path) -> Result<()> {
     if !real(p, true)? {
         match fs::create_dir(p) {
@@ -410,8 +421,9 @@ impl Store {
         let record = self.get(id, v)?;
         if record.is_some() {
             let payload = self.dir(id, v)?.join("payload");
+            let mut entries = installation_entries(&payload)?;
             ensure!(
-                fs::read_dir(payload)?.next().transpose()?.is_some(),
+                entries.next().transpose()?.is_some(),
                 "empty installation {id}@{v}, run `lsm r {id}@{v}` and reinstall"
             );
         }
@@ -470,7 +482,7 @@ impl Store {
             component(id)?;
         }
         let mut out = vec![];
-        for entry in fs::read_dir(&self.installed)? {
+        for entry in installation_entries(&self.installed)? {
             let entry = entry?;
             let id = entry.file_name().to_string_lossy().into_owned();
             if filter.is_some_and(|s| s != id) {
@@ -479,7 +491,7 @@ impl Store {
             if !real(&self.parent(&id)?, true)? {
                 continue;
             }
-            for sub in fs::read_dir(entry.path())? {
+            for sub in installation_entries(&entry.path())? {
                 let v = sub?.file_name().to_string_lossy().into_owned();
                 if let Some(m) = self.get(&id, &v)? {
                     out.push(m);

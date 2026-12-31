@@ -379,6 +379,57 @@ class Commands(unittest.TestCase):
         self.run_cli('export', 'again.json')
         self.assertEqual(path.read_bytes(), (self.project / 'again.json').read_bytes())
 
+    def test_finder_metadata_in_installation_tree(self):
+        self.fixture()
+        self.run_cli('use', 'demo@1.10.0')
+        self.run_cli('use', 'demo@1.2.0')
+        installed = self.root / 'installed'
+        metadata = [installed / '.DS_Store', installed / 'demo/.DS_Store']
+        for path in metadata:
+            path.write_bytes(b'Finder')
+
+        self.assertEqual(['1.10.0', '1.2.0<current>'], self.run_cli('l', 'demo').splitlines())
+        self.assertEqual('1.2.0', self.run_cli('l', 'demo', '-c'))
+        self.assertEqual('demo: 1.10.0, 1.2.0', self.run_cli('list'))
+        self.run_cli('export')
+        rows = json.loads((self.project / 'lsm-export.json').read_text())['tools']
+        self.assertEqual([('demo', '1.10.0', False), ('demo', '1.2.0', True)],
+                         [(r['id'], r['version'], r['selected']) for r in rows])
+        self.run_cli('r', 'demo@all')
+        self.assertEqual('', self.run_cli('l', 'demo'))
+        self.assertEqual([], json.loads(self.run_cli('local', '--json')))
+        for path in metadata:
+            self.assertEqual(b'Finder', path.read_bytes())
+
+    def test_finder_name_does_not_hide_unsafe_entries(self):
+        self.run_cli('l', '.DS_Store', ok=False)
+        directory = self.root / 'installed/jdk'
+        directory.mkdir(parents=True, exist_ok=True)
+        for name in ('.DS_Store', '.other'):
+            path = directory / name
+            path.mkdir()
+            self.run_cli('l', 'jdk', ok=False)
+            path.rmdir()
+        (directory / '.other').touch()
+        self.run_cli('list', ok=False)
+        (directory / '.other').unlink()
+        if os.name != 'nt':
+            outside = self.home / 'outside'
+            outside.write_text('untouched')
+            (directory / '.DS_Store').symlink_to(outside)
+            self.run_cli('l', 'jdk', ok=False)
+            self.assertEqual('untouched', outside.read_text())
+
+    def test_finder_only_payload_is_not_reusable(self):
+        self.fixture()
+        self.run_cli('use', 'demo@1.2.0')
+        payload = self.root / 'installed/demo/1.2.0/payload'
+        shutil.rmtree(payload)
+        payload.mkdir()
+        (payload / '.DS_Store').touch()
+        self.assertIn('empty installation', self.run_cli('use', 'demo@1.2.0', ok=False))
+        self.run_cli('r', 'demo@1.2.0')
+
     def test_empty_installation_is_not_reused_and_can_be_repaired(self):
         self.fixture()
         self.run_cli('use', 'demo@1.2.0')
