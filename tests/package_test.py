@@ -126,7 +126,8 @@ class Packaging(unittest.TestCase):
                 package.check_binary(binary, actual.replace('gnullvm', 'msvc'))
         reports = ('install-results.json', 'platform-tests.txt', 'plugin-switch.md',
                    'switch-results.json', 'plugin-switch-v0.1.7.md', 'switch-results-v0.1.7.json',
-                   'plugin-switch-v0.1.8.md', 'switch-results-v0.1.8.json')
+                   'plugin-switch-v0.1.8.md', 'switch-results-v0.1.8.json',
+                   'plugin-switch-v0.1.9.md', 'switch-results-v0.1.9.json')
         for report in reports:
             (self.root / 'docs' / report).write_bytes(b'results')
         target = 'x86_64-pc-windows-gnullvm'
