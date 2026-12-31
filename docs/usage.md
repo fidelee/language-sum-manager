@@ -2,7 +2,7 @@
 
 [安装与下载](../README.md) · [83 项工具速查](tools.md) · [测试范围](verification.md)
 
-本手册适用于 lsm 0.1.9。运行 `lsm --version` 确认版本。
+本手册适用于 lsm 0.2.1。运行 `lsm --version` 确认版本。
 
 ## 第一次使用
 
@@ -217,7 +217,7 @@ lsm local node -c
 
 自定义 Pixi 插件的 ID 可以和包名不同。例如插件 `aliaslua` 映射到 conda-forge 的 `lua` 时，使用 `lsm use aliaslua@5.5.0`。`-p` 和 `-c` 会直接按 `aliaslua` 这个包名查找。若旧清单因此报告 `incompatible installation`，先备份 JSON，确认目标机器有相同的插件定义，且安装来源确为 `conda-forge/lua`，再将该条目的 `backend` 改回 `plugin`。先运行 `lsm import --dry-run`，核对预览后执行 `lsm import`。
 
-**发布后的源码修复**　`main` 在解析 `latest` 后检查重复版本，遇到冲突会报告 `duplicate version` 并保留原默认选择。`-p`、`-c` 复用安装前会核对实际包名，`lsm freeze` 保留异名插件的 ID。这些修复未包含在 v0.1.9 安装包中。[查看三平台复测](plugin-switch-v0.1.9.md#清单问题与修复)
+**v0.2.1 的处理方式**　`lsm import` 在解析 `latest` 后检查重复版本，遇到冲突会报告 `duplicate version` 并保留原默认选择。`-p`、`-c` 复用安装前会核对实际包名，`lsm freeze` 保留异名插件的 ID。如果旧清单里有重复条目，请保留具体版本号并确认 `selected` 后再导入。[查看三平台复测](plugin-switch-v0.1.9.md#清单问题与修复)
 
 ### 兼容已有的文本清单
 
