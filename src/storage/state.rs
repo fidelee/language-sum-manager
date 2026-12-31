@@ -76,6 +76,23 @@ fn installation_entries(path: &Path) -> Result<impl Iterator<Item = Result<fs::D
     }))
 }
 
+/// 识别单个真实子目录。解包时保留同名清单以便检测冲突，读取安装时忽略管理清单。
+pub(crate) fn single_directory(dir: &Path, ignore_manifest: bool) -> Result<Option<PathBuf>> {
+    let mut child = None;
+    for entry in installation_entries(dir)? {
+        let entry = entry?;
+        let name = entry.file_name();
+        if name == "__MACOSX" || (ignore_manifest && name == MANIFEST) {
+            continue;
+        }
+        if child.is_some() || name == MANIFEST || !entry.file_type()?.is_dir() {
+            return Ok(None);
+        }
+        child = Some(entry.path());
+    }
+    Ok(child)
+}
+
 fn directory(p: &Path) -> Result<()> {
     if !real(p, true)? {
         match fs::create_dir(p) {
@@ -154,6 +171,24 @@ pub fn project() -> Result<PathBuf> {
     Ok(here.join(PROJECT))
 }
 
+/// 没有布局字段的历史记录必须仍有 payload，不能把文件丢失当作新安装。
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Layout {
+    #[default]
+    Payload,
+    Flat,
+}
+
+impl Layout {
+    fn content(self, version_dir: PathBuf) -> PathBuf {
+        match self {
+            Self::Payload => version_dir.join("payload"),
+            Self::Flat => version_dir,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Installed {
     pub id: String,
@@ -166,9 +201,42 @@ pub struct Installed {
     #[serde(default)]
     pub verified: bool,
     pub platform: String,
+    /// 布局只写入磁盘记录，保持 local --json 和 MCP 的输出格式。
+    #[serde(default, skip_serializing)]
+    pub layout: Layout,
 }
 
 impl Installed {
+    fn write_manifest(&self, dir: &Path, replace: bool) -> Result<()> {
+        #[derive(Serialize)]
+        struct Manifest<'a> {
+            #[serde(flatten)]
+            tool: &'a Installed,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            layout: Option<Layout>,
+        }
+        let mut bytes = serde_json::to_vec_pretty(&Manifest {
+            tool: self,
+            layout: (self.layout == Layout::Flat).then_some(self.layout),
+        })?;
+        bytes.push(b'\n');
+        write(&dir.join(MANIFEST), &bytes, replace)
+    }
+
+    fn check_content(&self, path: &Path) -> Result<()> {
+        for entry in installation_entries(path)? {
+            let name = entry?.file_name();
+            if name != MANIFEST && name != "__MACOSX" {
+                return Ok(());
+            }
+        }
+        anyhow::bail!(
+            "empty installation {0}@{1}, run `lsm r {0}@{1}` and reinstall",
+            self.id,
+            self.version
+        )
+    }
+
     /// 自定义插件的 ID 可以和实际安装的 conda-forge 包名不同。
     pub fn matches_conda_package(&self, package: &str) -> bool {
         self.pixi && self.source.strip_prefix("conda-forge/") == Some(package)
@@ -402,6 +470,14 @@ impl Store {
         component(v)?;
         Ok(self.parent(id)?.join(v))
     }
+
+    /// 工具文件的起点。清单读写和整版卸载始终使用外层版本目录。
+    pub fn content_dir(&self, record: &Installed) -> Result<PathBuf> {
+        Ok(record
+            .layout
+            .content(self.dir(&record.id, &record.version)?))
+    }
+
     pub fn get(&self, id: &str, v: &str) -> Result<Option<Installed>> {
         let p = self.dir(id, v)?;
         if !real(&p, true)? {
@@ -410,7 +486,7 @@ impl Store {
         let data: Installed = read(&p.join(MANIFEST))
             .with_context(|| format!("unmanaged directory {}", p.display()))?;
         ensure!(
-            data.id == id && data.version == v && real(&p.join("payload"), true)?,
+            data.id == id && data.version == v && real(&data.layout.content(p.clone()), true)?,
             "invalid installation: {}",
             p.display()
         );
@@ -432,29 +508,22 @@ impl Store {
             installed.platform == registry::Target::host().triple(),
             "wrong host for {id}@{v}: installation belongs to another platform"
         );
-        let payload = self.dir(id, v)?.join("payload");
-        let mut entries = installation_entries(&payload)?;
-        ensure!(
-            entries.next().transpose()?.is_some(),
-            "empty installation {id}@{v}, run `lsm r {id}@{v}` and reinstall"
-        );
-        Ok(())
+        installed.check_content(&self.content_dir(installed)?)
     }
 
-    pub fn commit(&self, stage: tempfile::TempDir, record: &Installed) -> Result<()> {
+    pub fn commit(&self, stage: &Path, record: &Installed) -> Result<()> {
         directory(&self.parent(&record.id)?)?;
         let dest = self.dir(&record.id, &record.version)?;
         ensure!(!real(&dest, true)?, "destination exists");
-        save(&stage.path().join(MANIFEST), record)?;
-        fs::rename(stage.path(), dest)?;
+        // 不覆盖软件包中的同名文件或链接。完成校验后一次重命名整个目录。
+        record.write_manifest(stage, false)?;
+        record.check_content(&record.layout.content(stage.to_path_buf()))?;
+        fs::rename(stage, dest)?;
         Ok(())
     }
     fn set_manual_env(&self, mut record: Installed, manual: bool) -> Result<()> {
         record.manual_env = manual;
-        save(
-            &self.dir(&record.id, &record.version)?.join(MANIFEST),
-            &record,
-        )
+        record.write_manifest(&self.dir(&record.id, &record.version)?, true)
     }
 
     /// 持有写锁且所有安装成功后提交环境模式和版本选择。写入失败时依次还原已改的记录。
@@ -571,10 +640,20 @@ mod tests {
                 manual_env,
                 verified: true,
                 platform: registry::Target::host().triple(),
+                layout: if version == "1" {
+                    Layout::Payload
+                } else {
+                    Layout::Flat
+                },
             };
             let stage = tempfile::tempdir_in(&store.root)?;
-            fs::create_dir(stage.path().join("payload"))?;
-            store.commit(stage, &record)?;
+            fs::create_dir_all(
+                record
+                    .layout
+                    .content(stage.path().to_path_buf())
+                    .join("bin"),
+            )?;
+            store.commit(stage.path(), &record)?;
             modes.push((record, !manual_env));
         }
         // A directory at the destination forces the final write to fail on every OS.

@@ -140,7 +140,7 @@ pub fn setup(store: &Store, id: &str) -> Result<()> {
         manifest.platform == crate::plugins::registry::Target::host().triple() && !manifest.pixi,
         "incompatible installation"
     );
-    let payload = store.dir(id, v)?.join("payload");
+    let payload = store.content_dir(&manifest)?;
     if id == "moonbit" {
         let root = shell::root(&payload, id)?;
         let core = root.join("lib/core");

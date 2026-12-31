@@ -58,6 +58,25 @@ irm https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.
 
 </details>
 
+## 工具安装目录
+
+**当前 `main` 分支的新安装**直接使用 `installed/<工具>/<版本>/`。以普通 JDK 压缩包为例，lsm 会去掉多余的外层目录，在 IDEA 中可以直接选择 `installed/jdk/21.0.13.1+5/` 作为 JDK 主目录。
+
+```text
+~/.lsm/
+├── installed/
+│   └── jdk/
+│       └── 21.0.13.1+5/
+│           ├── .installed.json
+│           ├── bin/
+│           └── lib/
+├── plugins/      # 自定义插件定义
+├── cache/        # 版本索引和下载缓存
+└── active.json   # 用户默认版本
+```
+
+**v0.2.4 正式包仍使用 `payload/`。** 从源码构建的新程序可以直接使用原来的安装，也可以在同一工具的新旧版本间切换。原目录不会被移动，无需手动整理。macOS 应用包等需要保留内部结构的工具，请用 `lsm env --json` 查看实际路径。详见[旧版兼容和目录说明](docs/usage.md#存储与扩展)。
+
 ## 交互选版
 
 直接运行 `lsm`。以安装 Node.js 22.14.0 为例，依次输入 `node`、`Enter`、`s`，再输入 `22.14.0`、`Enter`、`i`。看到 `selected node@22.14.0` 后，运行 `lsm exec -- node -v` 验证。

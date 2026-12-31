@@ -13,7 +13,12 @@ use crate::{
 use anyhow::{Context, Result, ensure};
 use reqwest::Url;
 use sha2::{Digest, Sha512};
-use std::{collections::BTreeMap, fs, io::Read, path::Path};
+use std::{
+    collections::BTreeMap,
+    fs,
+    io::Read,
+    path::{Path, PathBuf},
+};
 
 pub fn resolve(store: &Store, tool: &Tool, version: &str, fresh: bool) -> Result<Release> {
     let target = Target::host();
@@ -98,6 +103,7 @@ fn expected(net: &Net, id: &str, release: &Release, file: &str) -> Result<Option
 }
 
 struct Download {
+    root: PathBuf,
     source: String,
     sha256: String,
     verified: bool,
@@ -199,15 +205,15 @@ fn fetch(
         "publisher returned a web page"
     );
     let label = format!("{}@{}", tool.id, release.version);
-    progress::installing(&label, || {
-        archive::unpack(temp.path(), name, tool.exe(), payload)
+    let root = progress::installing(&label, || {
+        archive::unpack_tool(temp.path(), name, tool.exe(), payload)
     })?;
     if let Some(core) = &release.core {
         ensure!(
             tool.id == "moonbit" && !strict,
             "unverified secondary archive"
         );
-        let dest = shell::root(payload, "moonbit")?.join("lib/core");
+        let dest = shell::root(&root, "moonbit")?.join("lib/core");
         ensure!(!dest.exists(), "unexpected moonbit core directory");
         fs::create_dir_all(&dest)?;
         let mut bundle =
@@ -224,6 +230,7 @@ fn fetch(
         }
     }
     Ok(Download {
+        root,
         source,
         sha256: actual,
         verified,
@@ -273,25 +280,18 @@ pub(crate) fn provision(
     let stage = tempfile::Builder::new()
         .prefix(".install-")
         .tempdir_in(&store.root)?;
-    let payload = stage.path().join("payload");
-    fs::create_dir(&payload)?;
+    let contents = stage.path().join("contents");
+    fs::create_dir(&contents)?;
     let pixi = tool.is_conda(Target::host());
-    let (source, sha256, verified) = if pixi {
-        conda::install(
-            store,
-            &tool,
-            version,
-            &payload,
-            &store.dir(id, version)?.join("payload"),
-        )?;
-        (format!("conda-forge/{}", tool.source), None, true)
+    let (root, source, sha256, verified) = if pixi {
+        // Rattler 会把最终前缀写入工具文件，不能再移动环境内部的目录。
+        conda::install(store, &tool, version, &contents, &store.dir(id, version)?)?;
+        (contents, format!("conda-forge/{}", tool.source), None, true)
     } else {
-        let file = fetch(store, &tool, &release, &payload, strict, fresh)?;
-        (file.source, Some(file.sha256), file.verified)
+        let file = fetch(store, &tool, &release, &contents, strict, fresh)?;
+        layout::prepare(&file.root, id)?;
+        (file.root, file.source, Some(file.sha256), file.verified)
     };
-    if !pixi {
-        layout::prepare(&payload, id)?;
-    }
     let manifest = Installed {
         id: id.into(),
         version: version.into(),
@@ -301,8 +301,9 @@ pub(crate) fn provision(
         manual_env: options.manual_env,
         verified,
         platform: Target::host().triple(),
+        layout: state::Layout::Flat,
     };
-    store.commit(stage, &manifest)?;
+    store.commit(&root, &manifest)?;
     progress::installed(&format!("{id}@{version}"));
     Ok(manifest)
 }

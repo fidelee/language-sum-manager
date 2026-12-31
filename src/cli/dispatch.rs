@@ -294,9 +294,10 @@ pub(super) fn run(action: Action) -> Result<i32> {
             for (id, v) in &changed {
                 println!("selected {id}@{v}");
                 if manual_conda {
+                    let record = store.get(id, v)?.context("selected version is missing")?;
                     println!(
                         "Conda 安装位置 {}，请手动配置环境",
-                        store.dir(id, v)?.join("payload").display()
+                        store.content_dir(&record)?.display()
                     );
                 }
             }

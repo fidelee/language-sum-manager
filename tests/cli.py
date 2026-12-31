@@ -233,6 +233,107 @@ class Commands(unittest.TestCase):
         (self.root / 'plugins/demo.json').write_text(json.dumps(
             {'id':'demo', 'name':'Demo', 'kind':'json', 'source':base+'/list'}))
 
+    def test_flat_installation(self):
+        self.fixture()
+        self.run_cli('use', 'demo@1.2.0', '--require-checksum')
+        folder = self.root / 'installed/demo/1.2.0'
+        self.assertTrue((folder / 'bin/demo').is_file(), 'expected executable directly under version/bin')
+        self.assertEqual({'.installed.json', 'bin'}, {p.name for p in folder.iterdir()})
+        self.assertEqual('flat', json.loads((folder / '.installed.json').read_text())['layout'])
+        self.assertTrue((self.root / 'plugins/demo.json').is_file())
+        self.assertIn(str(folder / 'bin'), json.loads(self.run_cli('env', '--json'))['PATH'].split(os.pathsep))
+        self.assertNotIn('layout', json.loads(self.run_cli('local', '--json'))[0])
+
+    def test_legacy_and_flat_versions_share_a_store(self):
+        self.fixture()
+        self.run_cli('use', 'demo@1.2.0')
+        versions = self.root / 'installed/demo'
+        old = versions / '1.10.0'
+        old_bin = old / 'payload/demo-1.10.0/bin'
+        old_bin.mkdir(parents=True)
+        (old_bin / 'demo').write_text('existing installation')
+        record = json.loads((versions / '1.2.0/.installed.json').read_text())
+        for key in ('layout', 'verified', 'manual_env'):
+            record.pop(key, None)
+        record['version'] = old.name
+        manifest = old / '.installed.json'
+        manifest.write_text(json.dumps(record))
+        before = manifest.read_bytes()
+        self.web.files.clear()
+        for version, bindir in [('1.10.0', old_bin), ('1.2.0', versions / '1.2.0/bin')]:
+            self.run_cli('use', 'demo@' + version)
+            self.assertIn(str(bindir), json.loads(self.run_cli('env', '--json'))['PATH'].split(os.pathsep))
+        self.run_cli('export')
+        self.run_cli('use', 'demo@1.10.0')
+        self.run_cli('import')
+        self.assertEqual('1.2.0', self.run_cli('local', 'demo', '-c'))
+        self.assertEqual(before, manifest.read_bytes())
+        self.run_cli('r', 'demo@1.2.0')
+        self.assertFalse((versions / '1.2.0').exists())
+        self.assertEqual('existing installation', (old_bin / 'demo').read_text())
+        self.run_cli('r', 'demo@1.10.0')
+        self.assertFalse(old.exists())
+
+    def test_missing_legacy_payload_is_not_a_flat_installation(self):
+        self.fixture()
+        self.run_cli('use', 'demo@1.2.0')
+        folder = self.root / 'installed/demo/1.2.0'
+        manifest = folder / '.installed.json'
+        record = json.loads(manifest.read_text())
+        record.pop('layout', None)
+        manifest.write_text(json.dumps(record))
+        self.assertIn('invalid installation', self.run_cli('env', '--json', ok=False))
+        (folder / 'payload').mkdir()
+        (folder / 'payload/.DS_Store').touch()
+        self.assertIn('empty installation', self.run_cli('use', 'demo@1.2.0', ok=False))
+        record['layout'] = 'unknown'
+        manifest.write_text(json.dumps(record))
+        self.assertIn('invalid JSON', self.run_cli('env', '--json', ok=False))
+
+    def test_conda_reports_the_selected_layout_after_mode_changes(self):
+        self.fixture()
+        self.run_cli('use', 'demo@1.2.0')
+        folder = self.root / 'installed/demo/1.2.0'
+        manifest = folder / '.installed.json'
+        record = json.loads(manifest.read_text())
+        record.update(pixi=True, source='conda-forge/demo')
+        for legacy in (False, True):
+            root = folder
+            if legacy:
+                record.pop('layout')
+                root = folder / 'payload'
+                root.mkdir()
+                (folder / 'bin').rename(root / 'bin')
+            manifest.write_text(json.dumps(record))
+            self.assertIn(f'{root}，', self.run_cli('use', '-c', 'demo@1.2.0'))
+            self.run_cli('use', '-p', 'demo@1.2.0')
+            self.assertEqual(record.get('layout'), json.loads(manifest.read_text()).get('layout'))
+            self.assertIn(str(root / 'bin'), json.loads(self.run_cli('env', '--json'))['PATH'].split(os.pathsep))
+
+    @unittest.skipIf(os.name == 'nt', 'POSIX vendor installer fixture')
+    def test_setup_uses_the_recorded_layout(self):
+        self.fixture()
+        self.run_cli('use', 'demo@1.2.0')
+        demo = self.root / 'installed/demo/1.2.0'
+        record = json.loads((demo / '.installed.json').read_text())
+        script = b'mkdir -p "$3/bin" && touch "$3/bin/conda"\n'
+        record.update(id='miniconda', verified=True, sha256=hashlib.sha256(script).hexdigest())
+        for version in ('1', '2'):
+            folder = self.root / 'installed/miniconda' / version
+            root = folder
+            if version == '2':
+                record.pop('layout')
+                root = folder / 'payload'
+            root.mkdir(parents=True)
+            (root / 'Miniconda3.sh').write_bytes(script)
+            (folder / '.installed.json').write_text(json.dumps(dict(record, version=version)))
+            self.run_cli('use', 'miniconda@' + version)
+            self.run_cli('setup', 'miniconda')
+            self.assertTrue((root / '.ready').is_file())
+            self.assertTrue((root / 'runtime/bin/conda').is_file())
+            paths = json.loads(self.run_cli('env', '--json'))['PATH'].split(os.pathsep)
+            self.assertIn(str(root / 'runtime/bin'), paths)
+
     def test_export_import_restores_multiple_versions_in_fresh_home(self):
         self.fixture()
         self.run_cli('use','demo@1.10.0')
@@ -420,13 +521,12 @@ class Commands(unittest.TestCase):
             self.run_cli('l', 'jdk', ok=False)
             self.assertEqual('untouched', outside.read_text())
 
-    def test_finder_only_payload_is_not_reusable(self):
+    def test_finder_only_installation_is_not_reusable(self):
         self.fixture()
         self.run_cli('use', 'demo@1.2.0')
-        payload = self.root / 'installed/demo/1.2.0/payload'
-        shutil.rmtree(payload)
-        payload.mkdir()
-        (payload / '.DS_Store').touch()
+        folder = self.root / 'installed/demo/1.2.0'
+        shutil.rmtree(folder / 'bin')
+        (folder / '.DS_Store').touch()
         self.assertIn('empty installation', self.run_cli('use', 'demo@1.2.0', ok=False))
         self.run_cli('r', 'demo@1.2.0')
 
@@ -439,9 +539,8 @@ class Commands(unittest.TestCase):
         for problem in ('empty installation', 'wrong host'):
             self.assertEqual('demo@1.2.0 installed', self.run_cli('cdhook'))
             if problem == 'empty installation':
-                shutil.rmtree(folder / 'payload')
-                (folder / 'payload').mkdir()
-                (folder / 'payload/.DS_Store').touch()
+                shutil.rmtree(folder / 'bin')
+                (folder / '.DS_Store').touch()
             else:
                 record = folder / '.installed.json'
                 data = json.loads(record.read_text())
@@ -466,16 +565,15 @@ class Commands(unittest.TestCase):
         self.run_cli('use', 'demo@1.2.0')
         self.run_cli('export')
         self.run_cli('use', 'demo@1.10.0')
-        payload = self.root / 'installed/demo/1.2.0/payload'
-        shutil.rmtree(payload)
-        payload.mkdir()
+        folder = self.root / 'installed/demo/1.2.0'
+        shutil.rmtree(folder / 'bin')
         for args in [('import', '--dry-run'), ('import',), ('use', 'demo@1.2.0')]:
             with self.subTest(args=args):
                 self.assertIn('demo@1.2.0', self.run_cli(*args, ok=False))
                 self.assertEqual('1.10.0', self.run_cli('local', 'demo', '-c'))
         self.run_cli('r', 'demo@1.2.0')
         self.run_cli('import')
-        self.assertTrue(any(payload.iterdir()))
+        self.assertTrue((folder / 'bin/demo').is_file())
         self.assertEqual('1.2.0', self.run_cli('local', 'demo', '-c'))
 
     def test_import_reuses_literal_latest_offline(self):
@@ -656,6 +754,69 @@ class Commands(unittest.TestCase):
             self.assertFalse((self.root/'outside').exists())
             self.assertFalse(any(self.root.glob('.install-*')))
 
+    def test_archive_preserves_tool_directories_and_bundles(self):
+        self.fixture()
+        folder = self.root / 'installed/demo/3.0'
+        for name, expected in [
+            ('demo-3.0/bin/demo', 'bin/demo'),
+            ('jdk-3.jdk/bin/java', 'bin/java'),
+            ('Contents/Home/bin/java', 'Contents/Home/bin/java'),
+            ('Demo.app/Contents/Resources/app/bin/demo', 'Demo.app/Contents/Resources/app/bin/demo'),
+            ('Demo.app/Contents/MacOS/demo', 'Demo.app/Contents/MacOS/demo'),
+            ('demo.jdk/Contents/Home/bin/java', 'demo.jdk/Contents/Home/bin/java'),
+            ('bin/demo', 'bin/demo'),
+            ('Scripts/demo.exe', 'Scripts/demo.exe'),
+            ('tools/bin/demo', 'tools/bin/demo'),
+            ('demo', 'demo'),
+        ]:
+            with self.subTest(name=name):
+                archive = io.BytesIO()
+                with zipfile.ZipFile(archive, 'w') as z:
+                    z.writestr(name, 'program')
+                    z.writestr('.DS_Store', 'finder')
+                    z.writestr('__MACOSX/._extra', 'metadata')
+                self.add_archive('demo.zip', archive.getvalue())
+                self.run_cli('use', '-n', 'demo@3.0')
+                try:
+                    self.assertEqual('program', (folder / expected).read_text())
+                    paths = json.loads(self.run_cli('env', '--json'))['PATH'].split(os.pathsep)
+                    self.assertIn(str((folder / expected).parent), paths)
+                finally:
+                    self.run_cli('r', 'demo@3.0')
+
+    def test_archive_manifest_collisions_never_replace_the_selection(self):
+        self.fixture()
+        self.run_cli('use', 'demo@1.2.0')
+        for path in ('.installed.json', 'demo-3/.installed.json'):
+            archive = io.BytesIO()
+            with zipfile.ZipFile(archive, 'w') as z:
+                z.writestr(path, 'untrusted')
+                z.writestr('demo-3/bin/demo', 'program')
+            self.add_archive('demo.zip', archive.getvalue())
+            self.assertIn('already exists', self.run_cli('use', '-n', 'demo@3.0', ok=False))
+            self.assertEqual('1.2.0', self.run_cli('local', 'demo', '-c'))
+            self.assertFalse((self.root / 'installed/demo/3.0').exists())
+            self.assertFalse(any(self.root.glob('.install-*')))
+
+    @unittest.skipIf(os.name == 'nt', 'Windows materializes file links as copies')
+    def test_strip_wrapper_only_if_relative_links_stay_inside(self):
+        self.fixture()
+        folder = self.root / 'installed/demo/3.0'
+        for target, expected in [('../lib/demo', folder), ('../../sdk/lib/demo', folder / 'sdk')]:
+            data = io.BytesIO()
+            with tarfile.open(fileobj=data, mode='w:gz') as ar:
+                file = tarfile.TarInfo('sdk/lib/demo')
+                file.size = 2
+                ar.addfile(file, io.BytesIO(b'ok'))
+                link = tarfile.TarInfo('sdk/bin/demo')
+                link.type, link.linkname = tarfile.SYMTYPE, target
+                ar.addfile(link)
+            self.add_archive('demo.tar.gz', data.getvalue())
+            self.run_cli('use', '-n', 'demo@3.0')
+            self.assertEqual((expected / 'bin/demo').resolve(strict=True), expected / 'lib/demo')
+            self.assertIn(str(expected / 'bin'), json.loads(self.run_cli('env', '--json'))['PATH'].split(os.pathsep))
+            self.run_cli('r', 'demo@3.0')
+
     def test_unverified_and_existing_wrong_digest(self):
         self.fixture()
         data=io.BytesIO()
@@ -792,7 +953,7 @@ lsm uninstall demo@all
             folder=self.root/'installed'/name/'1'
             folder.mkdir(parents=True)
             (folder/'.installed.json').write_text(json.dumps(dict(record,id=name,version='1')))
-            bindir=folder/'payload/bin'
+            bindir=folder/'bin'
             bindir.mkdir(parents=True)
             executable=bindir/'python'
             executable.write_text('#!/bin/sh\necho '+name+'\n')
@@ -803,7 +964,7 @@ lsm uninstall demo@all
     def test_native_windows_launcher_precedes_legacy_dotnet(self):
         self.fixture()
         self.run_cli('use','demo@1.2.0')
-        payload = self.root/'installed/demo/1.2.0/payload'
+        payload = self.root/'installed/demo/1.2.0'
         for name in ('x64', 'arm64', 'net46-AnyCpu'):
             (payload/name).mkdir()
         dirs = json.loads(self.run_cli('env','--json'))['PATH'].split(os.pathsep)

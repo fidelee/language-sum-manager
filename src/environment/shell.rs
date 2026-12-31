@@ -7,7 +7,6 @@ use std::{
     collections::BTreeMap,
     env,
     ffi::OsString,
-    fs,
     path::{Path, PathBuf},
     process::{Command, ExitStatus},
 };
@@ -20,18 +19,16 @@ pub fn root(payload: &Path, id: &str) -> Result<PathBuf> {
     }
     let mut p = payload.to_owned();
     for _ in 0..3 {
-        let entries = fs::read_dir(&p)?
-            .filter_map(|e| e.ok())
-            .filter(|e| !matches!(e.file_name().to_str(), Some("__MACOSX" | ".DS_Store")))
-            .take(2)
-            .collect::<Vec<_>>();
-        if entries.len() != 1
-            || !entries[0].file_type()?.is_dir()
-            || entries[0].file_name() == "bin"
+        let Some(child) = state::single_directory(&p, p == payload)? else {
+            break;
+        };
+        // 让下方的特殊路径识别嵌套的 app/bin，其余应用仍可继续进入 Contents/MacOS。
+        if child.ends_with("bin")
+            || (child.ends_with("Contents") && child.join("Resources/app/bin").is_dir())
         {
             break;
         }
-        p = entries[0].path();
+        p = child;
     }
     for sub in [
         "Contents/Home",
@@ -99,7 +96,7 @@ impl Environment {
                 continue;
             }
             store.check_activation(&m)?;
-            let payload = store.dir(&id, &v)?.join("payload");
+            let payload = store.content_dir(&m)?;
             let home = if m.pixi {
                 payload.clone()
             } else {

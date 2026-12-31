@@ -115,8 +115,9 @@ def sample(binary, base, name, requested, env, add, keep):
             raise RuntimeError('selection differs from installation')
         prefix=(home/'installed'/name/v).resolve()
         meta=json.loads((prefix/'.installed.json').read_text())
-        payload=prefix/'payload'
-        if not payload.is_dir() or not any(payload.iterdir()):
+        payload=prefix if meta.get('layout') == 'flat' else prefix/'payload'
+        if not payload.is_dir() or not any(p.name not in ('.installed.json', '.DS_Store', '__MACOSX')
+                                           for p in payload.iterdir()):
             raise RuntimeError('empty installation')
         record.update(version=v,installed=True,verified=meta['verified'],sha256=meta.get('sha256'))
         if name in ('git-win','miniconda') and not (payload/'.ready').exists():

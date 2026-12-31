@@ -85,7 +85,7 @@ impl Output<'_> {
         Ok(())
     }
 
-    fn finish(self) -> Result<()> {
+    fn finish(&self) -> Result<()> {
         ensure!(self.files != 0, "empty archive");
         // Resolve against already materialized files. Unresolved targets must remain
         // inside the archive even after another link has been followed.
@@ -228,6 +228,80 @@ impl Output<'_> {
 }
 
 pub fn unpack(file: &Path, filename: &str, executable: &str, base: &Path) -> Result<()> {
+    extract(file, filename, executable, base).map(drop)
+}
+
+/// 只对工具的主归档移除一层包装。自更新包、嵌套资源和安装器保留原结构。
+pub fn unpack_tool(file: &Path, filename: &str, executable: &str, base: &Path) -> Result<PathBuf> {
+    let out = extract(file, filename, executable, base)?;
+    let Some(dir) = crate::storage::state::single_directory(base, false)? else {
+        return Ok(base.to_owned());
+    };
+    // 只去掉发行包的外壳，保留工具自有目录及 macOS 应用包结构。
+    const KEEP: &[&str] = &[
+        "bin",
+        "sbin",
+        "lib",
+        "lib64",
+        "include",
+        "share",
+        "etc",
+        "condabin",
+        "scripts",
+        "library",
+        "cmd",
+        "usr",
+        "mingw64",
+        "libexec",
+        "tools",
+        "x64",
+        "arm64",
+        "net46-anycpu",
+        "windows",
+        "linux",
+        "osx",
+        "contents",
+        "dmd2",
+    ];
+    let name = dir
+        .file_name()
+        .context("missing directory name")?
+        .to_string_lossy()
+        .to_ascii_lowercase();
+    if KEEP.contains(&name.as_str())
+        || dir.join("Contents").is_dir()
+        || [".app", ".bundle", ".framework"]
+            .iter()
+            .any(|ext| name.ends_with(ext))
+    {
+        return Ok(base.to_owned());
+    }
+    // 例如 sdk/bin/x -> ../../sdk/lib/x 在原包内合法，但移除 sdk 后会跨版本。
+    // 逐个校验 .. 的实际落点，不能只检查最终目标或按字符串计算深度。
+    if cfg!(unix) {
+        let boundary = dir.canonicalize()?;
+        for (name, target, hard) in &out.links {
+            if *hard {
+                continue;
+            }
+            let mut p = base.join(name.parent().context("invalid link")?);
+            for part in target.components() {
+                p.push(part);
+                if part == Component::ParentDir && !p.canonicalize()?.starts_with(&boundary) {
+                    return Ok(base.to_owned());
+                }
+            }
+        }
+    }
+    Ok(dir)
+}
+
+fn extract<'a>(
+    file: &Path,
+    filename: &str,
+    executable: &str,
+    base: &'a Path,
+) -> Result<Output<'a>> {
     let f = File::open(file)?;
     let mut out = Output {
         base,
@@ -325,7 +399,8 @@ pub fn unpack(file: &Path, filename: &str, executable: &str, base: &Path) -> Res
             }
         }
     }
-    out.finish()
+    out.finish()?;
+    Ok(out)
 }
 
 #[cfg(test)]
