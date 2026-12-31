@@ -2,7 +2,7 @@
 
 [安装与下载](../README.md) · [83 项工具速查](tools.md) · [测试范围](verification.md)
 
-本手册适用于 lsm 0.2.1。运行 `lsm --version` 确认版本。
+本手册以 lsm 0.2.1 为基准，标注 `main` 的功能需要使用更新后的源码构建。运行 `lsm --version` 确认版本。
 
 ## 第一次使用
 
@@ -35,20 +35,26 @@
 
 **下载时可以按 `q` 或 `Ctrl+C` 取消。** 进度条按已接收字节刷新。服务器未提供总大小时显示移动的色块和已下载量。窄窗口会缩短文件名，设置 `NO_COLOR=1` 可关闭配色。脚本可以设置 `LSM_NONINTERACTIVE=1` 禁用交互，重定向时没有动态进度条。
 
+**安装进度**　在线安装脚本在终端显示管理器的下载进度。`main` 构建的菜单、`lsm install`、`lsm use` 和 `lsm import` 也使用墨绿色进度条。下载到 100% 后还需要校验和解压。从缓存解压时也显示安装状态，写入成功后显示「已安装」。已安装的版本可以直接复用。`q` 仅用于取消 lsm 内置下载。
+
 ## 命令和简写
 
-命令区分大小写，运行 `lsm --help` 查看分组帮助，`lsm help use` 查看参数。表中的简写都要加 `lsm` 前缀，例如 `lsm s node`。
+直接运行 `lsm` 打开菜单。下面列出 33 个公开子命令，简写区分大小写，也要加 `lsm` 前缀。用 `lsm --help` 看分组说明，用 `lsm help use` 或 `lsm use --help` 看某一条的参数。
 
-| 命令 | 简写或兼容命令 | 作用 |
+| 命令 | 简写、兼容命令或常用选项 | 作用 |
 | --- | --- | --- |
 | `lsm show` | `S` | 浏览工具和官网，可用 `o` 打开官网 |
-| `lsm search node` | `s` | 浏览符合本机平台的版本与安装方式。`-c` 或 `--search-by-conda` 改用 conda-forge |
-| `lsm local node` | `l` | 查看已安装版本，`<current>` 表示当前生效。`-c` 只输出所选版本 |
+| `lsm search node` | `s` | 浏览本机可用的版本与安装方式。单独运行 `lsm s` 打印插件清单 |
+| `lsm local [工具]` | `l` | `lsm l jdk` 查看所有本地 JDK，`<current>` 表示当前生效。`lsm l jdk -c` 只输出版本号，`lsm l -c` 汇总各工具的生效版本 |
 | `lsm installed-sdks` | `in` | 每行一个已安装工具 ID |
 | `lsm installed-info` | `list`、`ii` | 按工具汇总已安装版本 |
 | `lsm use node@22.14.0` | `u`、`h`、`install` | 下载或复用指定版本并切换。写 `@latest` 选择最新候选 |
-| `lsm remove node@22.14.0` | `uninstall`、`uni`、`r` | 直接卸载。`node@all` 删除全部受管 Node.js 版本，命令行无确认 |
-| `lsm session-mode` | `is-session-mode`、`ism` | 查询当前状态，显示 `global mode` 或 `session mode` |
+| `lsm uninstall node@22.14.0` | `remove`、`uni`、`r` | 直接卸载。`node@all` 删除全部受管 Node.js 版本，命令行无确认 |
+| `lsm setup miniconda` | — | 执行已选工具的初始化步骤，支持 Miniconda、Git for Windows 和 MoonBit |
+| `lsm exec -- node -v` | — | 用当前生效的环境执行程序，适合未加载 Shell 集成的场景 |
+| `lsm cdhook` | — | 检查项目锁和缺失版本，加 `--install` 补装 |
+| `lsm session` | `se` | 用 JSON 列出临时会话中的版本，未启用时显示 `inactive` |
+| `lsm is-session-mode` | `session-mode`、`ism` | 查询当前状态，显示 `global mode` 或 `session mode` |
 | `lsm nested-sessions` | `ns`、`nested` | 切换允许嵌套会话的开关 |
 | `lsm set-proxy http://127.0.0.1:7890` | `sp` | 保存正向代理。`lsm sp off` 关闭 |
 | `lsm set-reverse-proxy https://proxy.example.org/` | `sr`、`srp` | 设置反向代理前缀。`lsm sr off` 关闭 |
@@ -56,13 +62,32 @@
 | `lsm toggle-customed-mirrors` | `tm`、`tcm` | 启用或停用自定义镜像 |
 | `lsm version` | `v` | 输出版本和构建提交。`lsm --version` 只显示程序名和版本 |
 | `lsm install-self` | `i`、`is` | 将当前 lsm 安装到用户目录并配置终端 |
-| `lsm add-completions` | `ac` | 向当前 Shell 配置添加命令补全，重开终端生效 |
+| `lsm add-completions` | `ac` | 自动识别 Shell 配置文件并写入命令补全，重开终端生效。macOS 已有 `.zshrc` 时优先写入该文件 |
+| `lsm completion zsh` | — | 只输出指定 Shell 的补全脚本 |
+| `lsm init zsh` | — | 输出 Shell 初始化脚本，加载方法见下文 |
+| `lsm env --json` | — | 查看 lsm 生成的环境变量和 PATH，也可指定 Shell 输出设置命令 |
+| `lsm plugins` | — | 列出内置与自定义插件，`--json` 输出结构化清单，`-u` 清除版本索引缓存 |
+| `lsm template github` | — | 生成自定义插件模板，可用 `--dir` 指定目录 |
+| `lsm doctor` | — | 检查安装目录、环境和 PATH，支持 `--json`、`--strict` |
+| `lsm mcp` | — | 通过标准输入输出提供 MCP 服务，默认只读 |
 | `lsm uninstall-self` | `Uins` | 删除匹配的管理器、受管版本和下载缓存，清理启动块。保留工具和缓存请加 `--keep-data` |
 | `lsm update` | `--check`、`--force` | 更新管理器，参数分别用于只检查、重装同一版本 |
 | `lsm export [文件]` | `--force` | 保存全部已安装版本和生效选择，默认文件为 `lsm-export.json` |
 | `lsm import [文件]` | `--dry-run`、`--require-checksum` | 预览或自动安装并选版，可要求发布者提供校验摘要 |
+| `lsm freeze tools.txt` | `fz` | 导出纯文本清单，使用 `lsm use -f tools.txt` 恢复 |
+| `lsm migrate --system` | `--asdf`、`--vfox`、`--system` | 检查其他版本管理器或系统工具并生成恢复清单，至少选择一种来源 |
 
-`lsm show`、`lsm local`、`lsm search node` 和 `lsm local node` 的独立交互表格用于查询。需要在表格中安装或删除时，请直接运行 `lsm`。单独的 `lsm local` 在终端中打开工具和官网表，管道中每行输出一个已安装工具名。`lsm local --json` 保留完整安装记录。
+`lsm i` 安装的是管理器本身，`lsm install 工具@版本` 安装或选择工具。`lsm -h` 显示帮助，`lsm h` 是 `use` 的别名。`lsm -V` 和 `lsm --version` 显示简短版本。安装脚本另有内部入口 `lsm __setup-home`，用于选择数据目录。
+
+`-c` 的作用取决于子命令。`lsm search python -c` 从 conda-forge 查询同名包，`lsm use python@3.11.9 -c` 从该来源安装并由用户管理 PATH，`lsm local python -c` 只输出当前生效的版本号。
+
+### 查看本地版本
+
+`lsm l jdk` 在 v0.2.1 中可以直接查看已安装的 JDK。`lsm l jdk -c` 查看当前生效版本，`lsm list` 汇总全部工具的已安装版本。
+
+`main` 构建还可以用 `lsm l` 浏览已安装工具。输入 `jdk` 后按 `Enter`，或按 `Tab` 进入列表，选中后按 `l` 查看本地版本。输入 `27` 按 `Enter` 可以过滤版本，在版本列表按 `b` 或 `←` 返回。这个入口只读且无需联网。v0.2.1 无参数的 `lsm l` 会打开全部插件表。管道中仍每行输出一个已安装工具名，`lsm local --json` 保留完整安装记录。需要安装、切换或卸载时，直接运行 `lsm`。
+
+JDK 版本尾部的 `+数字` 是[构建号](https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runtime.Version.html)。例如 `27.0.1+11` 是 JDK 27.0.1 的第 11 号构建，它比 `27+36` 更新。安装时保留完整版本号。
 
 ### 版本范围和会话
 
@@ -163,7 +188,9 @@ lsm exec -- node --version
 | --- | --- | --- |
 | 1 | `lsm use -s node@22.14.0` | 新开的交互式子 Shell。输入 `exit` 返回 |
 | 2 | `lsm use -l node@22.14.0` | 最近的 `.lsm.lock` 所在目录和子目录，直到遇到另一份锁 |
-| 3 | `lsm use node@22.14.0` | 当前用户的默认选择，保存在 `active.json` |
+| 3 | `lsm use node@22.14.0` | 当前用户的默认选择，保存在数据目录下的 `active.json` |
+
+**全局选择保存在哪里**　macOS 和 Linux 默认使用 `~/.lsm/active.json`，Windows 默认使用 `%USERPROFILE%\.lsm\active.json`。如果安装时指定了其他数据目录，查看该目录里的 `active.json`。例如选择 `~/tools/lsm` 后，版本选择在 `~/tools/lsm/active.json`，已下载的 JDK 在 `~/tools/lsm/installed/jdk/`，缓存位于 `~/tools/lsm/cache/`。`LSM_HOME` 环境变量的优先级最高。
 
 每个工具单独应用优先级。假设项目已锁定 Node.js 22.14.0，项目外需要另一个版本。以下命令会更新用户默认版本，请按需执行。
 
@@ -177,6 +204,8 @@ lsm local node -c
 Bash 在显示交互提示符时检查目录变化，zsh 和 Fish 在切换目录时刷新。PowerShell 切换目录后运行 `lsm cdhook`。子 Shell 中可用 `lsm session` 查看状态，`lsm nested` 会切换是否允许嵌套会话。
 
 ## 在另一台机器恢复工具
+
+使用 v0.2.1 时，建议先用 `lsm export backup.json` 备份，保留自定义插件定义。若用 `lsm use -f` 恢复文本清单时中途失败，请核对 `lsm env --json` 的 PATH 和原来的选择。`main` 已修复失败后环境模式被改写、异名 Pixi 插件定义暂缺时导出来源错误的问题。[复现和处理方法](plugin-switch-v0.2.1.md#清单问题与修复)
 
 ### 导出和导入 JSON
 

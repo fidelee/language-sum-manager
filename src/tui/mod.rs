@@ -228,9 +228,16 @@ impl Table {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum View {
+    Manage,
+    Query,
+    Installed,
+}
+
 struct Browser {
     page: Page,
-    read_only: bool,
+    view: View,
     installed_only: bool,
     confirm: Option<String>,
     plugins: Table,
@@ -247,12 +254,12 @@ impl Browser {
         self.versions.as_mut().unwrap_or(&mut self.plugins)
     }
 
-    fn new(plugins: Table, read_only: bool) -> Self {
+    fn new(plugins: Table, view: View) -> Self {
         Self {
             plugins,
-            read_only,
+            view,
             page: Page::Tools,
-            installed_only: false,
+            installed_only: view == View::Installed,
             confirm: None,
             versions: None,
             error: None,
@@ -295,7 +302,7 @@ impl Browser {
     }
 
     fn update(&mut self) -> bool {
-        if self.page != Page::Remote || self.read_only {
+        if self.page != Page::Remote || self.view != View::Manage {
             return false;
         }
         let Some(table) = self.versions.as_mut() else {
@@ -386,9 +393,33 @@ pub fn show(store: &Store) -> Result<()> {
     let catalog = registry::catalog(store)?;
     let browser = Browser::new(
         Table::new(catalog.values().map(Row::plugin).collect()),
-        true,
+        View::Query,
     );
     browse(store, browser, &catalog)?;
+    Ok(())
+}
+
+/// Use installed records as the source of truth, including unregistered Conda
+/// packages and tools whose custom definitions have since been removed.
+pub fn installed(store: &Store) -> Result<()> {
+    let catalog = registry::catalog(store)?;
+    let mut entries = store.all(None)?;
+    entries.dedup_by(|a, b| a.id == b.id);
+    let rows = entries
+        .into_iter()
+        .map(|entry| Row {
+            detail: catalog
+                .get(&entry.id)
+                .map_or_else(String::new, |tool| tool.homepage.clone()),
+            value: entry.id,
+            installed: true,
+        })
+        .collect();
+    browse(
+        store,
+        Browser::new(Table::new(rows), View::Installed),
+        &catalog,
+    )?;
     Ok(())
 }
 
@@ -399,7 +430,7 @@ pub fn query(store: &Store, id: &str, versions: Option<(&Tool, &[Release], Targe
             detail: String::new(),
             installed: false,
         }]),
-        true,
+        View::Query,
     );
     browser.versions = Some(if let Some((tool, rows, target)) = versions {
         browser.page = Page::Remote;
@@ -440,7 +471,7 @@ pub fn select(store: &Store) -> Result<Option<Choice>> {
             })
             .collect(),
     );
-    browse(store, Browser::new(plugins, false), &catalog)
+    browse(store, Browser::new(plugins, View::Manage), &catalog)
 }
 
 fn browse(
@@ -494,10 +525,11 @@ fn browse(
         }
         let local = browser.page == Page::Local;
         let in_tools = browser.page == Page::Tools;
-        let local_use = local && !browser.read_only && focused && key.code == Key::Char('u');
+        let manage = browser.view == View::Manage;
+        let local_use = local && manage && focused && key.code == Key::Char('u');
         if focused
             && key.code == Key::Char('b')
-            && (browser.read_only || in_tools && !browser.installed_only)
+            && (browser.view == View::Query || in_tools && !browser.installed_only)
         {
             browser.table().navigate(Key::PageUp, height);
             continue;
@@ -509,7 +541,7 @@ fn browse(
             continue;
         }
         if in_tools
-            && !browser.read_only
+            && manage
             && (key.code == Key::Char('w')
                 || browser.installed_only && matches!(key.code, Key::Char('b') | Key::Left))
         {
@@ -530,31 +562,38 @@ fn browse(
         let Some(plugin) = browser.plugins.selected() else {
             continue;
         };
-        if browser.read_only && !in_tools {
+        if !in_tools
+            && browser.view != View::Query
+            && matches!(key.code, Key::Left | Key::Char('b'))
+        {
+            browser.versions = None;
+            browser.page = Page::Tools;
+            browser.error = None;
+            continue;
+        }
+        if in_tools && browser.view != View::Query && key.code == Key::Char('l') && readable {
+            browser.versions = Some(local_table(store, &plugin.value)?);
+            browser.page = Page::Local;
+            browser.incomplete_status = false;
+            browser.error = None;
+            continue;
+        }
+        if in_tools && key.code == Key::Char('o') && readable {
+            if let Some(tool) = catalog
+                .get(&plugin.value)
+                .filter(|t| !t.homepage.is_empty())
+            {
+                open_homepage(&tool.homepage)?;
+            }
+            continue;
+        }
+        if !manage {
             continue;
         }
         let tool = catalog.get(&plugin.value).context("unknown plugin")?;
-        if in_tools && key.code == Key::Char('o') && readable {
-            open_homepage(&tool.homepage)?;
-            continue;
-        }
-        if browser.read_only {
-            continue;
-        }
         let selected = browser.versions.as_ref().and_then(Table::selected);
         match (browser.page, key.code) {
             (Page::Tools, Key::Char('s')) if readable => browser.open(tool, false)?,
-            (Page::Tools, Key::Char('l')) if readable => {
-                browser.versions = Some(local_table(store, &tool.id)?);
-                browser.page = Page::Local;
-                browser.incomplete_status = false;
-                browser.error = None;
-            }
-            (Page::Remote | Page::Local, Key::Left | Key::Char('b')) => {
-                browser.versions = None;
-                browser.page = Page::Tools;
-                browser.error = None;
-            }
             (Page::Remote, Key::Char('R') | Key::F(5)) if !loading => browser.open(tool, true)?,
             (Page::Tools | Page::Local, Key::Char(c @ ('r' | 'c'))) if readable => {
                 if local && selected.is_none() {

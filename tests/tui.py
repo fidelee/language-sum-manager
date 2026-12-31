@@ -47,13 +47,16 @@ class Interactive(unittest.TestCase):
         self.addCleanup(os.close, self.master)
         self.addCleanup(os.close, self.slave)
         fcntl.ioctl(self.slave, termios.TIOCSWINSZ, struct.pack('HHHH', rows, cols, 0, 0))
-        self.original = termios.tcgetattr(self.slave)
+        self.original = self.terminal_modes()
         self.child = subprocess.Popen(
             [cli.BIN, *args], cwd=self.workspace.project, env=self.workspace.env,
             stdin=self.slave, stdout=self.slave, stderr=self.slave, start_new_session=True)
         self.addCleanup(self.child.wait)
         self.addCleanup(self.child.kill)
         screen = self.read_until(marker)
+        if marker is None:
+            self.assertEqual(self.original, self.terminal_modes())
+            return screen
         self.assertFalse(termios.tcgetattr(self.slave)[3] & (termios.ECHO | termios.ICANON))
         return screen
 
@@ -76,14 +79,21 @@ class Interactive(unittest.TestCase):
                 break
             if time.monotonic() >= deadline:
                 self.fail(f'Timeout waiting for {expected or "exit"}: {output[-400:]!r}')
+        self.raw_output = bytes(output)
         visible = re.sub(rb'\x1b\[[0-?]*[ -/]*[@-~]', b'', output)
         if expected is not None:
             self.assertIn(expected, visible, f'lsm did not display {expected!r}: {visible[-300:]!r}')
         return visible
 
+    def terminal_modes(self):
+        modes = termios.tcgetattr(self.slave)
+        # macOS may set PENDIN transiently when raw input is restored.
+        modes[3] &= ~getattr(termios, 'PENDIN', 0)
+        return modes
+
     def finish(self):
         output = self.read_until()
-        self.assertEqual(self.original, termios.tcgetattr(self.slave), 'terminal modes changed')
+        self.assertEqual(self.original, self.terminal_modes(), 'terminal modes changed')
         return output
 
     def versions(self):
@@ -175,6 +185,45 @@ class Interactive(unittest.TestCase):
         self.check_versions()
         self.send(ESC)
         self.finish()
+
+    def test_local_browser_opens_installed_versions_offline(self):
+        self.workspace.fixture()
+        for version in ('1.10.0', '1.2.0'):
+            self.run_cli('use', 'demo@' + version)
+        before = self.active.read_bytes()
+        self.workspace.web.files.clear()
+        # An installed tool stays visible even if the plugin is no longer registered.
+        (self.workspace.root / 'plugins/demo.json').unlink()
+        frame = self.start(args=('l',), marker=b'homepage')
+        self.assertIn(b'installed sdk', frame)
+        self.assertNotIn(b'asciinema', frame)
+        self.send(b'dem\r')
+        self.read_until('查看本地版本'.encode())
+        self.send(b'l')
+        versions = self.read_until(b'<current>')
+        self.assertIn(b'1.10.0', versions)
+        self.assertIn(b'1.2.0', versions)
+        self.send(b'1.10\r')
+        self.read_until('返回插件列表'.encode())
+        self.send(b'iurscyb')
+        back = self.read_until(b'installed sdk')
+        self.assertIn(b'dem', back)
+        self.send(b'l')
+        self.read_until(b'<current>')
+        self.send(b'\t' + LEFT)
+        self.read_until(b'installed sdk')
+        self.send(ESC)
+        self.finish()
+        self.assertEqual(before, self.active.read_bytes())
+        self.assertEqual('demo', self.run_cli('l'))
+        self.assertEqual(2, len(json.loads(self.run_cli('l', '--json'))))
+
+    def test_local_browser_empty_installation(self):
+        self.start(args=('local',), marker='暂无已安装工具'.encode())
+        self.send(b'\tl' + ESC)
+        self.finish()
+        self.assertEqual(0, self.child.returncode)
+        self.assertFalse(self.active.exists())
 
     def test_installed_filter_local_switch_and_confirmed_removal(self):
         self.workspace.fixture()
@@ -282,12 +331,52 @@ class Interactive(unittest.TestCase):
         self.assertFalse((self.workspace.root/'installed/demo/1.2.0').exists())
         self.assertEqual([], list(self.workspace.root.glob('.install-*')))
 
+    def test_install_progress_and_cached_archive(self):
+        self.workspace.fixture()
+        for key in ('CI', 'NO_COLOR', 'LSM_NONINTERACTIVE'):
+            self.workspace.env.pop(key, None)
+        args = ('install', 'demo@1.2.0')
+        output = self.start(marker=None, args=args)
+        self.assertIn(b'100%', output)
+        self.assertIn(b'\x1b[48;5;29m', self.raw_output)
+        self.assertNotIn(b'\x1b[48;5;135m', self.raw_output)
+        self.assertIn('安装中'.encode(), output)
+        self.assertIn('已安装'.encode(), output)
+        self.assertEqual(0, self.child.returncode)
+
+        self.run_cli('uninstall', 'demo@1.2.0')
+        self.workspace.web.files.clear()
+        self.workspace.env['NO_COLOR'] = '1'
+        cached = self.start(cols=35, marker=None, args=('use', 'demo@1.2.0'))
+        self.assertEqual(0, self.child.returncode)
+        self.assertIn(b'###', cached)
+        self.assertNotIn(b'\x1b[48;', self.raw_output)
+        self.assertNotIn('取消下载'.encode(), cached)
+        self.assertIn('已安装'.encode(), cached)
+
+    def test_install_progress_does_not_claim_failed_or_scripted_installs(self):
+        self.workspace.fixture()
+        self.workspace.env.pop('CI', None)
+        bad = self.start(marker=None, args=('install', 'demo@0.0.1'))
+        self.assertNotEqual(0, self.child.returncode)
+        self.assertIn(b'SHA-256 mismatch', bad)
+        self.assertNotIn('已安装'.encode(), bad)
+        self.workspace.env['LSM_NONINTERACTIVE'] = '1'
+        plain = self.start(marker=None, args=('install', 'demo@1.2.0'))
+        self.assertIn(b'selected demo@1.2.0', plain)
+        self.assertNotIn(b'\x1b[', self.raw_output)
+        self.assertNotIn('安装中'.encode(), plain)
+
     def test_menu_shows_filename_and_real_progress(self):
         self.workspace.fixture()
+        for key in ('CI', 'NO_COLOR', 'LSM_NONINTERACTIVE'):
+            self.workspace.env.pop(key, None)
         self.versions()
         self.send(b'\ti')
         output = self.finish()
         self.assertIn(b'1.10.0.tar.gz', output)
+        self.assertIn(b'\x1b[48;5;29m', self.raw_output)
+        self.assertIn('已安装'.encode(), output)
         self.assertIn('按 q 取消下载'.encode(), output)
         self.assertIn(b'selected demo@1.10.0', output)
         self.assertEqual({'demo': '1.10.0'}, json.loads(self.active.read_text()))

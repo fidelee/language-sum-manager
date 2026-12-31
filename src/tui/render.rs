@@ -1,4 +1,4 @@
-use super::{Browser, Page};
+use super::{Browser, Page, View};
 use crossterm::{
     cursor::{Hide, MoveTo, Show},
     execute, queue,
@@ -56,13 +56,13 @@ fn columns(first: &str, second: &str, split: usize) -> String {
 }
 
 // Keep action names in a fixed terminal column even when a key contains arrows.
-fn help(page: Page, read_only: bool, search: bool, width: usize, height: usize) -> Vec<String> {
+fn help(page: Page, view: View, search: bool, width: usize, height: usize) -> Vec<String> {
     let mut keys = Vec::new();
     if search {
         keys.extend([("enter", "搜索并聚焦列表"), ("tab", "切换到列表")]);
     } else {
-        match (page, read_only) {
-            (Page::Tools, false) => keys.extend([
+        match (page, view) {
+            (Page::Tools, View::Manage) => keys.extend([
                 ("s", "查询可用版本"),
                 ("l", "查看本地版本"),
                 ("w", "已安装 / 全部工具"),
@@ -70,15 +70,19 @@ fn help(page: Page, read_only: bool, search: bool, width: usize, height: usize) 
                 ("c", "清除工具缓存"),
                 ("r", "卸载全部版本"),
             ]),
-            (Page::Tools, true) => keys.push(("o", "打开官网")),
-            (Page::Remote, false) => keys.extend([
+            (Page::Tools, View::Query) => keys.push(("o", "打开官网")),
+            (Page::Tools, View::Installed) => {
+                keys.extend([("l", "查看本地版本"), ("o", "打开官网")])
+            }
+            (Page::Local, View::Installed) => keys.push(("b / ←", "返回插件列表")),
+            (Page::Remote, View::Manage) => keys.extend([
                 ("i", "安装为用户默认"),
                 ("b / ←", "返回插件列表"),
                 ("l", "锁定到当前项目"),
                 ("s", "仅在临时会话使用"),
                 ("R / F5", "刷新版本"),
             ]),
-            (Page::Local, false) => keys.extend([
+            (Page::Local, View::Manage) => keys.extend([
                 ("u", "切换用户默认版本"),
                 ("b / ←", "返回插件列表"),
                 ("l", "锁定到当前项目"),
@@ -185,7 +189,7 @@ pub(super) fn draw(browser: &mut Browser, loading: bool) -> io::Result<(usize, b
     };
     let mut help = help(
         browser.page,
-        browser.read_only,
+        browser.view,
         table.search_focus,
         width,
         height,
@@ -296,11 +300,14 @@ pub(super) fn draw(browser: &mut Browser, loading: bool) -> io::Result<(usize, b
             )?;
         }
     } else if total == 0 {
-        let empty = if browser.page == Page::Local && table.rows.is_empty() {
-            "  暂无本地版本，按 Esc 退出"
-        } else {
-            "  没有匹配项，请修改搜索内容"
-        };
+        let empty =
+            if browser.page == Page::Tools && browser.installed_only && table.rows.is_empty() {
+                "  暂无已安装工具，按 Esc 退出"
+            } else if browser.page == Page::Local && table.rows.is_empty() {
+                "  暂无本地版本，按 Esc 退出"
+            } else {
+                "  没有匹配项，请修改搜索内容"
+            };
         line(first, empty, Color::Yellow, false)?;
     } else {
         for (i, &index) in table
@@ -346,14 +353,14 @@ mod tests {
     use super::*;
     #[test]
     fn compact_guide_includes_install_key() {
-        assert!(help(Page::Remote, false, false, 79, 8)[0].contains("i 安装"));
+        assert!(help(Page::Remote, View::Manage, false, 79, 8)[0].contains("i 安装"));
         for rows in 12..=30 {
-            let lines = help(Page::Remote, false, false, 79, rows);
+            let lines = help(Page::Remote, View::Manage, false, 79, rows);
             assert!(lines.len() <= rows - 9);
             assert!(lines[0].starts_with("➜ i "));
             assert!(lines.iter().any(|s| s.contains("返回插件")));
         }
-        let lines = help(Page::Remote, false, false, 79, 28);
+        let lines = help(Page::Remote, View::Manage, false, 79, 28);
         assert!(lines[0].starts_with("➜ i             安装"));
         assert!(lines.last().unwrap().contains("github.com/fidelee/"));
     }

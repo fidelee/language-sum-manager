@@ -8,12 +8,63 @@ fail() {
     exit 1
 }
 
+# The shell reads this script from stdin. Only inspect the two output terminals.
+progress_frame() {
+    bytes=0
+    if [ -f "$file" ]; then bytes=$(wc -c < "$file"); fi
+    # Discard lengths from redirects. Never print values from the HTTP headers.
+    LC_ALL=C awk -v label="$archive" -v bytes="$bytes" -v tick="$1" -v done="$2" \
+        -v cols="$columns" -v plain="${NO_COLOR+x}" '
+        /^HTTP\// { ok = ($2 == 200); total = 0; size = 0 }
+        ok && tolower($1) == "content-length:" {
+            sub(/\r$/, "", $2)
+            if ($2 ~ /^[0-9]+$/) size = $2 + 0
+        }
+        ok && /^\r?$/ { total = size; ok = 0 }
+        END {
+            real = total > 0 && total <= 67108864 && bytes <= total && (!done || bytes == total)
+            percent = real ? int(100 * bytes / total) : 0
+            if (!done && percent == 100) percent = 99
+            if (real) amount = sprintf("[%.2f/%.2f MB] %3d%%", bytes / 1e6, total / 1e6, percent)
+            else amount = sprintf("[%.2f MB]", bytes / 1e6)
+            room = cols - 5 - length(amount)
+            limit = int(room / 2)
+            if (length(label) > limit) label = substr(label, 1, limit - 3) "..."
+            width = room - length(label)
+            if (width > 28) width = 28
+            first = (real || done) ? 0 : tick % (width - 2)
+            fill = done ? width : (real ? int(percent * width / 100) : 3)
+            reset = plain ? "" : "\033[0m"
+            printf "\r%s[%s]%s ", plain ? "" : "\033[36m", label, reset
+            for (i = 0; i < width; i++) {
+                active = i >= first && i < first + fill
+                if (!plain && (!i || last != active))
+                    printf "%s", active ? "\033[48;5;29m" : "\033[48;5;235m"
+                printf "%s", plain ? (active ? "#" : "-") : " "
+                last = active
+            }
+            printf "%s %s%s%s", reset, plain ? "" : "\033[92m", amount, reset
+        }
+    ' "$headers" >&2
+}
+
+stop_progress() {
+    if [ -n "$monitor" ]; then
+        rm -f "$tmp/downloading"
+        wait "$monitor" || :
+        monitor=''
+    fi
+}
+
 download() {
     # Allow GitHub's asset CDN redirects only over HTTPS. Do not read .curlrc.
     status=$(curl -q --silent --show-error --location --max-redirs 6 \
         --proto '=https' --proto-redir '=https' --connect-timeout 15 \
-        --max-time 300 --max-filesize "$3" --output "$2" \
-        --write-out '%{http_code}' "$1") || fail "Download failed: $1"
+        --max-time 300 --max-filesize "$3" --output "$2" --dump-header "$headers" \
+        --write-out '%{http_code}' "$1") || status=''
+    stop_progress
+    if [ "$columns" -ge 36 ] && [ "$status" != 200 ]; then printf '\n' >&2; fi
+    [ -n "$status" ] || fail "Download failed: $1"
     [ "$status" = 200 ] || fail "HTTP $status downloading $1"
     [ "$(wc -c < "$2")" -le "$3" ] || fail 'Download exceeds the size limit.'
 }
@@ -154,7 +205,10 @@ install_latest() {
 
     tmp=$(mktemp -d "${TMPDIR:-/tmp}/lsm-release.XXXXXXXX")
     stage=''
-    trap 'if [ -n "$stage" ]; then rm -rf "$stage"; fi; rm -rf "$tmp"' EXIT
+    headers=/dev/null
+    columns=0
+    monitor=''
+    trap 'stop_progress; if [ -n "$stage" ]; then rm -rf "$stage"; fi; rm -rf "$tmp"' EXIT
     trap 'exit 1' HUP INT TERM
     if [ "$mode" = wine ]; then wine_target; fi
     if [ -n "$offline" ]; then
@@ -176,10 +230,36 @@ install_latest() {
     if [ -n "$offline" ]; then
         cp "$offline/$archive" "$file"
     else
-        echo "Downloading $archive"
+        if [ -t 1 ] && [ -t 2 ] && [ "${TERM:-}" != dumb ] &&
+            [ -z "${CI+x}${LSM_NONINTERACTIVE+x}" ]; then
+            screen=$(stty size <&2 2>/dev/null) || screen=''
+            columns=${screen##* }
+            case "$columns" in ''|0|*[!0-9]*) columns=80 ;; esac
+        fi
+        if [ "$columns" -ge 36 ]; then
+            headers="$tmp/response"
+            : > "$headers"
+            : > "$tmp/downloading"
+            (
+                tick=0
+                while [ -f "$tmp/downloading" ]; do
+                    progress_frame "$tick" 0
+                    tick=$((tick + 1))
+                    sleep 0.12
+                done
+            ) &
+            monitor=$!
+        else
+            echo "Downloading $archive"
+        fi
         download "$releases/download/v$version/$archive" "$file" 67108864
+        if [ "$columns" -ge 36 ]; then
+            progress_frame 0 1 || :
+            printf '\nVerifying SHA-256...\n' >&2
+        fi
     fi
     [ "$(sha256_file "$file")" = "$expected" ] || fail 'Release archive SHA-256 mismatch.'
+    if [ "$columns" -ge 36 ]; then printf 'Extracting...\n' >&2; fi
     if [ "$mode" = wine ]; then
         install_wine
     else

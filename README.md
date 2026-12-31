@@ -14,8 +14,9 @@
   · <a href="#交互选版">交互选版</a>
   · <a href="#把工具和选中的版本带到另一台机器">导出与恢复</a>
   · <a href="docs/usage.md">使用手册</a>
+  · <a href="docs/usage.md#命令和简写">33 个命令及简写</a>
   · <a href="docs/tools.md">83 项工具速查</a>
-  · <a href="docs/plugin-switch-v0.1.9.md">三平台插件实测</a>
+  · <a href="docs/plugin-switch-v0.2.1.md">三平台插件实测</a>
   · <a href="#源码结构">源码结构</a>
   · <a href="#常见问题">常见问题</a>
 </p>
@@ -72,7 +73,11 @@ irm https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.
 | 工具表或本地表 | `c` 清缓存，`r` 请求卸载。工具表影响该工具全部版本，本地表只影响所选版本。**按 `y` 才卸载** |
 | 列表通用 | `↑` / `↓` 或 `k` / `j` 移动，`g` / `G` 跳首末行，`Enter` 或 `Tab` 回到搜索框，版本表按 `b` 返回，`Esc` 退出 |
 
-回车不会安装。空格用于向下翻页，右方向键不会查询版本。菜单和 `lsm use` 在交互终端显示下载进度，按 `q` 可取消。重定向和自动化任务保留纯文本。完整按键见[使用手册](docs/usage.md#第一次使用)。
+回车不会安装。空格用于向下翻页，右方向键不会查询版本。下载工具时按 `q` 可以取消。重定向和自动化任务保留纯文本。完整按键见[使用手册](docs/usage.md#第一次使用)。
+
+**查看本地版本**　`lsm list` 汇总所有已安装版本，`lsm l jdk` 查看本机已有的 JDK，`lsm l jdk -c` 只显示当前版本。`main` 构建还可以运行 `lsm l`，输入 `jdk` 后按 `Enter`，再按 `l` 查看本地版本。`<current>` 表示正在使用的版本。按 `Tab` 聚焦版本列表，再按 `b` 返回。
+
+**安装进度**　上面的一键安装脚本在终端显示墨绿色进度条。`main` 构建的菜单、`lsm install`、`lsm use` 和 `lsm import` 也采用这一配色。已知总量时显示下载量和百分比，解压缓存时显示安装状态。设置 `NO_COLOR=1` 可使用纯字符进度条。已发布的 v0.2.1 程序仍使用原来的进度样式。
 
 ## 手动安装
 
@@ -271,11 +276,13 @@ lsm list                      # 查看已安装版本
 | 删除一个不再使用的版本 | `lsm uninstall node@20.19.0` |
 | 检查环境或查看帮助 | `lsm doctor`、`lsm help use` |
 
+[查看全部 33 个命令、简写和用法](docs/usage.md#命令和简写)。注意大小写，`lsm S` 浏览工具和官网，`lsm s jdk` 查可下载的 JDK，`lsm l jdk` 查已安装的 JDK。`lsm i` 安装管理器本身，`lsm install jdk@latest` 安装并选用 JDK。
+
 [阅读使用手册](docs/usage.md)了解 Shell 初始化、项目锁、迁移、清理、自定义插件和 MCP。[工具速查表](docs/tools.md)按七类列出 83 个工具的安装 ID、实际命令和依赖。
 
 ## 插件实测
 
-使用 **v0.1.9 正式包**，在三个环境分别查询 83 个插件。249 个组合中有 10 个没有匹配的安装包。其余 **239 个组合都实际安装了两个版本，完成 A → B → A 切换，并从清单恢复了原选择**。再次导出的 239 份清单与原文件逐字节一致。
+使用 **v0.2.1 正式包** 在三个环境分别检查了 83 个插件，共 249 个组合。**239 个组合实装了两个不同版本，完成 A → B → A 切换，导入清单后恢复了原选择**。再次导出的 239 份清单都与原文件逐字节一致。另有 10 个组合没有匹配的安装包。
 
 | 环境 | 已查 | 无包 | 实装两版 | A → B → A | 导出和恢复 | 路径切换 | 三次启动 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -283,11 +290,11 @@ lsm list                      # 查看已安装版本
 | Debian 13.8 x64 · QEMU | 83 | 4 | 79 | 79 | 79 | 79 | 79 |
 | Windows x64 · Wine 11 | 83 | 1 | 82 | 82 | 82 | 82 | 81 |
 
-**238 个组合的入口命令三次均以 0 退出并有输出。** Wine 下的 `flutter.bat` 三次都超时。改用 SDK 自带的 Dart 启动 Flutter，读到的版本依次为 3.7.12 → 3.7.11 → 3.7.12。Groovy 和 WasmEdge 在 Wine 下输出了版本号且退出码为 0，同时有额外报错。Cygwin、MSYS2、Rustup 仅检查安装器入口。本轮插件测试未覆盖原生 Windows、macOS x64、Linux ARM64 和 Windows ARM64。[Wine 下核对 Flutter 版本](docs/plugin-switch-v0.1.9.md#在-wine-中核对-flutter-版本)
+**238 个组合的入口命令三次均以 0 退出并有输出。** Wine 下的 `flutter.bat` 三次都超时，改用 SDK 自带的 Dart 查询时，依次返回了 Flutter 3.7.12 → 3.7.11 → 3.7.12。Groovy 和 WasmEdge 在 Wine 下输出了版本号，同时有额外报错。仓颉的 GitCode 接口返回 429，三个平台改用官网稳定版补测。Windows 使用 Wine，未在原生 Windows 上运行这轮测试。
 
-**恢复清单**　v0.2.1 已修复上轮测试发现的重复版本和自定义 Pixi 插件包名冲突。若要恢复 v0.1.9 导出的旧清单，建议先升级，保留清单中的具体版本号。[查看复现与修复](docs/plugin-switch-v0.1.9.md#清单问题与修复) · [修复旧清单](docs/usage.md#避免重复版本和包名冲突)
+**清单恢复**　`main` 已修复两项问题。导入文本清单失败后会保留原有 PATH 设置。插件 ID 和包名不同时，即使暂时缺少插件定义，导出清单仍会保留正确来源。两个问题均已在三平台复现并用修复版复测。使用 v0.2.1 时请保留自定义插件定义，导入前先备份现有选择。详见[复现和恢复方法](docs/plugin-switch-v0.2.1.md#清单问题与修复)。从 v0.1.9 迁移时请先[排查重复版本和包名冲突](docs/usage.md#避免重复版本和包名冲突)。
 
-[查看 83 项版本和限制](docs/plugin-switch-v0.1.9.md) · [逐步结果 JSON](docs/switch-results-v0.1.9.json) · [v0.1.8 实测](docs/plugin-switch-v0.1.8.md) · [v0.1.7 实测](docs/plugin-switch-v0.1.7.md) · [v0.1.5 实测](docs/plugin-switch-v0.1.5.md) · [历史记录](docs/plugin-switch.md)
+[83 项版本对与限制](docs/plugin-switch-v0.2.1.md) · [逐步结果 JSON](docs/switch-results-v0.2.1.json) · [v0.1.9 实测](docs/plugin-switch-v0.1.9.md) · [v0.1.8 实测](docs/plugin-switch-v0.1.8.md) · [v0.1.7 实测](docs/plugin-switch-v0.1.7.md) · [v0.1.5 实测](docs/plugin-switch-v0.1.5.md) · [历史记录](docs/plugin-switch.md)
 
 ## 常见问题
 
@@ -351,7 +358,7 @@ curl -fsSL https://raw.githubusercontent.com/fidelee/language-sum-manager/main/i
 
 ### 所有工具都支持六个平台吗？
 
-每个插件依赖上游为相应系统和架构提供发行包。可用 `lsm search node --target linux-arm64` 先查目标平台。Cygwin 和 MSYS2 提供官方安装器。部分工具需要 Java、.NET 等额外运行时。见[三平台实测版本](docs/plugin-switch-v0.1.9.md)和[逐项查询与恢复记录](docs/switch-results-v0.1.9.json)。
+每个插件依赖上游为相应系统和架构提供发行包。可用 `lsm search node --target linux-arm64` 先查目标平台。Cygwin 和 MSYS2 提供官方安装器。部分工具需要 Java、.NET 等额外运行时。见[三平台实测版本](docs/plugin-switch-v0.2.1.md)和[逐项查询与恢复记录](docs/switch-results-v0.2.1.json)。
 
 ## 源码结构
 

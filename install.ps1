@@ -18,7 +18,48 @@
         return $client
     }
 
-    function Copy-LsmRelease([Uri]$Url, [int]$Limit, [IO.Stream]$Destination) {
+    function Write-LsmProgress($Label, $Bytes, $Length, $Tick, $Columns, $Style, $Done) {
+        $known = $Length -gt 0 -and $Bytes -le $Length
+        $amount = '[{0:F2} MB]' -f ($Bytes / 1e6)
+        if ($known) {
+            $percent = [Math]::Floor(100.0 * $Bytes / $Length)
+            if (-not $Done -and $percent -eq 100) { $percent = 99 }
+            $amount = '[{0:F2}/{1:F2} MB] {2,3}%' -f ($Bytes / 1e6), ($Length / 1e6), $percent
+        }
+        $room = $Columns - 5 - $amount.Length
+        $limit = [Math]::Floor($room / 2)
+        if ($Label.Length -gt $limit) { $Label = $Label.Substring(0, $limit - 3) + '...' }
+        $width = [Math]::Min(28, $room - $Label.Length)
+        $start = 0
+        if ($Done) { $filled = $width }
+        elseif ($known) { $filled = [Math]::Floor($percent * $width / 100) }
+        else { $start = $Tick % ($width - 2); $filled = 3 }
+        $end = $width - $start - $filled
+        if ($Style -eq 'plain') {
+            [Console]::Error.Write("`r[$Label] " + ('-' * $start) + ('#' * $filled) + ('-' * $end) + " $amount")
+        } elseif ($Style -eq 'console') {
+            # Wine consoles can count ANSI bytes as cells and wrap an otherwise short frame.
+            $shade = [string][char]0x2591
+            $solid = [string][char]0x2588
+            $saved = [Console]::ForegroundColor
+            try {
+                [Console]::ForegroundColor = 'Cyan'
+                [Console]::Error.Write("`r[$Label] ")
+                [Console]::ForegroundColor = 'DarkGreen'
+                [Console]::Error.Write(($shade * $start) + ($solid * $filled) + ($shade * $end))
+                [Console]::ForegroundColor = 'Green'
+                [Console]::Error.Write(" $amount")
+            } finally { [Console]::ForegroundColor = $saved }
+        } else {
+            $esc = [char]27
+            $track = "$esc[48;5;235m"
+            [Console]::Error.Write("`r$esc[36m[$Label]$esc[0m $track" + (' ' * $start) +
+                "$esc[48;5;29m" + (' ' * $filled) + $track + (' ' * $end) + "$esc[0m $esc[92m$amount$esc[0m")
+        }
+    }
+
+    function Copy-LsmRelease([Uri]$Url, [int]$Limit, [IO.Stream]$Destination,
+                             [string]$Label, [int]$Columns, [string]$Style) {
         # Windows PowerShell can otherwise follow a redirect to unencrypted HTTP.
         $handler = [Net.Http.HttpClientHandler]::new()
         $handler.AllowAutoRedirect = $false
@@ -28,6 +69,12 @@
         # ResponseHeadersRead needs its own deadline and body size checks.
         $deadline = [Threading.CancellationTokenSource]::new([TimeSpan]::FromMinutes(5))
         try {
+            $show = $Label -and $columns -ge 36
+            if ($show) {
+                Write-LsmProgress $Label 0 $null 0 $Columns $Style $false
+                $tick = 0
+                $timer = [Diagnostics.Stopwatch]::StartNew()
+            }
             for ($hop = 0; $hop -le 5; $hop++) {
                 if ($Url.Scheme -ne 'https' -or $Url.UserInfo -or -not $Url.IsDefaultPort -or
                     ($Url.Host -ne 'github.com' -and $Url.Host -notlike '*.githubusercontent.com')) {
@@ -51,8 +98,16 @@
                             $total += $read
                             if ($total -gt $Limit) { throw 'Download too large.' }
                             $Destination.Write($buffer, 0, $read)
+                            if ($show -and $timer.ElapsedMilliseconds -ge 120) {
+                                $tick++
+                                Write-LsmProgress $Label $total $length $tick $Columns $Style $false
+                                $timer.Restart()
+                            }
                         }
                         if ($null -ne $length -and $total -ne $length) { throw 'Incomplete download.' }
+                        if ($show) {
+                            Write-LsmProgress $Label $total $length 0 $Columns $Style $true
+                        }
                         return
                     }
                     if ($status -notin 301,302,303,307,308 -or -not $response.Headers.Location) {
@@ -69,6 +124,7 @@
             $deadline.Dispose()
             $client.Dispose()
             $handler.Dispose()
+            if ($show) { [Console]::Error.WriteLine() }
         }
     }
 
@@ -102,7 +158,21 @@
         $stem = [IO.Path]::GetFileNameWithoutExtension($file)
 
         # Pin the ZIP to this manifest even if latest changes during installation.
-        Write-Host "Downloading $file"
+        $columns = 0
+        if ($Host.Name -eq 'ConsoleHost' -and $env:TERM -ne 'dumb' -and
+            $null -eq $env:CI -and $null -eq $env:LSM_NONINTERACTIVE -and
+            -not [Console]::IsOutputRedirected -and -not [Console]::IsErrorRedirected) {
+            try { $columns = [Console]::WindowWidth } catch { $columns = 0 }
+        }
+        $style = 'plain'
+        if ($columns -ge 36 -and $null -eq $env:NO_COLOR) {
+            $style = 'console'
+            if ($Host.UI.SupportsVirtualTerminal -and
+                -not (Test-Path -LiteralPath 'HKLM:\Software\Wine' -ErrorAction SilentlyContinue)) {
+                $style = 'ansi'
+            }
+        }
+        if ($columns -lt 36) { Write-Host "Downloading $file" }
         Add-Type -AssemblyName System.IO.Compression
         Add-Type -AssemblyName System.IO.Compression.FileSystem
         $work = Join-Path ([IO.Path]::GetTempPath()) ('lsm-release-' + [Guid]::NewGuid().ToString('N'))
@@ -114,7 +184,8 @@
             $stream = [IO.FileStream]::new((Join-Path $work $file), [IO.FileMode]::CreateNew,
                 [IO.FileAccess]::ReadWrite, [IO.FileShare]::None, 64KB, [IO.FileOptions]::DeleteOnClose)
             try {
-                Copy-LsmRelease "$releases/download/v$version/$file" 32MB $stream
+                Copy-LsmRelease "$releases/download/v$version/$file" 32MB $stream $file $columns $style
+                if ($columns -ge 36) { [Console]::Error.WriteLine('Verifying SHA-256...') }
                 $stream.Position = 0
                 $sha = [Security.Cryptography.SHA256]::Create()
                 try {
@@ -122,6 +193,7 @@
                     if ($actual -ne $expected) { throw 'SHA-256 mismatch for the release ZIP.' }
                 } finally { $sha.Dispose() }
                 $stream.Position = 0
+                if ($columns -ge 36) { [Console]::Error.WriteLine('Extracting...') }
                 $zip = [IO.Compression.ZipArchive]::new($stream, [IO.Compression.ZipArchiveMode]::Read)
                 try {
                     $entries = @{}

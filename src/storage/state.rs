@@ -425,13 +425,46 @@ impl Store {
         fs::rename(stage.path(), dest)?;
         Ok(())
     }
-    pub fn set_manual_env(&self, mut record: Installed, manual: bool) -> Result<()> {
+    fn set_manual_env(&self, mut record: Installed, manual: bool) -> Result<()> {
         record.manual_env = manual;
         save(
             &self.dir(&record.id, &record.version)?.join(MANIFEST),
             &record,
         )
     }
+
+    /// 持有写锁且所有安装成功后提交环境模式和版本选择。写入失败时依次还原已改的记录。
+    pub fn commit_selection(
+        &self,
+        selection: Option<(&Path, &Versions)>,
+        modes: impl IntoIterator<Item = (Installed, bool)>,
+    ) -> Result<()> {
+        let mut applied = Vec::new();
+        let result = (|| -> Result<()> {
+            for (record, manual) in modes {
+                if record.pixi && record.manual_env != manual {
+                    self.set_manual_env(record.clone(), manual)?;
+                    applied.push(record);
+                }
+            }
+            if let Some((path, versions)) = selection {
+                save(path, versions)?;
+            }
+            Ok(())
+        })();
+        if result.is_err() {
+            for record in applied.into_iter().rev() {
+                if let Err(e) = self.set_manual_env(record.clone(), record.manual_env) {
+                    eprintln!(
+                        "unable to restore environment mode for {}@{}: {e}",
+                        record.id, record.version
+                    );
+                }
+            }
+        }
+        result
+    }
+
     pub fn all(&self, filter: Option<&str>) -> Result<Vec<Installed>> {
         if let Some(id) = filter {
             component(id)?;
@@ -491,5 +524,42 @@ impl Store {
             removed.push(format!("{}@{}", id, m.version));
         }
         Ok(removed)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn failed_selection_write_restores_previous_path_modes() -> Result<()> {
+        let root = tempfile::tempdir()?;
+        let store = Store::open_at(root.path().to_path_buf())?;
+        let _guard = store.writer()?;
+        let mut modes = Vec::new();
+        for (version, manual_env) in [("1", false), ("2", true)] {
+            let record = Installed {
+                id: "lua".into(),
+                version: version.into(),
+                source: "conda-forge/lua".into(),
+                sha256: None,
+                pixi: true,
+                manual_env,
+                verified: true,
+                platform: registry::Target::host().triple(),
+            };
+            let stage = tempfile::tempdir_in(&store.root)?;
+            fs::create_dir(stage.path().join("payload"))?;
+            store.commit(stage, &record)?;
+            modes.push((record, !manual_env));
+        }
+        // A directory at the destination forces the final write to fail on every OS.
+        fs::create_dir(&store.active)?;
+        let selection = Versions::from([("lua".into(), "2".into())]);
+        let result = store.commit_selection(Some((&store.active, &selection)), modes);
+        assert!(result.is_err());
+        assert!(!store.get("lua", "1")?.unwrap().manual_env);
+        assert!(store.get("lua", "2")?.unwrap().manual_env);
+        Ok(())
     }
 }

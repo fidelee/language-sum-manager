@@ -149,7 +149,8 @@ def distribute(target,binary):
                     'plugin-switch-v0.1.5.md', 'switch-results-v0.1.5.json',
                     'plugin-switch-v0.1.7.md', 'switch-results-v0.1.7.json',
                     'plugin-switch-v0.1.8.md', 'switch-results-v0.1.8.json',
-                    'plugin-switch-v0.1.9.md', 'switch-results-v0.1.9.json'):
+                    'plugin-switch-v0.1.9.md', 'switch-results-v0.1.9.json',
+                    'plugin-switch-v0.2.1.md', 'switch-results-v0.2.1.json'):
             if (ROOT/'docs'/rel).is_file():
                 shutil.copy2(ROOT/'docs'/rel,folder/'docs'/rel)
         images = ROOT/'docs/images'

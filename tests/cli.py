@@ -362,6 +362,23 @@ class Commands(unittest.TestCase):
         self.run_cli('import')
         self.assertEqual('1.10.0', self.run_cli('local', 'demo', '-c'))
 
+    def test_export_alias_without_definition_preserves_plugin(self):
+        self.fixture()
+        self.run_cli('use', 'demo@1.2.0')
+        manifest = self.root / 'installed/demo/1.2.0/.installed.json'
+        data = json.loads(manifest.read_text())
+        manifest.write_text(json.dumps(dict(data, pixi=True, source='conda-forge/lua')))
+        definition = self.root / 'plugins/demo.json'
+        definition.unlink()
+        self.run_cli('export')
+        path = self.project / 'lsm-export.json'
+        self.assertEqual('plugin', json.loads(path.read_text())['tools'][0]['backend'])
+        definition.write_text(json.dumps(dict(id='demo', name='Demo', kind='pixi', source='lua')))
+        self.run_cli('import', '--dry-run')
+        self.run_cli('import')
+        self.run_cli('export', 'again.json')
+        self.assertEqual(path.read_bytes(), (self.project / 'again.json').read_bytes())
+
     def test_empty_installation_is_not_reused_and_can_be_repaired(self):
         self.fixture()
         self.run_cli('use', 'demo@1.2.0')
@@ -636,6 +653,29 @@ class Commands(unittest.TestCase):
         (self.project/'restore').write_text('demo@1.10.0\ndemo@0.0.1\n')
         self.run_cli('use','-f','restore',ok=False)
         self.assertEqual('1.2.0',self.run_cli('local','demo','-c'))
+
+    def test_replay_keeps_path_mode_on_failure(self):
+        self.fixture()
+        self.run_cli('use', 'demo@1.2.0')
+        manifest = self.root / 'installed/demo/1.2.0/.installed.json'
+        data = json.loads(manifest.read_text())
+        manifest.write_text(json.dumps(dict(data, pixi=True, source='conda-forge/demo', manual_env=False)))
+        restore = self.project / 'restore'
+        before = manifest.read_bytes()
+        env = self.run_cli('env', '--json')
+        restore.write_text('conda:demo@1.2.0\nunknown-tool@1.0.0\n')
+        self.assertIn('unknown-tool', self.run_cli('use', '-f', 'restore', ok=False))
+        self.assertFalse(json.loads(manifest.read_text())['manual_env'])
+        self.assertEqual(before, manifest.read_bytes())
+        self.assertEqual(env, self.run_cli('env', '--json'))
+        self.assertEqual('1.2.0', self.run_cli('local', 'demo', '-c'))
+
+        # An explicit mode may appear twice. Only the last request counts.
+        for first, last in [('conda', 'pixi'), ('pixi', 'conda'), ('conda', 'pixi')]:
+            restore.write_text(f'{first}:demo@1.2.0\n{last}:demo@1.2.0\n')
+            self.run_cli('use', '-f', 'restore')
+            self.assertEqual(last == 'conda', json.loads(manifest.read_text())['manual_env'])
+        self.assertEqual(env, self.run_cli('env', '--json'))
 
     @unittest.skipIf(os.name=='nt','POSIX shell syntax')
     def test_shell_quoting_and_refresh(self):

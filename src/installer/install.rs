@@ -13,7 +13,7 @@ use crate::{
 use anyhow::{Context, Result, ensure};
 use reqwest::Url;
 use sha2::{Digest, Sha512};
-use std::{fs, io::Read, path::Path};
+use std::{collections::BTreeMap, fs, io::Read, path::Path};
 
 pub fn resolve(store: &Store, tool: &Tool, version: &str, fresh: bool) -> Result<Release> {
     let target = Target::host();
@@ -198,7 +198,10 @@ fn fetch(
             && !prefix.starts_with("<?xml"),
         "publisher returned a web page"
     );
-    archive::unpack(temp.path(), name, tool.exe(), payload)?;
+    let label = format!("{}@{}", tool.id, release.version);
+    progress::installing(&label, || {
+        archive::unpack(temp.path(), name, tool.exe(), payload)
+    })?;
     if let Some(core) = &release.core {
         ensure!(
             tool.id == "moonbit" && !strict,
@@ -210,7 +213,9 @@ fn fetch(
         let mut bundle =
             tempfile::NamedTempFile::new_in(payload.parent().context("missing parent")?)?;
         net.download(core, "core.zip", &mut bundle)?;
-        archive::unpack(bundle.path(), "core.zip", "core", &dest)?;
+        progress::installing(&label, || {
+            archive::unpack(bundle.path(), "core.zip", "core", &dest)
+        })?;
     }
     if checksum.is_some() && temp.as_file().metadata()?.len() <= 256 << 20 {
         // Optional cache failures must not invalidate a successfully unpacked SDK.
@@ -300,6 +305,7 @@ pub(crate) fn provision(
         platform: Target::host().triple(),
     };
     store.commit(stage, &manifest)?;
+    progress::installed(&format!("{id}@{version}"));
     Ok(manifest)
 }
 
@@ -337,6 +343,7 @@ pub fn activate(store: &Store, requested: &[String], opt: &Options) -> Result<Ve
         .collect::<Result<Vec<_>>>()?;
     ensure!(!parsed.is_empty(), "no versions specified");
     let mut changed = Versions::new();
+    let mut modes = BTreeMap::new();
     for (id, v, pixi, manual) in parsed {
         let args = Options {
             manual_env: manual,
@@ -344,15 +351,19 @@ pub fn activate(store: &Store, requested: &[String], opt: &Options) -> Result<Ve
         };
         let installed =
             provision(store, id, v, pixi, &args).with_context(|| format!("install {id}@{v}"))?;
-        if installed.pixi && installed.manual_env != manual && pixi {
-            store.set_manual_env(installed.clone(), manual)?;
+        changed.insert(id.into(), installed.version.clone());
+        if pixi {
+            // 同一版本可通过 latest 和具体版本重复指定，保留最后一次显式设置。
+            modes.insert((id, installed.version.clone()), (installed, manual));
         }
-        changed.insert(id.into(), installed.version);
     }
-    if !opt.session {
+    let selection = if opt.session {
+        None
+    } else {
         active.extend(changed.clone());
-        state::save(&path, &active)?;
-    }
+        Some((path.as_path(), &active))
+    };
+    store.commit_selection(selection, modes.into_values())?;
     Ok(changed)
 }
 

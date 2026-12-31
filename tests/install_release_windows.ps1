@@ -109,6 +109,43 @@ try {
     $env:OS = 'Windows_NT'
     $env:PROCESSOR_ARCHITECTURE = 'AMD64'
     $env:PROCESSOR_ARCHITEW6432 = $null
+    # Verify terminal formatting even when the test process is itself redirected.
+    $progressFn = [scriptblock]::Create($source).Ast.Find({
+        param($node)
+        $node -is [Management.Automation.Language.FunctionDefinitionAst] -and
+            $node.Name -eq 'Write-LsmProgress'
+    }, $true)
+    if (-not $progressFn) { throw 'Expected an installer progress bar' }
+    . ([scriptblock]::Create($progressFn.Extent.Text))
+    function Get-ProgressFrame {
+        $saved = [Console]::Error
+        $sink = [IO.StringWriter]::new()
+        try {
+            [Console]::SetError($sink)
+            Write-LsmProgress @args
+            return $sink.ToString()
+        } finally {
+            [Console]::SetError($saved)
+            $sink.Dispose()
+        }
+    }
+    $half = Get-ProgressFrame 'lsm.zip' 5000000 10000000 1 80 'ansi' $false
+    if (-not $half.Contains("$([char]27)[48;5;29m") -or -not $half.Contains("$([char]27)[48;5;235m") -or
+        -not $half.Contains('50%')) { throw 'Expected a green half-filled bar' }
+    $unknown = Get-ProgressFrame ('long' * 20) 10000 $null 1 42 'plain' $false
+    if ($unknown.Length -gt 42 -or $unknown.Contains('%') -or $unknown.Contains([char]27) -or
+        -not $unknown.Contains('###') -or -not $unknown.Contains('MB')) { throw 'Invalid plain bar' }
+    $done = Get-ProgressFrame 'lsm.zip' 100 100 5 80 'plain' $true
+    if (-not $done.Contains('100%') -or $done.Contains('-')) { throw 'Invalid completed bar' }
+    if (-not [Console]::IsErrorRedirected) {
+        $savedColor = [Console]::ForegroundColor
+        $classic = Get-ProgressFrame ('long' * 20) 50 100 0 80 'console' $false
+        if ($classic.Length -gt 80 -or -not $classic.Contains([char]0x2588) -or
+            $classic.Contains([char]27) -or [Console]::ForegroundColor -ne $savedColor) {
+            throw 'Console progress must restore color and fit the terminal'
+        }
+    }
+    Write-Output 'PASS release download progress'
     $httpFn = [scriptblock]::Create($source).Ast.Find({
         param($node)
         $node -is [Management.Automation.Language.FunctionDefinitionAst] -and

@@ -126,7 +126,7 @@ pub(super) fn run(action: Action) -> Result<i32> {
             current: false,
             json: false,
         } if tui::interactive() => {
-            return tui::show(&store).map(|()| 0);
+            return tui::installed(&store).map(|()| 0);
         }
         Action::InstalledInfo
         | Action::InstalledSdks

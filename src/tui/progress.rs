@@ -1,4 +1,4 @@
-//! Terminal-only download display. Cancelling drops the future, including a pending read.
+//! Terminal-only progress. Only a cancellable download takes control of stdin.
 use super::clip;
 use anyhow::Result;
 use crossterm::{
@@ -13,6 +13,8 @@ use std::{
     env, fmt,
     future::Future,
     io::{self, IsTerminal, Write},
+    sync::mpsc,
+    thread,
     time::Duration,
 };
 use unicode_width::UnicodeWidthStr;
@@ -58,10 +60,12 @@ impl Transfer {
 struct Display {
     color: bool,
     drew: bool,
+    download: bool,
+    wine: bool,
 }
 
 impl Display {
-    fn enter() -> Option<Self> {
+    fn enter(download: bool) -> Option<Self> {
         if !io::stdin().is_terminal()
             || !io::stdout().is_terminal()
             || !io::stderr().is_terminal()
@@ -71,12 +75,18 @@ impl Display {
         {
             return None;
         }
-        terminal::enable_raw_mode().ok()?;
+        if download {
+            terminal::enable_raw_mode().ok()?;
+        }
         let guard = Self {
             color: env::var_os("NO_COLOR").is_none(),
             drew: false,
+            download,
+            wine: cfg!(windows) && env::var_os("WINEUSERNAME").is_some(),
         };
-        execute!(io::stderr(), Hide).ok()?;
+        if download && !guard.wine {
+            execute!(io::stderr(), Hide).ok()?;
+        }
         Some(guard)
     }
 
@@ -87,8 +97,14 @@ impl Display {
             return Ok(());
         }
         let mut out = io::stderr().lock();
-        let amount = stats.amount();
-        let amount = if amount.len() + 11 <= width {
+        let amount = if self.download {
+            stats.amount()
+        } else if done {
+            "已安装".to_string()
+        } else {
+            "安装中".to_string()
+        };
+        let amount = if amount.width() + 11 <= width {
             amount.as_str()
         } else {
             ""
@@ -97,7 +113,12 @@ impl Display {
             Some(n) if width >= 58 => format!(" {:>3}%", stats.bytes.get().min(n) * 100 / n),
             _ => String::new(),
         };
-        let available = width - amount.len() - percent.len() - 4;
+        let hint = if self.wine && self.download && !done && width >= 44 {
+            "  q 取消"
+        } else {
+            ""
+        };
+        let available = width - amount.width() - percent.len() - hint.width() - 4;
         let name_width = (available / 2).min(36);
         let clean = clip(label, name_width + 1);
         let name = if clean.width() > name_width {
@@ -107,28 +128,63 @@ impl Display {
         };
         let size = (available - name.width()).min(36);
         let (start, len) = stats.bar(size, tick, done);
+        #[cfg(windows)]
+        if self.wine {
+            // Wine counts ANSI fragments as cells. Use one line, visible blocks
+            // and native console colors so a refresh never scrolls the screen.
+            use crossterm::Command;
+            let bar = if self.color {
+                format!(
+                    "{}{}{}",
+                    "░".repeat(start),
+                    "█".repeat(len),
+                    "░".repeat(size - start - len)
+                )
+            } else {
+                format!(
+                    "{}{}{}",
+                    "-".repeat(start),
+                    "#".repeat(len),
+                    "-".repeat(size - start - len)
+                )
+            };
+            let tail = format!(" {amount}{percent}{hint}");
+            let padding = width.saturating_sub(name.width() + 3 + size + tail.width());
+            let mut draw = || -> io::Result<()> {
+                if self.color {
+                    SetForegroundColor(Color::Cyan).execute_winapi()?;
+                }
+                write!(out, "\r[{name}] ")?;
+                if self.color {
+                    SetForegroundColor(Color::DarkGreen).execute_winapi()?;
+                }
+                write!(out, "{bar}")?;
+                if self.color {
+                    SetForegroundColor(Color::Green).execute_winapi()?;
+                }
+                write!(out, "{tail}{}", " ".repeat(padding))?;
+                out.flush()
+            };
+            let result = draw();
+            if self.color {
+                let _ = ResetColor.execute_winapi();
+            }
+            self.drew = true;
+            return result;
+        }
         queue!(out, Print("\r"), Clear(ClearType::CurrentLine))?;
         if self.color {
             queue!(out, SetForegroundColor(Color::Cyan))?;
         }
         queue!(out, Print(format!("[{name}] ")))?;
         for (n, filled) in [(start, false), (len, true), (size - start - len, false)] {
-            if self.color && filled && n > 0 {
-                // A bright leading edge stays visible on both light and dark backgrounds.
-                let head = [141, 177, 213, 219, 213, 177][tick % 6];
+            if n == 0 {
+                continue;
+            }
+            if self.color {
                 queue!(
                     out,
-                    SetBackgroundColor(Color::AnsiValue(93)),
-                    Print(" ".repeat(n / 2)),
-                    SetBackgroundColor(Color::AnsiValue(135)),
-                    Print(" ".repeat(n - n / 2 - 1)),
-                    SetBackgroundColor(Color::AnsiValue(if done { 135 } else { head })),
-                    Print(" ")
-                )?;
-            } else if self.color {
-                queue!(
-                    out,
-                    SetBackgroundColor(Color::AnsiValue(240)),
+                    SetBackgroundColor(Color::AnsiValue(if filled { 29 } else { 235 })),
                     Print(" ".repeat(n))
                 )?;
             } else {
@@ -138,14 +194,18 @@ impl Display {
         if self.color {
             queue!(out, ResetColor, SetForegroundColor(Color::Green))?;
         }
-        queue!(
-            out,
-            Print(" "),
-            Print(amount),
-            Print(percent),
-            Print("\r\n"),
-            Clear(ClearType::CurrentLine)
-        )?;
+        queue!(out, Print(" "), Print(amount), Print(percent))?;
+        if !self.download {
+            if self.color {
+                queue!(out, ResetColor)?;
+            }
+            if done {
+                queue!(out, Print("\r\n"))?;
+            }
+            self.drew = !done;
+            return out.flush();
+        }
+        queue!(out, Print("\r\n"), Clear(ClearType::CurrentLine))?;
         if self.color {
             queue!(out, SetForegroundColor(Color::AnsiValue(214)))?;
         }
@@ -165,6 +225,21 @@ impl Display {
 impl Drop for Display {
     fn drop(&mut self) {
         let mut out = io::stderr().lock();
+        if self.wine {
+            if self.drew {
+                let _ = writeln!(out, "\r");
+            }
+            if self.download {
+                let _ = terminal::disable_raw_mode();
+            }
+            return;
+        }
+        if !self.download {
+            if self.drew {
+                let _ = execute!(out, Print("\r"), Clear(ClearType::CurrentLine));
+            }
+            return;
+        }
         if self.drew {
             let _ = execute!(out, Print("\r\n"), Clear(ClearType::CurrentLine));
         }
@@ -173,12 +248,47 @@ impl Drop for Display {
     }
 }
 
+/// Extraction can take minutes, even for a cached archive. There is no known
+/// total, so animate a moving block without taking stdin or promising a percent.
+pub fn installing<T>(label: &str, work: impl FnOnce() -> Result<T>) -> Result<T> {
+    let Some(mut display) = Display::enter(false) else {
+        return work();
+    };
+    let _ = display.draw(label, &Transfer::default(), 0, false);
+    thread::scope(|scope| {
+        let (stop, timer) = mpsc::channel::<()>();
+        // Dropping the only sender wakes the renderer on errors and unwinding too.
+        let _ = thread::Builder::new().spawn_scoped(scope, move || {
+            let stats = Transfer::default();
+            let mut tick = 0;
+            while let Err(mpsc::RecvTimeoutError::Timeout) =
+                timer.recv_timeout(Duration::from_millis(80))
+            {
+                tick += 1;
+                if display.draw(label, &stats, tick, false).is_err() {
+                    break;
+                }
+            }
+        });
+        let result = work();
+        drop(stop);
+        result
+    })
+}
+
+/// Only the successful store commit can mark the installation complete.
+pub fn installed(label: &str) {
+    if let Some(mut display) = Display::enter(false) {
+        let _ = display.draw(label, &Transfer::default(), 0, true);
+    }
+}
+
 pub async fn track<T>(
     label: &str,
     stats: &Transfer,
     work: impl Future<Output = Result<T>>,
 ) -> Result<T> {
-    let Some(mut display) = Display::enter() else {
+    let Some(mut display) = Display::enter(true) else {
         return work.await;
     };
     let mut timer = tokio::time::interval(Duration::from_millis(80));

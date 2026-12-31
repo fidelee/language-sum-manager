@@ -98,12 +98,16 @@ pub fn export(store: &Store, path: &Path, force: bool) -> Result<()> {
     for m in store.all(None)? {
         // A built-in plugin may use a different Conda package name, or offer a
         // native build on another OS. Leave that choice to the target plugin.
-        let backend = if m.manual_env {
-            Backend::Conda
-        } else if m.pixi && !matches_plugin(&m, &catalog) {
-            Backend::Pixi
-        } else {
+        // An alias remains a plugin even if its definition is temporarily unavailable.
+        // Explicit Pixi and Conda entries always request a package named after the ID.
+        let backend = if !m.matches_conda_package(&m.id) {
             Backend::Plugin
+        } else if m.manual_env {
+            Backend::Conda
+        } else if matches_plugin(&m, &catalog) {
+            Backend::Plugin
+        } else {
+            Backend::Pixi
         };
         tools.push(Entry {
             selected: selected.get(&m.id) == Some(&m.version),
@@ -177,7 +181,7 @@ pub fn import(store: &Store, path: &Path, dry_run: bool, strict: bool) -> Result
         println!("清单共 {} 个版本，未更改选择", inventory.tools.len());
         return Ok(());
     }
-    let mut changes: Vec<Installed> = Vec::new();
+    let mut changes = Vec::new();
     let mut resolved = BTreeSet::new();
     for (entry, installed) in plan {
         let (id, version) = (&entry.id, &entry.version);
@@ -209,34 +213,12 @@ pub fn import(store: &Store, path: &Path, dry_run: bool, strict: bool) -> Result
         if entry.selected {
             active.insert(id.clone(), m.version.clone());
         }
-        if m.pixi && m.manual_env != manual {
-            changes.push(m);
+        if m.pixi {
+            changes.push((m, manual));
         }
     }
-    // Defer changes to previously installed tools until all downloads succeeded.
-    // Roll back the old PATH modes if any metadata write or the final commit fails.
-    let mut applied = 0;
-    let commit = (|| -> Result<()> {
-        for m in &changes {
-            store.set_manual_env(m.clone(), !m.manual_env)?;
-            applied += 1;
-        }
-        if active != original {
-            state::save(&store.active, &active)?;
-        }
-        Ok(())
-    })();
-    if let Err(error) = commit {
-        for m in changes[..applied].iter().rev() {
-            if let Err(e) = store.set_manual_env(m.clone(), m.manual_env) {
-                eprintln!(
-                    "unable to restore environment mode for {}@{}: {e}",
-                    m.id, m.version
-                );
-            }
-        }
-        return Err(error);
-    }
+    let selection = (active != original).then_some((store.active.as_path(), &active));
+    store.commit_selection(selection, changes)?;
     for entry in inventory.tools.iter().filter(|e| e.selected) {
         println!("selected {}@{}", entry.id, active[&entry.id]);
     }
