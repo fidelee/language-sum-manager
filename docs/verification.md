@@ -2,6 +2,26 @@
 
 ## 一键安装实测
 
+### v0.1.8 一键安装与升级
+
+2026-12-31 在 Apple Silicon Mac 上使用 Rust 1.101.0 和锁定依赖本地编译六个安装包。[v0.1.8](https://github.com/fidelee/language-sum-manager/releases/tag/v0.1.8) 对应提交 [590940f](https://github.com/fidelee/language-sum-manager/commit/590940ff92dc613b6acd41f9d8f25cb0f073be32)。发布后，GitHub 最新正式版接口和 `releases/latest` 均指向 v0.1.8。匿名下载的六个安装包、[SHA256SUMS](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.8/SHA256SUMS) 和两份在线安装脚本均与本地文件逐字节一致。升级前也用 [v0.1.7 的校验表](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.7/SHA256SUMS) 核对了旧版安装包。
+
+| 实测环境 | 首装与同版重装 | 保留已有旧版 | 脚本覆盖升级 | `lsm update` 升级 | `lsm update --force` 重装 |
+| --- | --- | --- | --- | --- | --- |
+| macOS ARM64 · 原生 | 通过 | 通过 | 通过 | 通过 | 通过 |
+| macOS x64 · Rosetta | 通过 | 通过 | 通过 | 通过 | 通过 |
+| Debian 13.8 ARM64 · QEMU | 通过 | 通过 | 通过 | 通过 | 通过 |
+| Debian 13.8 x64 · QEMU | 通过 | 通过 | 通过 | 通过 | 通过 |
+| Windows ARM64 · Wine 12.0-rc3 · PowerShell 7.7.1 | 通过 | 通过 | 通过 | 通过 | 通过 |
+| Windows x64 · Wine 11 · PowerShell 7.4.22 | 通过 | 通过 | 通过 | 通过 | 通过 |
+
+- **首装和旧版保护**　在独立用户目录运行 [README 的一键命令](../README.md#一键安装)，再运行一次。已装 v0.1.7 时，普通命令返回 `1` 并保留原程序，`lsm update --check` 也不改动程序。
+- **两种升级方式**　每次均从 v0.1.7 正式包开始，分别运行 [带覆盖参数的脚本](../README.md#怎样从旧版升级)和 `lsm update`。新进程均报告 `lsm 0.1.8` 和 83 个插件，程序与对应正式包一致。macOS 的 `.zshrc`、Linux 的 `.bashrc` 和项目 `.lsm.lock` 内容保持不变。
+- **Windows 清理**　两种架构自更新后，测试安装目录均只剩 `lsm.exe`，未见旧程序或 `.lsm-update-*` 目录。ARM64 使用 [Wine 兼容命令](../README.md#wine-兼容安装)，在数据目录提示处按回车后使用 `C:\users\lsm\.lsm`。本轮没有在原生 Windows 上运行。
+- **本地回归**　格式检查、Clippy、41 项 Rust 测试、macOS ARM64 的 60 项命令行、交互菜单及安装目录测试、Rosetta x64 的 56 项命令行和菜单测试、16 项打包发布测试均通过。Windows x64 和 ARM64 分别通过 67 和 66 项离线检查。Linux 包需要的最高 glibc 符号版本为 2.28。
+
+本轮核对的是插件列表数量。逐个下载安装、切换和导入导出的结果见 [v0.1.7 的 83 项插件实测](plugin-switch-v0.1.7.md)。
+
 ### v0.1.7 安装、迁移和自更新
 
 2026-12-30 在 Apple Silicon Mac 上用 Rust 1.101.0 和锁定依赖本地编译 [v0.1.7](https://github.com/fidelee/language-sum-manager/releases/tag/v0.1.7)，对应提交 [8c2da50](https://github.com/fidelee/language-sum-manager/commit/8c2da50adcc75b80add837e72c1bccb3356fd798)。发布后核对了 GitHub 最新正式版接口和 `releases/latest` 跳转。匿名下载的六个安装包、[校验清单](https://github.com/fidelee/language-sum-manager/releases/download/v0.1.7/SHA256SUMS)、`install.sh` 和 `install.ps1` 均与本地文件逐字节一致。

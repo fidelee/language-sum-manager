@@ -151,13 +151,15 @@ sh install.sh --wine --offline .
 - **改善限流时的版本选择**　GitHub API 限流后，尝试从近期发布记录中找到两个不同的稳定版本，跳过指向同一文件的别名。
 - **源码按模块归类**　插件、安装、网络、存储和命令行等模块有了[独立目录](#源码结构)，常用命令和快捷键保持不变。
 
+**[v0.1.8 发布后实测](docs/verification.md#v018-一键安装与升级)**　六个平台均通过一键安装、同版重装和从 v0.1.7 升级。`lsm update` 和带覆盖参数的安装脚本均可升级。macOS x64 使用 Rosetta，Linux 使用 QEMU，Windows 使用 Wine。两种 Windows 架构升级后均未残留旧程序或解压目录。
+
 ### v0.1.7 更新
 
 修复 Windows 自更新后可能残留旧程序和解压文件的问题。新版先清理解压目录，待旧程序退出后再删除备份。关闭发起更新的 PowerShell 窗口也可以完成清理。
 
 **Windows 上从 v0.1.6 升级**时，建议这一次用[带 `-Force` 的 PowerShell 安装命令](#怎样从旧版升级)，跳过旧版的清理逻辑。新版本不会扫描删除以前留下的目录。
 
-**[v0.1.7 发布后实测](docs/verification.md#一键安装实测)**　六个平台均能全新安装、从 v0.1.6 升级并恢复同一份工具清单。实测安装了两个 Ninja 版本和一个 fzf 版本，重新导入后仍选中较旧的 Ninja 1.13.1。macOS x64 使用 Rosetta，Linux 使用 QEMU，Windows 使用 Wine，未在原生 Windows 上验证。
+**[v0.1.7 发布后实测](docs/verification.md#v017-安装迁移和自更新)**　六个平台均能全新安装、从 v0.1.6 升级并恢复同一份工具清单。实测安装了两个 Ninja 版本和一个 fzf 版本，重新导入后仍选中较旧的 Ninja 1.13.1。macOS x64 使用 Rosetta，Linux 使用 QEMU，Windows 使用 Wine，未在原生 Windows 上验证。
 
 ### v0.1.6 更新
 
