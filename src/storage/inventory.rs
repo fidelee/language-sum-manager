@@ -48,6 +48,22 @@ fn matches_plugin(installed: &Installed, catalog: &registry::Catalog) -> bool {
     }
 }
 
+impl Entry {
+    fn check_installation(&self, m: &Installed, catalog: &registry::Catalog) -> Result<()> {
+        let compatible = match self.backend {
+            Backend::Plugin => matches_plugin(m, catalog),
+            Backend::Pixi | Backend::Conda => matches_conda_package(m, &self.id),
+        };
+        ensure!(
+            m.platform == Target::host().triple() && compatible,
+            "incompatible installation {}@{}: check platform and package source",
+            self.id,
+            m.version
+        );
+        Ok(())
+    }
+}
+
 impl Inventory {
     fn check(&self) -> Result<()> {
         ensure!(
@@ -134,14 +150,7 @@ pub fn import(store: &Store, path: &Path, dry_run: bool, strict: bool) -> Result
         let (id, version) = (&entry.id, &entry.version);
         let installed = store.reusable(id, version)?;
         if let Some(m) = &installed {
-            let compatible = match entry.backend {
-                Backend::Plugin => matches_plugin(m, &catalog),
-                Backend::Pixi | Backend::Conda => matches_conda_package(m, id),
-            };
-            ensure!(
-                m.platform == Target::host().triple() && compatible,
-                "incompatible installation {id}@{version}: check platform and package source"
-            );
+            entry.check_installation(m, &catalog)?;
             ensure!(
                 !strict || m.pixi || m.verified,
                 "installed version is unverified: {id}@{version}"
@@ -185,8 +194,14 @@ pub fn import(store: &Store, path: &Path, dry_run: bool, strict: bool) -> Result
         // installed installer ID, not a request to resolve a new release.
         let m = match installed {
             Some(record) => record,
-            None => install::provision(store, id, version, entry.backend != Backend::Plugin, &opts)
-                .with_context(|| format!("import {id}@{version}"))?,
+            None => {
+                // Resolving "latest" can reuse a concrete version absent from the plan.
+                let record =
+                    install::provision(store, id, version, entry.backend != Backend::Plugin, &opts)
+                        .with_context(|| format!("import {id}@{version}"))?;
+                entry.check_installation(&record, &catalog)?;
+                record
+            }
         };
         if entry.selected {
             active.insert(id.clone(), m.version.clone());

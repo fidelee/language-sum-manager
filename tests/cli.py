@@ -291,6 +291,33 @@ class Commands(unittest.TestCase):
         self.assertFalse(json.loads(manifest.read_text())['manual_env'])
         self.assertEqual('1.2.0', self.run_cli('local', 'demo', '-c'))
 
+    def test_import_checks_backend_after_latest_resolution(self):
+        self.fixture()
+        self.run_cli('use', 'demo@1.10.0')
+        self.run_cli('use', 'demo@1.2.0')
+        path = self.project / 'lsm-export.json'
+        entry = dict(id='demo', version='latest', backend='plugin', selected=True)
+        path.write_text(json.dumps(dict(schema=1, tools=[entry])))
+
+        # The version resolved by latest is installed through a different backend.
+        manifest = self.root / 'installed/demo/1.10.0/.installed.json'
+        native = manifest.read_bytes()
+        local = json.loads(native)
+        local.update(pixi=True, source='conda-forge/demo', manual_env=True)
+        manifest.write_text(json.dumps(local))
+        original = manifest.read_bytes()
+        self.run_cli('import', '--dry-run')
+        message = self.run_cli('import', ok=False)
+        self.assertIn('incompatible installation demo@1.10.0', message)
+        self.assertEqual(manifest.read_bytes(), original)
+        self.assertEqual(self.run_cli('local', 'demo', '-c'), '1.2.0')
+
+        # A matching installation can be selected without fetching the archive again.
+        manifest.write_bytes(native)
+        self.web.files.clear()
+        self.run_cli('import')
+        self.assertEqual(self.run_cli('local', 'demo', '-c'), '1.10.0')
+
     def test_empty_installation_is_not_reused_and_can_be_repaired(self):
         self.fixture()
         self.run_cli('use', 'demo@1.2.0')

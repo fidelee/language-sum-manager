@@ -125,13 +125,15 @@ class Packaging(unittest.TestCase):
             if 'windows' in actual:
                 package.check_binary(binary, actual.replace('gnullvm', 'msvc'))
         reports = ('install-results.json', 'platform-tests.txt', 'plugin-switch.md',
-                   'switch-results.json', 'plugin-switch-v0.1.7.md', 'switch-results-v0.1.7.json')
+                   'switch-results.json', 'plugin-switch-v0.1.7.md', 'switch-results-v0.1.7.json',
+                   'plugin-switch-v0.1.8.md', 'switch-results-v0.1.8.json')
         for report in reports:
             (self.root / 'docs' / report).write_bytes(b'results')
         target = 'x86_64-pc-windows-gnullvm'
         output = package.distribute(target, builds / target / 'release/lsm.exe')
         with zipfile.ZipFile(output) as archive:
             for report in reports:
+                self.assertIn(f'{output.stem}/docs/{report}', archive.namelist())
                 self.assertEqual(archive.read(f'{output.stem}/docs/{report}'), b'results')
 
 

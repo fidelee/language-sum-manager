@@ -15,7 +15,7 @@
   · <a href="#把工具和选中的版本带到另一台机器">导出与恢复</a>
   · <a href="docs/usage.md">使用手册</a>
   · <a href="docs/tools.md">83 项工具速查</a>
-  · <a href="docs/plugin-switch-v0.1.7.md">三平台插件实测</a>
+  · <a href="docs/plugin-switch-v0.1.8.md">三平台插件实测</a>
   · <a href="#源码结构">源码结构</a>
   · <a href="#常见问题">常见问题</a>
 </p>
@@ -146,7 +146,7 @@ sh install.sh --wine --offline .
 
 从 **v0.1.7** 升级，在终端运行 `lsm update`。完成后运行 `lsm --version`，应显示 `lsm 0.1.8`。只想查看版本差异时用 `lsm update --check`。也可以[用一键安装脚本覆盖旧版](#怎样从旧版升级)。
 
-- **导入清单前检查冲突**　如果已有安装的来源或 Conda 包名不匹配，`lsm import --dry-run` 和 `lsm import` 都会在下载前提示冲突，保留原选择。
+- **导入清单前检查冲突**　清单写明具体版本号时，如果已有安装的来源或 Conda 包名不匹配，`lsm import --dry-run` 和 `lsm import` 都会在下载前提示冲突，保留原选择。
 - **识别损坏的安装**　`lsm use` 和清单导入拒绝复用空目录。已安装且版本名为 `latest` 的安装器可以离线复用。
 - **改善限流时的版本选择**　GitHub API 限流后，尝试从近期发布记录中找到两个不同的稳定版本，跳过指向同一文件的别名。
 - **源码按模块归类**　插件、安装、网络、存储和命令行等模块有了[独立目录](#源码结构)，常用命令和快捷键保持不变。
@@ -260,7 +260,7 @@ lsm list                      # 查看已安装版本
 
 ## 插件实测
 
-使用 **v0.1.7 正式包**在三个环境分别查询 83 个插件。249 个组合中，239 个有匹配包。逐项在尚未安装该工具的环境中导入两个版本，按 A → B → A 切换，导出后改选 B，再用清单恢复 A。239 份清单再次导出后都与原文件逐字节相同。
+用 **v0.1.8 正式包**在三个环境分别查询 83 个插件。249 个组合中，239 个有匹配包。每个组合都从清单安装两个不同版本，按 A → B → A 切换，导出后改选 B，再导入清单恢复 A。**239 份清单再次导出后都与原文件逐字节相同。**
 
 | 环境 | 已查 | 无包 | 实装两版 | A → B → A | 导出和恢复 | 路径切换 | 三次启动 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -268,11 +268,11 @@ lsm list                      # 查看已安装版本
 | Debian 13.8 x64 · QEMU | 83 | 4 | 79 | 79 | 79 | 79 | 79 |
 | Windows x64 · Wine 11 | 83 | 1 | 82 | 82 | 82 | 82 | 81 |
 
-**Windows 数据来自 Wine 11。** Flutter 的版本和入口路径能切换，批处理启动器未通过三次运行检查。Groovy 与 WasmEdge 输出了版本号并返回 0，同时有额外报错。Cygwin、MSYS2、Rustup 只验证安装器入口。Linux 使用 QEMU，测试范围不覆盖原生 Windows 和另外三个架构。
+**238 个组合的标准入口三次都能启动。** 唯一例外是 Wine 下的 `flutter.bat`，三次都超时。通过 SDK 自带的 Dart 启动 Flutter，版本号依次为 3.7.12、3.7.11、3.7.12。Groovy 和 WasmEdge 输出版本号且退出码为 0，同时有额外报错。Cygwin、MSYS2、Rustup 只检查安装器入口。本轮插件测试未覆盖原生 Windows、macOS x64、Linux ARM64 和 Windows ARM64。
 
-**本轮修复范围**　v0.1.8 包含清单恢复和版本查询修复。开发期间在上表三个环境中用 Ninja 和 fd 复测了清单恢复与冲突保护。表中完整的 83 项数据来自 v0.1.7。
+**导入提示**　使用 v0.1.8 请保留导出的具体版本号。手动改成 `latest` 时，解析出的版本如果已由其他来源安装，可能被误选。这个问题已在 `main` 修复，尚未包含在 v0.1.8 正式包中。[查看复现和复测结果](docs/plugin-switch-v0.1.8.md#main-分支的修复与复测)
 
-[查看 83 项版本和限制](docs/plugin-switch-v0.1.7.md) · [逐步结果 JSON](docs/switch-results-v0.1.7.json) · [v0.1.5 实测](docs/plugin-switch-v0.1.5.md) · [历史记录](docs/plugin-switch.md)
+[查看 83 项版本和限制](docs/plugin-switch-v0.1.8.md) · [逐步结果 JSON](docs/switch-results-v0.1.8.json) · [v0.1.7 实测](docs/plugin-switch-v0.1.7.md) · [v0.1.5 实测](docs/plugin-switch-v0.1.5.md) · [历史记录](docs/plugin-switch.md)
 
 ## 常见问题
 
@@ -336,7 +336,7 @@ curl -fsSL https://raw.githubusercontent.com/fidelee/language-sum-manager/main/i
 
 ### 所有工具都支持六个平台吗？
 
-每个插件依赖上游为相应系统和架构提供发行包。可用 `lsm search node --target linux-arm64` 先查目标平台。Cygwin 和 MSYS2 提供官方安装器。部分工具需要 Java、.NET 等额外运行时。见[实装范围](docs/verification.md)和[逐项查询记录](docs/plugin-checks.json)。
+每个插件依赖上游为相应系统和架构提供发行包。可用 `lsm search node --target linux-arm64` 先查目标平台。Cygwin 和 MSYS2 提供官方安装器。部分工具需要 Java、.NET 等额外运行时。见[三平台实测版本](docs/plugin-switch-v0.1.8.md)和[逐项查询与恢复记录](docs/switch-results-v0.1.8.json)。
 
 ## 源码结构
 

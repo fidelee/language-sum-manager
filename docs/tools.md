@@ -1,6 +1,6 @@
 # 83 项工具速查
 
-[安装与下载](../README.md) · [使用手册](usage.md) · [三平台插件实测](plugin-switch-v0.1.7.md) · [安装与升级记录](verification.md)
+[安装与下载](../README.md) · [使用手册](usage.md) · [三平台插件实测](plugin-switch-v0.1.8.md) · [安装与升级记录](verification.md)
 
 **按 ID 安装，按命令名运行。** 例如 GitHub CLI 的 ID 是 `github-cli`，安装后的命令是 `gh`。运行 `lsm`，搜索表中的 ID，按 `Enter` 切到表格，再按 `s` 查看版本。按 `Tab` 切到版本表格，选中版本后按 `i` 安装并设为用户默认。更多按键见[使用手册](usage.md#第一次使用)。
 
