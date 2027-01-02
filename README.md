@@ -43,7 +43,7 @@ irm https://raw.githubusercontent.com/fidelee/language-sum-manager/main/install.
 
 [查看一键安装实测](docs/verification.md#一键安装实测) · [手动下载指定平台的安装包](#手动安装) · [Wine 兼容安装](#wine-兼容安装)
 
-> **在 Wine 里运行 Windows ARM64 版时**，请用 [Wine 专用的 PowerShell 启动命令](#wine-兼容安装)，降低 PowerShell 异常退出的概率。Windows 验证使用 Wine，具体版本和架构见[测试记录](docs/verification.md)。
+> **在 Wine 里运行 Windows ARM64 版时**，请用 [Wine 专用的 PowerShell 启动命令](#wine-兼容安装)，降低 PowerShell 异常退出的概率。原生 Windows 和历史 Wine 环境的测试结果见[测试记录](docs/verification.md)。
 
 <details>
 <summary><strong>安装位置、环境要求和脚本说明</strong></summary>
@@ -184,6 +184,8 @@ lsm exec -- flutter --version
 ```
 
 在源码目录执行 `python3 tests/check_downloads.py flutter --threads 8` 可单独复测下载。省略工具名会检查整个目录，流量约 6 GB，实际用量取决于版本和重试次数。
+
+**[v0.2.6 发布后实测](docs/verification.md#v026-一键安装与升级)**　macOS、Linux 和 Windows 的 x64、ARM64 均通过一键首装、从 v0.2.5 执行 `lsm update` 和脚本覆盖升级。Windows 两个安装包已改为静态链接 libunwind。若之前下载的 v0.2.6 无法启动，请重新下载对应的 ZIP，或用[脚本覆盖安装](#怎样从旧版升级)。
 
 ### v0.2.5 更新
 

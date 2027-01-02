@@ -1,0 +1,64 @@
+# v0.2.6 · 2027-01-02 · GitHub Release
+Selected output from the public installation and upgrade tests. BINARY is the executable SHA-256.
+
+macOS 26.7.5 (25G450), Apple Silicon
+BINARY 0.2.5 255f18d91daf26bb23a98c12da5ed97754d8fc71976c48218630b93645066ea4
+BINARY 0.2.6 8a97a1f0573355431c38db1efaca9c570426146c27653140fd53642abb0c62d6
+PASS aarch64-apple-darwin fresh 0.2.6
+PASS aarch64-apple-darwin update 0.2.5
+PASS aarch64-apple-darwin update 0.2.6
+PASS aarch64-apple-darwin force 0.2.5
+PASS aarch64-apple-darwin force 0.2.6
+ALL PASS aarch64-apple-darwin
+
+https://github.com/fidelee/language-sum-manager/actions/runs/53305890254/job/165081913908
+OS 10.0.26200.0 CPU Arm64 PowerShell 7.6.11
+BINARY 0.2.5 24D952E00FA827B47480148959889A58160975901C015064C7564514A43FFCD3
+BINARY 0.2.6 6B90A80DE79EADB31F87ED3F554E74898D6B6BD13B91DE34D49BCFC09AD63A8B
+PASS aarch64-pc-windows-gnullvm fresh 0.2.6
+PASS aarch64-pc-windows-gnullvm update 0.2.5
+PASS aarch64-pc-windows-gnullvm update 0.2.6
+PASS aarch64-pc-windows-gnullvm force 0.2.5
+PASS aarch64-pc-windows-gnullvm force 0.2.6
+ALL PASS aarch64-pc-windows-gnullvm
+
+https://github.com/fidelee/language-sum-manager/actions/runs/53305890254/job/165081914105
+BINARY 0.2.5 337bb812428c445d038c70e0bd84de493771e6126a20df8bedbac6b08491ef87
+BINARY 0.2.6 e6cfedeeba56e9c5df9a72e91384cd8530788325621c6f6d8a4b280243fe57c5
+PASS x86_64-unknown-linux-gnu fresh 0.2.6
+PASS x86_64-unknown-linux-gnu update 0.2.5
+PASS x86_64-unknown-linux-gnu update 0.2.6
+PASS x86_64-unknown-linux-gnu force 0.2.5
+PASS x86_64-unknown-linux-gnu force 0.2.6
+ALL PASS x86_64-unknown-linux-gnu
+
+https://github.com/fidelee/language-sum-manager/actions/runs/53305890254/job/165081914154
+BINARY 0.2.5 fb61d0edd1ac51a1a38cfe59c25a6e452b60aa670dfcdf29d169e46ca5a10165
+BINARY 0.2.6 bee130b4199ab7cc4e83a9d3b3ccf560f87fa14c932fe6b3bb0dee7f0f8e1abd
+PASS aarch64-unknown-linux-gnu fresh 0.2.6
+PASS aarch64-unknown-linux-gnu update 0.2.5
+PASS aarch64-unknown-linux-gnu update 0.2.6
+PASS aarch64-unknown-linux-gnu force 0.2.5
+PASS aarch64-unknown-linux-gnu force 0.2.6
+ALL PASS aarch64-unknown-linux-gnu
+
+https://github.com/fidelee/language-sum-manager/actions/runs/53305890254/job/165081914162
+BINARY 0.2.5 d5f07ee93761fcd60d14b209903e445ce6aa8d61b78316c390b980ab39b90315
+BINARY 0.2.6 69a32d6836ff636bbcd261cc445df95aceea91d725f889df6a699e7213d71e08
+PASS x86_64-apple-darwin fresh 0.2.6
+PASS x86_64-apple-darwin update 0.2.5
+PASS x86_64-apple-darwin update 0.2.6
+PASS x86_64-apple-darwin force 0.2.5
+PASS x86_64-apple-darwin force 0.2.6
+ALL PASS x86_64-apple-darwin
+
+https://github.com/fidelee/language-sum-manager/actions/runs/53305890254/job/165081914319
+OS 10.0.26100.0 CPU X64 PowerShell 7.6.11
+BINARY 0.2.5 525E99DCF4B8AF95A4840335ED1605ACAB3144EE59736FCA2700BCE6155B5E36
+BINARY 0.2.6 7C54A64063F9F6C4AC95891AC7388E9550A579F761B4E0502FA9046CCFE1D9E3
+PASS x86_64-pc-windows-gnullvm fresh 0.2.6
+PASS x86_64-pc-windows-gnullvm update 0.2.5
+PASS x86_64-pc-windows-gnullvm update 0.2.6
+PASS x86_64-pc-windows-gnullvm force 0.2.5
+PASS x86_64-pc-windows-gnullvm force 0.2.6
+ALL PASS x86_64-pc-windows-gnullvm

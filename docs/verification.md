@@ -2,6 +2,30 @@
 
 ## 一键安装实测
 
+### v0.2.6 一键安装与升级
+
+2027-01-02，从 [GitHub 正式发布页](https://github.com/fidelee/language-sum-manager/releases/tag/v0.2.6) 验证六个平台的安装和升级，共 [18 项通过](install-v0.2.6.txt)。每条升级路径都从校验过的 v0.2.5 正式包开始。
+
+| 原生环境 | 一键首装 | `lsm update` | 脚本覆盖升级 |
+| --- | --- | --- | --- |
+| macOS ARM64（本机 26.7.5） | 通过 | 通过 | 通过 |
+| macOS x64（macos-15-intel） | 通过 | 通过 | 通过 |
+| Linux ARM64（ubuntu-24.04-arm） | 通过 | 通过 | 通过 |
+| Linux x64（ubuntu-24.04） | 通过 | 通过 | 通过 |
+| Windows ARM64（windows-11-arm） | 通过 | 通过 | 通过 |
+| Windows x64（windows-2025） | 通过 | 通过 | 通过 |
+
+**复测方法**　macOS ARM64 使用本机执行[同一份 Unix 测试脚本](https://github.com/fidelee/language-sum-manager/blob/0a9f2240196b099576b65137f63f5e992dd6425b/.github/unix.sh)，其余五个环境使用 GitHub Actions 托管运行器。首装使用 README 的一键命令。命令行升级先运行 `lsm update --check`，确认 GitHub Latest 为 v0.2.6。覆盖升级使用 `--force` 或 `-Force`。每次安装后核对版本、程序与压缩包内文件是否一致、`83 plugins`、状态目录标记和 Shell 初始化配置。插件数量只用于确认程序可运行，未逐项安装 83 个工具。
+
+**Windows 修复**　[原包在精简 PATH 下无法启动](https://github.com/fidelee/language-sum-manager/actions/runs/53298063096)。两个架构都动态依赖 `libunwind.dll`，Git 自带的 DLL 可能掩盖问题。[重新构建](https://github.com/fidelee/language-sum-manager/actions/runs/53305057504)使用 Rust 1.95.0、LLVM-MinGW 20261215 和 `+crt-static`，用 `llvm-objdump -p` 确认导入表不含该 DLL。测试前只保留 Windows 系统目录和 System32。[候选包测试](https://github.com/fidelee/language-sum-manager/actions/runs/53305558929)将 Windows 安装脚本和 v0.2.5 临时副本的下载地址指向本机服务。上表使用替换后公开下载的正式文件，未修改下载地址。
+
+本次仅替换两个 Windows ZIP 和 [SHA256SUMS](https://github.com/fidelee/language-sum-manager/releases/download/v0.2.6/SHA256SUMS)。版本标签及原源码包未变。要复现修复，请使用[修复提交 c467bd0](https://github.com/fidelee/language-sum-manager/commit/c467bd0d243a2d9b2e58e9aa90d3d8c7b7e2e040) 中的 `.cargo/config.toml`。
+
+| Windows 安装包 | SHA-256 |
+| --- | --- |
+| x64 | `f3f80b780487bd493149d20ddc3feb312b465e63024378904d76150e3b7d619c` |
+| ARM64 | `7f8230cf0e2c127963508b631e189a62cf2b9b5a1bd09190048b2955105821b7` |
+
 ### v0.2.5 一键安装与升级
 
 2026-12-31，在 Apple Silicon Mac 上用 Rust 1.101.0 和 `Cargo.lock` 锁定的依赖本地编译了 [v0.2.5 六个安装包](https://github.com/fidelee/language-sum-manager/releases/tag/v0.2.5)，对应[提交 54d5b56](https://github.com/fidelee/language-sum-manager/commit/54d5b56e339ff72fd020792235ea569b0843f56c)。GitHub Latest 指向 v0.2.5，匿名下载的两个安装脚本、六个安装包及 [SHA256SUMS](https://github.com/fidelee/language-sum-manager/releases/download/v0.2.5/SHA256SUMS) 均与本地文件逐字节一致。
