@@ -564,19 +564,7 @@ pub fn fetch(tool: &Tool, net: &Net, t: Target) -> Result<Vec<Release>> {
             let url = t.os_name(&tool.extra[0], s, &tool.extra[1]);
             structured(id, &net.json(url)?, t)
         }
-        "jdk" => {
-            let args = format!(
-                "?os={}&arch={}&bitness=64&package-type={}",
-                t.os,
-                t.cpu("x86", "arm"),
-                t.os_name("tar.gz", "tar.gz", "zip")
-            );
-            let mut rows = structured(id, &net.json(&format!("{s}{args}&bundle-type=jdk"))?, t)?;
-            if let Ok(data) = net.json(&format!("https://api.bell-sw.com/v1/nik/releases/{args}")) {
-                rows.extend(structured("nik", &data, t)?);
-            }
-            Ok(rows)
-        }
+        "jdk" => super::jdk::fetch(s, t, |url, timeout| net.json_timeout(url, timeout)),
         "dotnet" => {
             let data = net.json(s)?;
             let mut rows = vec![];

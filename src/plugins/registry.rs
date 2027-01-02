@@ -259,21 +259,52 @@ impl Tool {
     }
     pub fn releases(&self, store: &Store, fresh: bool, target: Target) -> Result<Vec<Release>> {
         let path = self.cache(store, target)?;
-        if !fresh
-            && state::real(&path, false)?
-            && path
+        self.releases_at(&path, fresh, target, || {
+            self.resolve(&Net::new(store)?, target)
+        })
+    }
+
+    fn releases_at(
+        &self,
+        path: &std::path::Path,
+        fresh: bool,
+        target: Target,
+        resolve: impl FnOnce() -> Result<Vec<Release>>,
+    ) -> Result<Vec<Release>> {
+        let mut stale = None;
+        if !fresh && state::real(path, false)? {
+            let age = path
                 .metadata()?
                 .modified()?
                 .elapsed()
-                .unwrap_or(Duration::MAX)
-                .as_secs()
-                < 86400
-            && let Ok(rows) = state::read::<Vec<Release>>(&path)
-            && !rows.is_empty()
-        {
-            return Ok(rows);
+                .unwrap_or(Duration::MAX);
+            let valid = age.as_secs() < 86400;
+            if (valid || (self.kind == "builtin" && self.id == "jdk"))
+                && let Ok(mut rows) = state::read::<Vec<Release>>(path)
+                && !rows.is_empty()
+            {
+                if valid {
+                    return Ok(rows);
+                }
+                normalize(&mut rows);
+                rows.retain(super::jdk::usable);
+                if !rows.is_empty() {
+                    stale = Some(rows);
+                }
+            }
         }
-        let mut rows = self.resolve(&Net::new(store)?, target)?;
+        let mut rows = match (resolve(), stale) {
+            (Ok(rows), _) => rows,
+            (Err(error), Some(rows)) => {
+                // Do not refresh the timestamp. The next lookup must retry both publishers.
+                eprintln!(
+                    "warning: {error:#}. Using expired JDK index for {}",
+                    target.triple()
+                );
+                return Ok(rows);
+            }
+            (Err(error), None) => return Err(error),
+        };
         normalize(&mut rows);
         // Keep the official stable bootstrap at the existing first position.
         // Historical rustup tags can precede publication of the signed binary.
@@ -289,7 +320,59 @@ impl Tool {
             self.id,
             target.triple()
         );
-        state::save(&path, &rows)?;
+        state::save(path, &rows)?;
         Ok(rows)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::SystemTime;
+
+    #[test]
+    fn jdk_stale_index_is_last_resort_and_never_refreshed_on_failure() -> Result<()> {
+        let temp = tempfile::tempdir()?;
+        let path = temp.path().join("index.json");
+        let target = Target::host();
+        let tool = builtin()?.into_iter().find(|t| t.id == "jdk").unwrap();
+        let offline = || -> Result<Vec<Release>> { bail!("both sources failed") };
+        let expire = || -> Result<_> {
+            let file = fs::File::options().write(true).open(&path)?;
+            file.set_modified(SystemTime::now() - Duration::from_secs(90000))?;
+            Ok(file.metadata()?.modified()?)
+        };
+        let row = Release::new("21.0.1+1", "https://example.org/jdk.tar.gz");
+        state::save(&path, &vec![row.clone()])?;
+        assert_eq!(
+            tool.releases_at(&path, false, target, || panic!("fresh cache should hit"))?[0].version,
+            row.version
+        );
+        let timestamp = expire()?;
+        assert_eq!(
+            tool.releases_at(&path, false, target, offline)?[0].version,
+            row.version
+        );
+        assert_eq!(fs::metadata(&path)?.modified()?, timestamp);
+        assert!(tool.releases_at(&path, true, target, offline).is_err());
+        let mut other = tool.clone();
+        other.id = "node".into();
+        assert!(other.releases_at(&path, false, target, offline).is_err());
+        let updated = Release::new("25.0.1+1", "https://example.org/25.tar.gz");
+        assert_eq!(
+            tool.releases_at(&path, false, target, || Ok(vec![updated]))?[0].version,
+            "25.0.1+1"
+        );
+        assert_eq!(state::read::<Vec<Release>>(&path)?[0].version, "25.0.1+1");
+        for invalid in [
+            "broken",
+            "[]",
+            r#"[{"version":"21","url":"file:///tmp/jdk"}]"#,
+        ] {
+            fs::write(&path, invalid)?;
+            expire()?;
+            assert!(tool.releases_at(&path, false, target, offline).is_err());
+        }
+        Ok(())
     }
 }

@@ -77,25 +77,38 @@ impl Net {
         Ok(Self { client, config })
     }
     pub fn get(&self, address: &str) -> Result<Response> {
+        self.get_with_timeout(address, None)
+    }
+    fn get_with_timeout(&self, address: &str, timeout: Option<Duration>) -> Result<Response> {
         let url = Url::parse(address)?;
         validate(&url)?;
         let mut req = self.client.get(self.config.route(&url)?);
         if let Some(token) = token(&url) {
             req = req.bearer_auth(token);
         }
+        if let Some(limit) = timeout {
+            req = req.timeout(limit);
+        }
         let r = req.send().map_err(|e| e.without_url())?;
         check(r.status(), &url)?;
         Ok(r)
     }
     pub fn text(&self, url: &str) -> Result<String> {
+        Self::metadata(self.get(url)?)
+    }
+    fn metadata(response: Response) -> Result<String> {
         let mut s = String::new();
         const LIMIT: u64 = 64 * 1024 * 1024;
-        self.get(url)?.take(LIMIT + 1).read_to_string(&mut s)?;
+        response.take(LIMIT + 1).read_to_string(&mut s)?;
         ensure!(s.len() <= LIMIT as usize, "metadata too large");
         Ok(s)
     }
     pub fn json(&self, url: &str) -> Result<Value> {
         serde_json::from_str(&self.text(url)?).context("unexpected JSON from publisher")
+    }
+    pub fn json_timeout(&self, url: &str, timeout: Duration) -> Result<Value> {
+        let body = Self::metadata(self.get_with_timeout(url, Some(timeout))?)?;
+        serde_json::from_str(&body).context("unexpected JSON from publisher")
     }
     pub fn download(
         &self,

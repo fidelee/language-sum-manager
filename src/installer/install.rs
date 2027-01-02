@@ -25,6 +25,8 @@ pub fn resolve(store: &Store, tool: &Tool, version: &str, fresh: bool) -> Result
     let rows = tool.releases(store, fresh, target)?;
     let mut chosen = if version == "latest" {
         rows.into_iter().next()
+    } else if tool.id == "jdk" && tool.kind == "builtin" {
+        crate::plugins::jdk::select(rows, version)
     } else {
         rows.into_iter().find(|r| r.version == version)
     };

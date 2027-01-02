@@ -290,6 +290,22 @@ lsm exec -- node -v
 
 首行显示实际安装的版本，例如 `lsm 0.2.5`。`search --json` 显示最多五个候选版本及下载地址。最后一行应输出 `v22.14.0`。以后再次选择已安装的版本，可以直接切换。
 
+### 安装和切换 JDK
+
+内置的 `jdk` 支持主版本号。以下命令依次安装并选用当前平台可用的 JDK 17、21、25，最后核对正在使用的 Java 和编译器版本。
+
+```sh
+lsm install jdk@17 --require-checksum
+lsm install jdk@21 --require-checksum
+lsm install jdk@25 --require-checksum
+lsm exec -- java --version
+lsm exec -- javac -version
+```
+
+主版本号匹配索引中该系列最新的稳定版。需要固定构建时，先用 `lsm search jdk --json` 查到完整版本号，再用 `lsm install jdk@21.0.13.1+5` 这样的命令安装。完整版本号只会精确匹配。
+
+版本索引在 24 小时内直接复用。刷新时先查询 BellSoft Liberica，超时、报错或无可用结果时改查 [BellSoft 的 GitHub Releases](https://github.com/bell-sw/Liberica/releases)。备用查询只从最近 15 次发布中选择与系统、架构匹配且附有 SHA-256 的标准 JDK，不含 NIK。两个来源都失败时，lsm 会提示并尝试使用该平台的过期索引，保留原有缓存时间。离线安装还需要已缓存且能通过摘要校验的安装包。`-n` 或 `--no-cache` 会跳过缓存。
+
 ### 给项目固定版本
 
 ![终端示例，在 shop 中执行 node -v 返回 v20.19.0，离开后恢复 v22.14.0](docs/images/terminal.png)
