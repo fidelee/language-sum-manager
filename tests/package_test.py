@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tarfile
@@ -27,9 +28,9 @@ class Packaging(unittest.TestCase):
         self.root = Path(tmp.name)
         self.out = self.root / 'dist'
         self.out.mkdir()
-        for folder in ('scripts', 'src/plugins', 'docs'):
+        for folder in ('.cargo', 'scripts', 'src/plugins', 'docs'):
             (self.root / folder).mkdir(parents=True)
-        for file in ('.gitignore', 'Cargo.lock', 'README.md', 'install.sh', 'install.ps1',
+        for file in ('.gitignore', '.cargo/config.toml', 'Cargo.lock', 'README.md', 'install.sh', 'install.ps1',
                      'scripts/install.ps1', 'scripts/install.sh',
                      'src/plugins/tools.json', 'docs/plugin-checks.json', 'docs/dependencies.json',
                      'docs/test-results.txt', 'docs/verification.md'):
@@ -49,6 +50,17 @@ class Packaging(unittest.TestCase):
                 package.distribute('x86_64-pc-windows-msvc', binary)
         self.assertEqual(list(self.out.iterdir()), [])
 
+    def test_reject_dynamic_libunwind(self):
+        binary = self.root / 'lsm.exe'
+        for arch, machine in [('x86_64', 0x8664), ('aarch64', 0xaa64)]:
+            target = arch + '-pc-windows-gnullvm'
+            header = b'MZ' + bytes(58) + struct.pack('<I4sH14xHHH', 64, b'PE\0\0', machine, 112, 2, 0x20b)
+            binary.write_bytes(header + b'KERNEL32.dll\0')
+            package.check_binary(binary, target)
+            binary.write_bytes(header + b'LibUnwind.DLL\0')
+            with self.assertRaisesRegex(ValueError, 'libunwind'):
+                package.check_binary(binary, target)
+
     def test_keep_prior_version_checksums(self):
         script = self.root / 'scripts/package.py'
         shutil.copyfile(ROOT / 'scripts/package.py', script)
@@ -59,6 +71,8 @@ class Packaging(unittest.TestCase):
         subprocess.run([sys.executable, '-B', script], cwd=self.root, check=True,
                        capture_output=True)
         new = self.out / 'language-sum-manager-0.1.1-source.zip'
+        with zipfile.ZipFile(new) as archive:
+            self.assertIn('language-sum-manager-0.1.1/.cargo/config.toml', archive.namelist())
         self.assertEqual((self.out / 'SHA256SUMS').read_text(encoding='ascii'),
                          package.checksum(new) + package.checksum(old))
 

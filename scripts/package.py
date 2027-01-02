@@ -49,6 +49,9 @@ def check_binary(path, target):
                 # PE32+ executable image, excluding DLLs.
                 valid = (size >= 112 and flags & 0x2002 == 2 and magic == 0x20b
                          and machine == {'x86_64': 0x8664, 'aarch64': 0xaa64}.get(cpu))
+                # Reject the DLL name even when the build host happens to provide it.
+                if valid and b'libunwind.dll\0' in path.read_bytes().lower():
+                    raise ValueError('Windows releases must link libunwind statically')
     if not valid:
         raise ValueError(f'Invalid executable or target mismatch for {target}')
 
@@ -183,7 +186,7 @@ def distribute(target,binary):
 def source():
     stem='language-sum-manager-'+VERSION
     output=OUT/(stem+'-source.zip')
-    files=[ROOT/name for name in ['.gitignore','Cargo.toml','Cargo.lock','README.md','install.sh','install.ps1']]
+    files=[ROOT/name for name in ['.gitignore','.cargo/config.toml','Cargo.toml','Cargo.lock','README.md','install.sh','install.ps1']]
     for directory in ('src','scripts','tests','docs','.github/workflows'):
         files.extend(f for f in (ROOT/directory).rglob('*') if f.is_file() and
                      f.suffix in ('.py','.rs','.md','.sh','.ps1','.json','.yml','.yaml','.txt','.png','.svg'))
