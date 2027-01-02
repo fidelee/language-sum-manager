@@ -1,0 +1,838 @@
+{
+  "version": "0.2.6",
+  "date": "2027-01-02",
+  "host": "macos-arm64",
+  "description": "每个内置工具选一个目标平台和一个版本，使用 lsm 下载器获取主文件。记录修复与复测期间每项最后一次成功结果。verified 表示已比对发布方提供的 SHA-256 或 SHA-512。",
+  "results": [
+    {
+      "id": "agg",
+      "version": "1.9.0",
+      "url": "https://github.com/asciinema/agg/releases/download/v1.9.0/agg-aarch64-apple-darwin",
+      "bytes": 13754592,
+      "sha256": "742b2b6230529b72f310acb835e9479496000f2eabc97b0993cabe1d7fe70171",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "asciinema",
+      "version": "0.4.0",
+      "url": "https://github.com/gvcgo/asciinema/releases/download/v0.4.0/acast_darwin-arm64.zip",
+      "bytes": 3344697,
+      "sha256": "f5b69216bb47324e7bedcc3f2aa2c9e70f4c177bdad30b70c237af6eaa59b111",
+      "verified": false,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "bazel",
+      "version": "9.4.0",
+      "url": "https://github.com/bazelbuild/bazel/releases/download/9.4.0/bazel-9.4.0-darwin-arm64",
+      "bytes": 60479262,
+      "sha256": "e5c965578ee480a1f1ada75f8679db1e32a1b1a6740a5c11100b8f9cbc803266",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "bun",
+      "version": "1.5.0",
+      "url": "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-darwin-aarch64.zip",
+      "bytes": 67869248,
+      "sha256": "f194c2c97c18cf3b1e55b5be86bcc6f31d8fb614e196da266986df44027e6e67",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "cangjie",
+      "version": "1.3.0-alpha.20261223001009",
+      "url": "https://gitcode.com/Cangjie/nightly_build/releases/download/1.3.0-alpha.20261223001009/cangjie-sdk-mac-aarch64-1.3.0-alpha.20261223001009.tar.gz",
+      "bytes": 166585608,
+      "sha256": "347c07a99132c08fa4b0a25a1d9c11e93e986cb37185c75277559026a7e43ebd",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "clang",
+      "version": "23.1.7",
+      "url": "https://conda.anaconda.org/conda-forge/osx-arm64/clang-23.1.7-default_cfg_h1bc2699_0.conda",
+      "bytes": 32168,
+      "sha256": "b5476db5586869953fd69f516971b363d24e8bb169f71070a25d056b751dd3db",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "clojure",
+      "version": "1.12.8.1698",
+      "url": "https://github.com/clojure/brew-install/releases/download/1.12.8.1698/clojure-tools-1.12.8.1698.tar.gz",
+      "bytes": 12776755,
+      "sha256": "b308485e4883ef6b0fdaf3672c5e4232bdefabca8a39acb4ebeccaa4d20ead6b",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "cmake",
+      "version": "4.5.2",
+      "url": "https://github.com/Kitware/CMake/releases/download/v4.5.2/cmake-4.5.2-macos-universal.tar.gz",
+      "bytes": 92800526,
+      "sha256": "55d0cc30ab949dfa074a84cce5b90b45554ed035e032cd6470bc8dae09e86778",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "codon",
+      "version": "0.20.9",
+      "url": "https://github.com/exaloop/codon/releases/download/v0.20.9/codon-darwin-arm64.tar.gz",
+      "bytes": 48249902,
+      "sha256": "d012cdafe6b1c54de09a03bacaad6358d30bf6517d923bfcaf0d39601cafd59f",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "coursier",
+      "version": "2.1.27",
+      "url": "https://github.com/coursier/coursier/releases/download/v2.1.27/cs-aarch64-apple-darwin-sdk.zip",
+      "bytes": 29203268,
+      "sha256": "426c410d1353c49ada80fb9abb1fb0a9da826939aa155631b438069377957e2b",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "crystal",
+      "version": "1.22.3",
+      "url": "https://github.com/crystal-lang/crystal/releases/download/1.22.3/crystal-1.22.3-1-darwin-universal.tar.gz",
+      "bytes": 59789816,
+      "sha256": "a37341e3caca06790bd89447e0c264d9f0d9824e0eae050e35bdebb027796433",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "cygwin",
+      "version": "2.941",
+      "url": "https://cygwin.com/setup/setup-2.941.x86_64.exe",
+      "bytes": 1604240,
+      "sha256": "9d31ffc08b14eaaf5ddf15799a934f6bc1be3d87ed986736cb1980c508ed9502",
+      "verified": false,
+      "platform": "windows-x64",
+      "threads": "1"
+    },
+    {
+      "id": "deno",
+      "version": "2.9.10",
+      "url": "https://github.com/denoland/deno/releases/download/v2.9.10/deno-aarch64-apple-darwin.zip",
+      "bytes": 39611127,
+      "sha256": "ca251cc3a3e5372d6e3e45fe897f618b85b810996d23397d5c07c2581e7d0b85",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "dlang",
+      "version": "2.114.0",
+      "url": "https://downloads.dlang.org/releases/2.x/2.114.0/dmd.2.114.0.linux.tar.xz",
+      "bytes": 25899820,
+      "sha256": "9bf481ccf099e56d2acbde45fdcab8bcad86d7e134ad1fd1faa8e00b807e13e9",
+      "verified": false,
+      "platform": "linux-x64",
+      "threads": "1"
+    },
+    {
+      "id": "dotnet",
+      "version": "11.0.101",
+      "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/11.0.101/dotnet-sdk-11.0.101-osx-arm64.tar.gz",
+      "bytes": 201069458,
+      "sha256": "16e112174b7fb592eee2d0acd1c1cc9191ff4f365fc1b16fb6c2f55ea82de041",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "8"
+    },
+    {
+      "id": "elixir",
+      "version": "1.21-latest",
+      "url": "https://github.com/elixir-lang/elixir/releases/download/v1.21-latest/elixir-otp-29.zip",
+      "bytes": 9016795,
+      "sha256": "f339b55d7f62e703c18947c90a7b752e720dae0949a578c8e494cce9ecd44f7d",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "erlang",
+      "version": "29.2.1",
+      "url": "https://conda.anaconda.org/conda-forge/osx-arm64/erlang-29.2.1-pl5321hbd5251e_0.conda",
+      "bytes": 49439134,
+      "sha256": "2a69fe326affa6882047adf4220a0479e27b68f1d22615a9f3e3e76f1d64ee3e",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "fd",
+      "version": "10.5.2",
+      "url": "https://github.com/sharkdp/fd/releases/download/v10.5.2/fd-v10.5.2-aarch64-apple-darwin.tar.gz",
+      "bytes": 1349389,
+      "sha256": "81bf98a16d3d7230e4a9123fcede243d71ea31a577113476ed43f1cdf4773162",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "ffmpeg",
+      "version": "9.1.0",
+      "url": "https://conda.anaconda.org/conda-forge/osx-arm64/ffmpeg-9.1.0-gpl_h3900d2c_100.conda",
+      "bytes": 11605704,
+      "sha256": "4cf2f9b7098ad4980d800d75e054a0ae1df47fa81673c5d6c88bde90d8a25257",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "flutter",
+      "version": "3.50.4",
+      "url": "https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/flutter_macos_arm64_3.50.4-stable.zip",
+      "bytes": 2148132969,
+      "sha256": "1a2b7f8d79929ac65234d9e779f88be6f7ef94b1244abd694637c371ed72f8ed",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "8"
+    },
+    {
+      "id": "fzf",
+      "version": "0.77.0",
+      "url": "https://github.com/junegunn/fzf/releases/download/v0.77.0/fzf-0.77.0-darwin_arm64.tar.gz",
+      "bytes": 2273951,
+      "sha256": "f43e590fdba241a84b4414fce7d81dba0dce74fd03a4e58ce27f9598940d9483",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "garnet",
+      "version": "2.2.15",
+      "url": "https://github.com/microsoft/garnet/releases/download/v2.2.15/osx-arm64-based.tar.xz",
+      "bytes": 5246052,
+      "sha256": "6150aabd844ed6564c8f2d6f87db4370df8c210c28818d404e6dc498124392d2",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "gcc",
+      "version": "16.2.0",
+      "url": "https://conda.anaconda.org/conda-forge/osx-arm64/gcc-16.2.0-h45f3023_4.conda",
+      "bytes": 100701,
+      "sha256": "e1ded05bb287216f752cd1713dbe85b31127716741011391989082d1f94fa49b",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "git-win",
+      "version": "2.56.1.windows.2",
+      "url": "https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/PortableGit-2.56.1.2-64-bit.7z.exe",
+      "bytes": 69576064,
+      "sha256": "61c3b2828a05e801c8b0f70abfd6df3d8af8c25dfd117d96aadb28f6f326f391",
+      "verified": true,
+      "platform": "windows-x64",
+      "threads": "1"
+    },
+    {
+      "id": "github-cli",
+      "version": "2.108.0",
+      "url": "https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_macOS_arm64.zip",
+      "bytes": 14320655,
+      "sha256": "1d64e18a3b08c9c22109179b4c7e71efee59851afdcf36a67f0dbedbb77dc509",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "gleam",
+      "version": "1.20.0",
+      "url": "https://github.com/gleam-lang/gleam/releases/download/v1.20.0/gleam-v1.20.0-aarch64-apple-darwin.tar.gz",
+      "bytes": 9489061,
+      "sha256": "2d61a3dcfadaebe6f8bf3c36e5d84b5adc2d8c1ced68a21c15050bdb75028202",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "go",
+      "version": "1.27.5",
+      "url": "https://go.dev/dl/go1.27.5.darwin-arm64.tar.gz",
+      "bytes": 68324942,
+      "sha256": "fc3e42ad253316ca380b8c79650e5949a2070035240bcba14020400eef19d2b0",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "goplus",
+      "version": "1.8.0",
+      "url": "https://github.com/goplus/xgo/releases/download/v1.8.0/xgo1.8.0.darwin-arm64.tar.gz",
+      "bytes": 21575499,
+      "sha256": "8f76fcd98f9d3769d865583f2583fa366238644d939811d1b6adcc4a10063edb",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "gradle",
+      "version": "9.9.4",
+      "url": "https://services.gradle.org/distributions/gradle-9.9.4-bin.zip",
+      "bytes": 135071037,
+      "sha256": "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "groovy",
+      "version": "6.0.2",
+      "url": "https://archive.apache.org/dist/groovy/6.0.2/distribution/apache-groovy-binary-6.0.2.zip",
+      "bytes": 50417978,
+      "sha256": "b8556abcdd2b9b397b0ae66ca60a9d6ef4ff8002b62dce4d6083964f29005ad2",
+      "verified": false,
+      "platform": "macos-arm64",
+      "threads": "8"
+    },
+    {
+      "id": "gsudo",
+      "version": "2.6.1",
+      "url": "https://github.com/gerardog/gsudo/releases/download/v2.6.1/gsudo.portable.zip",
+      "bytes": 5998522,
+      "sha256": "21130bf178d7b9891207f00bff56f05b6b363ce9cec7b2d084e45fb12ee51f44",
+      "verified": true,
+      "platform": "windows-x64",
+      "threads": "1"
+    },
+    {
+      "id": "gxx",
+      "version": "16.2.0",
+      "url": "https://conda.anaconda.org/conda-forge/osx-arm64/gxx-16.2.0-h500d687_4.conda",
+      "bytes": 100330,
+      "sha256": "da0d9ce12b424f8423aed0c87b0596e750d1a1a74b9e8d7a42ff29cf408ea468",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "jdk",
+      "version": "27.0.1.1+5",
+      "url": "https://github.com/bell-sw/Liberica/releases/download/27.0.1.1+5/bellsoft-jdk27.0.1.1+5-macos-aarch64.tar.gz",
+      "bytes": 247162584,
+      "sha256": "f796d136c2593de224dbe0c7160fb8f987130c874eab63b1d50b1f97c2a07094",
+      "verified": false,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "julia",
+      "version": "1.13.6",
+      "url": "https://julialang-s3.julialang.org/bin/mac/aarch64/1.13/julia-1.13.6-macaarch64.tar.gz",
+      "bytes": 226068016,
+      "sha256": "558aedc261c9311fd79bea23794e0874c0c79a95b776207d1b0ef3ffc287d0f8",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "8"
+    },
+    {
+      "id": "kotlin",
+      "version": "2.5.0",
+      "url": "https://github.com/JetBrains/kotlin/releases/download/v2.5.0/kotlin-compiler-2.5.0.zip",
+      "bytes": 91490731,
+      "sha256": "eed3e0c994d7588d27f74e80c5623a97118006d78ed2c5bb756af97903815a27",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "kubectl",
+      "version": "1.38.0",
+      "url": "https://dl.k8s.io/release/v1.38.0/bin/darwin/arm64/kubectl",
+      "bytes": 58138322,
+      "sha256": "6a684d35df8804a63611144380b918cbcc0874a316f0c41917fbb1c167b2b978",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "lazydocker",
+      "version": "0.25.2",
+      "url": "https://github.com/jesseduffield/lazydocker/releases/download/v0.25.2/lazydocker_0.25.2_Darwin_arm64.tar.gz",
+      "bytes": 4747624,
+      "sha256": "4a54d7b4abdf255b2bce9806641eac5568d5b7fbc820c1b5d3f9e34ea1367d60",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "lazygit",
+      "version": "0.69.0",
+      "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.69.0/lazygit_0.69.0_darwin_arm64.tar.gz",
+      "bytes": 7763947,
+      "sha256": "244401b25c72483ca2dba9d82d0f1bcc966d8a9447416248e40fcfda02afd71c",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "lfortran",
+      "version": "0.71.0",
+      "url": "https://conda.anaconda.org/conda-forge/osx-arm64/lfortran-0.71.0-h4af6a69_0.conda",
+      "bytes": 45373335,
+      "sha256": "01339bb77d13a414134f9bf60c952af54153bf6719ca0a53b2fba7fbd6ff9d80",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "llvm-mingw",
+      "version": "20261215",
+      "url": "https://github.com/mstorsjo/llvm-mingw/releases/download/20261215/llvm-mingw-20261215-ucrt-macos-universal.tar.xz",
+      "bytes": 125039136,
+      "sha256": "b4351e7d29b9b0a706802a29e9006b0c617e06608d8d781d521d463c783bf46c",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "lua",
+      "version": "5.5.0",
+      "url": "https://conda.anaconda.org/conda-forge/osx-arm64/lua-5.5.0-hb33a6db_0.conda",
+      "bytes": 186217,
+      "sha256": "6051ebc92855d99cc35346acb59e2ffe4fbef1bdee29944d6dccb9cbd3cc84d2",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "maven",
+      "version": "3.10.3",
+      "url": "https://archive.apache.org/dist/maven/maven-3/3.10.3/binaries/apache-maven-3.10.3-bin.zip",
+      "bytes": 9439663,
+      "sha256": "2de8fb0ea3128cf57d070602a2aa05821647943e1e09bd36f29eb1f7b2bd935d",
+      "verified": false,
+      "platform": "macos-arm64",
+      "threads": "8"
+    },
+    {
+      "id": "miniconda",
+      "version": "py314_26.10.0-0",
+      "url": "https://repo.anaconda.com/miniconda/Miniconda3-py314_26.10.0-0-MacOSX-arm64.sh",
+      "bytes": 178779881,
+      "sha256": "bd403df7ccd5215f103011e73ec96e7594be3bedd7e73282ae23086c58404730",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "8"
+    },
+    {
+      "id": "mongodb",
+      "version": "9.0.9",
+      "url": "https://conda.anaconda.org/conda-forge/osx-arm64/mongodb-9.0.9-h33aff2f_0.conda",
+      "bytes": 94863482,
+      "sha256": "2a709d7e5e13bad251eb009539bfc3476397f74df178f744b67849bb864f1d99",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "8"
+    },
+    {
+      "id": "moonbit",
+      "version": "0.10.22+124d61d05",
+      "url": "https://github.com/chawyehsu/moonbit-binaries/releases/download/v0.10.22%2B124d61d05/moonbit-v0.10.22%2B124d61d05-aarch64-apple-darwin.tar.gz",
+      "bytes": 93312647,
+      "sha256": "5c57025f0db4a90261eebeb880e542003cdae05033b9506233e282586f81329a",
+      "verified": false,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "msys2",
+      "version": "2026-12-16",
+      "url": "https://github.com/msys2/msys2-installer/releases/download/2026-12-16/msys2-x86_64-20261216.exe",
+      "bytes": 85310832,
+      "sha256": "1d2718a8800fc9d4c8a366118d45ff522d642021b41b47874cdd62fe436886e1",
+      "verified": true,
+      "platform": "windows-x64",
+      "threads": "1"
+    },
+    {
+      "id": "mysql",
+      "version": "9.7.4",
+      "url": "https://conda.anaconda.org/conda-forge/osx-arm64/mysql-9.7.4-hcef0dae_0.conda",
+      "bytes": 234114,
+      "sha256": "f52411beae3a458c1b7f793f35f7088bc4f03edbd137504466a306efa68fb272",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "neovim",
+      "version": "0.13.0",
+      "url": "https://github.com/neovim/neovim/releases/download/v0.13.0/nvim-macos-arm64.tar.gz",
+      "bytes": 10047812,
+      "sha256": "e7370c530d093f0e3091fb49a0251f541bfa2dcadc09f39acc78521e0f011c47",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "nim",
+      "version": "2.4.4",
+      "url": "https://conda.anaconda.org/conda-forge/osx-arm64/nim-2.4.4-hea3bae8_0.conda",
+      "bytes": 17187503,
+      "sha256": "9769c08bca1e7e50c093800b12364af54f08a9f061878838d4b3cfb9a3fad427",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "ninja",
+      "version": "1.13.2",
+      "url": "https://github.com/ninja-build/ninja/releases/download/v1.13.2/ninja-mac.zip",
+      "bytes": 314051,
+      "sha256": "c99048673aa765960a99cf10c6ddb9f1fad506099ff0a0e137ad8960a88f321b",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "node",
+      "version": "26.15.1",
+      "url": "https://nodejs.org/dist/v26.15.1/node-v26.15.1-darwin-arm64.tar.gz",
+      "bytes": 58495756,
+      "sha256": "61736b6519adcc3142aba5a7cffe0763cd750f96b58a27ea4c95f109d9fe6515",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "8"
+    },
+    {
+      "id": "odin",
+      "version": "2026-12a",
+      "url": "https://github.com/odin-lang/Odin/releases/download/dev-2026-12a/odin-macos-arm64-dev-2026-12a-christmas.tar.gz",
+      "bytes": 61884785,
+      "sha256": "01f5c5149b86472ada5637d78bd8f21d65ff33c50039516bcc6358f321c138a1",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "perl",
+      "version": "5.44.0",
+      "url": "https://conda.anaconda.org/conda-forge/osx-arm64/perl-5.44.0-0_hb001647_perl5.conda",
+      "bytes": 10411941,
+      "sha256": "7c204352cbe6b76a745039e21eff94df3a440af6ee95532740e89f4efa3d54f0",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "php",
+      "version": "8.6.1",
+      "url": "https://conda.anaconda.org/conda-forge/osx-arm64/php-8.6.1-h12e356f_0.conda",
+      "bytes": 15842101,
+      "sha256": "af108e814a3e9ba3e3df83cc9d5fcc125a85ef0bfee3df3468bf02ce522c58ff",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "postgresql",
+      "version": "19.0",
+      "url": "https://conda.anaconda.org/conda-forge/osx-arm64/postgresql-19.0-hbf27387_0.conda",
+      "bytes": 4907251,
+      "sha256": "78af191d51809e540f8b41df168a4162f270eb8d1864de42026109ec1421c771",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "protoc",
+      "version": "37.1",
+      "url": "https://github.com/protocolbuffers/protobuf/releases/download/v37.1/protoc-37.1-osx-aarch_64.zip",
+      "bytes": 2735249,
+      "sha256": "54960dc0dd71d714d653ec2050bd3f3b0e8393f4c3f174dffc89445e5cee601f",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "pypy",
+      "version": "8.1.1",
+      "url": "https://downloads.python.org/pypy/pypy3.12-v8.1.1-macos_arm64.tar.gz",
+      "bytes": 25863313,
+      "sha256": "4c736b9d1e72084da2ccbd2c2bc934c808d40968fef79ef6638f4aa52472acdd",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "python",
+      "version": "3.15.3",
+      "url": "https://conda.anaconda.org/conda-forge/osx-arm64/python-3.15.3-h3dc335a_100_cp315.conda",
+      "bytes": 13533437,
+      "sha256": "252851d42c7e0ab66c9b119c4fd5e4261ef03c92012146f923cc0e0fbca3e708",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "r",
+      "version": "4.6",
+      "url": "https://conda.anaconda.org/conda-forge/noarch/r-4.6-r46hd8ed1ab_1010.conda",
+      "bytes": 19143,
+      "sha256": "e92bd0e28494d5f695d2a3b3eb974aa97bb6600dac0c960d47f896acd5d92fc1",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "redka",
+      "version": "1.0.1",
+      "url": "https://github.com/nalgeon/redka/releases/download/v1.0.1/redka_darwin_arm64.zip",
+      "bytes": 3751326,
+      "sha256": "083926787afc53e80d1ec31f5924f76b47fb05d2665566a7fa8cb39a28cade8a",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "ripgrep",
+      "version": "16.0.0",
+      "url": "https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-aarch64-apple-darwin.tar.gz",
+      "bytes": 1750703,
+      "sha256": "5a145656d5067144001bfce6648767fd3254599aa736f1ffdb7fb907760b8ca1",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "ruby",
+      "version": "4.0.10",
+      "url": "https://conda.anaconda.org/conda-forge/osx-arm64/ruby-4.0.10-hfb56385_0.conda",
+      "bytes": 15411107,
+      "sha256": "c863f376cb40266ef4b9189050af8e3173d3e2d40bd9f92f08df28a423ff626d",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "rust",
+      "version": "1.101.0",
+      "url": "https://conda.anaconda.org/conda-forge/osx-arm64/rust-1.101.0-h38cacc4_0.conda",
+      "bytes": 124113116,
+      "sha256": "5804528dbb7544418641a3217dce49d893ba588912d44e6989c4d163d1723b26",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "12"
+    },
+    {
+      "id": "rustup",
+      "version": "latest",
+      "url": "https://static.rust-lang.org/rustup/dist/aarch64-apple-darwin/rustup-init",
+      "bytes": 11461264,
+      "sha256": "217d1f3386b158fa54c14e234bf59b060abfb955d511e2603e94ace0467796f8",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "scala",
+      "version": "3.10.1",
+      "url": "https://github.com/scala/scala3/releases/download/3.10.1/scala3-3.10.1-aarch64-apple-darwin.tar.gz",
+      "bytes": 101038570,
+      "sha256": "a9909997376605d50b95e5ae664f621e36580a01cdb2fa53e34297bf4976ca3a",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "sdkmanager",
+      "version": "24.0",
+      "url": "https://dl.google.com/android/repository/commandlinetools-mac_arm64-17093898_latest.zip",
+      "bytes": 148818148,
+      "sha256": "ad8b5eb52d4c3138caa7cc23533d6ac2fb2768276c4c2ccf903965e89a39bb9a",
+      "verified": false,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "served",
+      "version": "0.9.1",
+      "url": "https://github.com/Pure-D/serve-d/releases/download/v0.9.1/serve-d_0.9.1-osx-arm64.tar.gz",
+      "bytes": 5533912,
+      "sha256": "1e9738d8ad4781ab797f7873d525a19550cb06cfb5e6791d362c4df682b6e5c6",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "thrift-compiler",
+      "version": "0.25.0",
+      "url": "https://conda.anaconda.org/conda-forge/osx-arm64/thrift-compiler-0.25.0-h3bbf9d2_0.conda",
+      "bytes": 1398320,
+      "sha256": "c7b57a1b7d28da91211b6eb37301ed2560f7342be8dd0dc440a113949cee1bd8",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "tinymist",
+      "version": "0.15.14",
+      "url": "https://github.com/Myriad-Dreamin/tinymist/releases/download/v0.15.14/tinymist-aarch64-apple-darwin.tar.gz",
+      "bytes": 30843356,
+      "sha256": "2fb28a4d3e31e0e5502cb9243561a94f594bfbd6a3caeed0ead71d2fbbc41669",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "tree-sitter",
+      "version": "0.27.3",
+      "url": "https://github.com/tree-sitter/tree-sitter/releases/download/v0.27.3/tree-sitter-macos-arm64.gz",
+      "bytes": 7390230,
+      "sha256": "81bf1414c73c7256cf30bf4c82a9f962b1aee49fa610ff540c5459d02fffba28",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "typst",
+      "version": "0.15.1",
+      "url": "https://conda.anaconda.org/conda-forge/osx-arm64/typst-0.15.1-h6fdd925_0.conda",
+      "bytes": 17422072,
+      "sha256": "8a81909ce1d28c0e864d9fbdbc09807d8053ea981fb8283376b92e4da3e97a9d",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "typst-lsp",
+      "version": "0.13.0",
+      "url": "https://github.com/nvarner/typst-lsp/releases/download/v0.13.0/typst-lsp-aarch64-apple-darwin",
+      "bytes": 43301079,
+      "sha256": "5289b0128fbe3dd6131d6ce3740fc3f032be96bcaa9fe5a4fcf03c86ab7e3bea",
+      "verified": false,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "typst-preview",
+      "version": "0.11.7",
+      "url": "https://github.com/Enter-tainer/typst-preview/releases/download/v0.11.7/typst-preview-darwin-arm64",
+      "bytes": 51057339,
+      "sha256": "a76d10d4da59a668e7a0b5d0f7e80536c191ed6f43f4b49fda2dacb5fe99767d",
+      "verified": false,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "upx",
+      "version": "5.3.1",
+      "url": "https://github.com/upx/upx/releases/download/v5.3.1/upx-5.3.1-amd64_linux.tar.xz",
+      "bytes": 676336,
+      "sha256": "a559745c9de96101f77cab4a71c396556181b748fcade73e51cc5a6268dcecad",
+      "verified": true,
+      "platform": "linux-x64",
+      "threads": "1"
+    },
+    {
+      "id": "v",
+      "version": "0.5.3",
+      "url": "https://github.com/vlang/v/releases/download/0.5.3/v_macos_arm64.zip",
+      "bytes": 53740279,
+      "sha256": "ba779ccacf2badc0299147b12e0e69feb7d483264999be2fc9fec9b6f852ae58",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "v-analyzer",
+      "version": "0.0.6",
+      "url": "https://github.com/vlang/v-analyzer/releases/download/0.0.6/v-analyzer-darwin-arm64.zip",
+      "bytes": 1034794,
+      "sha256": "9c3cefe647880b5c1db198898d532a3d69253775992e35f4d5279b3c53a59cc4",
+      "verified": false,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "vhs",
+      "version": "2.0.1",
+      "url": "https://github.com/charmbracelet/vhs/releases/download/v2.0.1/vhs_2.0.1_Darwin_arm64.tar.gz",
+      "bytes": 6674192,
+      "sha256": "fd6ebdca9c4d824926c6eaf1d52c3ab164d47b122bcd155dbcb5bb8d0c5d0438",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "vscode",
+      "version": "1.151.1",
+      "url": "https://update.code.visualstudio.com/1.151.1/darwin-arm64/stable",
+      "bytes": 356520939,
+      "sha256": "c802ae7f615d363eb5c1b7e69618b8abf5d7423be6cf513966054431a018e643",
+      "verified": false,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "wasmedge",
+      "version": "0.19.0",
+      "url": "https://github.com/WasmEdge/WasmEdge/releases/download/0.19.0/WasmEdge-0.19.0-darwin_arm64.tar.gz",
+      "bytes": 59639803,
+      "sha256": "ff468efd15ce4851f597a9c28c58bdcfddf328afdda1f975ab1d2d06ce81d168",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "wasmer",
+      "version": "7.6.0",
+      "url": "https://github.com/wasmerio/wasmer/releases/download/v7.6.0/wasmer-darwin-arm64.tar.gz",
+      "bytes": 315358492,
+      "sha256": "d3f071b3c09cf0ba847d0a734ee8da50fe37d4c97d2cea36a7230cf93cbe227a",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "8"
+    },
+    {
+      "id": "wasmtime",
+      "version": "52.0.1",
+      "url": "https://github.com/bytecodealliance/wasmtime/releases/download/v52.0.1/wasmtime-v52.0.1-aarch64-macos.tar.xz",
+      "bytes": 9001328,
+      "sha256": "3b4db97627b6f58737f9fda994a861a49a38044382eaf357625233361fa57ef3",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    },
+    {
+      "id": "zig",
+      "version": "0.17.1",
+      "url": "https://ziglang.org/download/0.17.1/zig-aarch64-macos-0.17.1.tar.xz",
+      "bytes": 54001240,
+      "sha256": "75f1bc7a1e9852f17ec9a0c1895f767c4ec56d46bc8a834920eece1d0359dd8d",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "8"
+    },
+    {
+      "id": "zls",
+      "version": "0.17.1",
+      "url": "https://github.com/zigtools/zls/releases/download/0.17.1/zls-aarch64-macos.tar.xz",
+      "bytes": 1046620,
+      "sha256": "0ffc17bb6192f510f44d0b3a9422928fce3845cf9160f9a4030bf1ddcc8fb459",
+      "verified": true,
+      "platform": "macos-arm64",
+      "threads": "1"
+    }
+  ]
+}

@@ -144,7 +144,7 @@ def distribute(target,binary):
         shutil.copy2(ROOT/'src/plugins/tools.json',folder/'docs/tools.json')
         for rel in ('plugin-checks.json','dependencies.json','test-results.txt'):
             shutil.copy2(ROOT/'docs'/rel,folder/'docs'/rel)
-        for rel in ('install-results.json', 'platform-tests.txt', 'tools.md', 'usage.md',
+        for rel in ('downloads-v0.2.6.json', 'install-results.json', 'platform-tests.txt', 'tools.md', 'usage.md',
                     'plugin-switch.md', 'switch-results.json',
                     'plugin-switch-v0.1.5.md', 'switch-results-v0.1.5.json',
                     'plugin-switch-v0.1.7.md', 'switch-results-v0.1.7.json',

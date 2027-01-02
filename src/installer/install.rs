@@ -384,3 +384,57 @@ pub fn freeze(store: &Store) -> Result<String> {
     }
     Ok(result)
 }
+
+/// Online probe for a single catalog entry. Use a disposable LSM_HOME.
+#[test]
+#[ignore = "downloads a real publisher artifact"]
+fn online_download() -> Result<()> {
+    let id = std::env::var("LSM_CHECK_ID")?;
+    let target = crate::cli::args::target(Some(std::env::var("LSM_CHECK_TARGET")?))?;
+    let store = Store::open()?;
+    let tool = registry::lookup(&store, &id, false)?;
+    let releases = tool.releases(&store, true, target)?;
+    let release = releases.first().context("no release")?;
+    let net = Net::new(&store)?;
+    let url = Url::parse(&release.url)?;
+    let name = release
+        .filename
+        .as_deref()
+        .or_else(|| url.path_segments()?.next_back())
+        .context("missing filename")?;
+    let checksum = expected(&net, &id, release, name)?;
+    let mut file = tempfile::NamedTempFile::new()?;
+    let digest = net.download(&release.url, name, &mut file)?;
+    if let Some(sum) = &checksum {
+        ensure!(sum.eq_ignore_ascii_case(&digest), "SHA-256 mismatch");
+    }
+    if let Some(sum) = &release.sha512 {
+        let mut hash = Sha512::new();
+        std::io::copy(&mut file.reopen()?, &mut hash)?;
+        ensure!(
+            sum.eq_ignore_ascii_case(&hex::encode(hash.finalize())),
+            "SHA-512 mismatch"
+        );
+    }
+    let mut head = [0u8; 128];
+    let len = file.reopen()?.read(&mut head)?;
+    let prefix = String::from_utf8_lossy(&head[..len])
+        .trim_start()
+        .to_ascii_lowercase();
+    ensure!(
+        len > 0 && !prefix.starts_with('<'),
+        "empty file or web page"
+    );
+    if let Some(core) = &release.core {
+        net.download(core, "core.zip", &mut tempfile::NamedTempFile::new()?)?;
+    }
+    println!(
+        "LSM_RESULT {}",
+        serde_json::json!({
+            "id": id, "version": release.version, "url": release.url,
+            "bytes": file.as_file().metadata()?.len(), "sha256": digest,
+            "verified": checksum.is_some() || release.sha512.is_some()
+        })
+    );
+    Ok(())
+}

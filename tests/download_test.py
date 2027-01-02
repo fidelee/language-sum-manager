@@ -97,6 +97,84 @@ class Downloads(unittest.TestCase):
         last = self.serve_ranges()
         self.check_recovered()
         self.assertEqual(2, self.requests.count(last))
+        self.assertEqual(1, self.requests.count(None))
+
+    def test_resume_with_strong_etag(self):
+        def respond(handler, span, data):
+            start = int(span.split('=')[1].split('-')[0]) if span else 0
+            handler.send_response(206 if span else 200)
+            handler.send_header('ETag', '"stable"')
+            handler.send_header('Accept-Ranges', 'bytes')
+            if span:
+                handler.send_header('Content-Range', f'bytes {start}-{len(data)-1}/{len(data)}')
+                self.validator = handler.headers.get('If-Range')
+            handler.send_header('Content-Length', str(len(data)-start))
+            handler.end_headers()
+            handler.wfile.write(data[start:start+16] if start < 48 else data[start:])
+
+        self.serve(respond)
+        self.check_recovered()
+        self.assertEqual('"stable"', self.validator)
+        self.assertEqual([None, 'bytes=16-', 'bytes=32-', 'bytes=48-'], self.requests)
+
+    def test_interruption_before_first_resumed_byte(self):
+        def respond(handler, span, data):
+            handler.send_response(206 if span else 200)
+            handler.send_header('ETag', '"stable"')
+            handler.send_header('Accept-Ranges', 'bytes')
+            if span:
+                handler.send_header('Content-Range', f'bytes 16-{len(data)-1}/{len(data)}')
+            handler.send_header('Content-Length', str(len(data) - (16 if span else 0)))
+            handler.end_headers()
+            if not span:
+                handler.wfile.write(data[:16])
+            elif len(self.requests) > 2:
+                handler.wfile.write(data[16:])
+
+        self.serve(respond)
+        self.check_recovered()
+        self.assertEqual([None, 'bytes=16-', 'bytes=16-'], self.requests)
+
+    def test_resume_never_appends_a_changed_object(self):
+        def respond(handler, span, data):
+            handler.send_response(206 if span else 200)
+            handler.send_header('ETag', '"changed"' if span else '"original"')
+            handler.send_header('Accept-Ranges', 'bytes')
+            if span:
+                handler.send_header('Content-Range', f'bytes 16-{len(data)-1}/{len(data)}')
+            handler.send_header('Content-Length', str(len(data) - (16 if span else 0)))
+            handler.end_headers()
+            handler.wfile.write(data[16:] if span else data[:16])
+
+        self.serve(respond)
+        self.assertIn('unexpected range response', self.check_rejected())
+        self.assertEqual([None, 'bytes=16-'], self.requests)
+
+    def test_resume_ignored_restarts_without_a_stale_prefix(self):
+        def respond(handler, span, data):
+            if len(self.requests) != 1:
+                return cli.Fixture.do_GET(handler)
+            handler.send_response(200)
+            handler.send_header('ETag', '"original"')
+            handler.send_header('Accept-Ranges', 'bytes')
+            handler.send_header('Content-Length', '1024')
+            handler.end_headers()
+            handler.wfile.write(b'x' * 16)
+
+        self.serve(respond)
+        self.check_recovered()
+        self.assertEqual([None, 'bytes=16-', None], self.requests)
+
+    def test_retry_closed_connection_before_headers(self):
+        def respond(handler, span, data):
+            if len(self.requests) == 1:
+                handler.close_connection = True
+                return
+            cli.Fixture.do_GET(handler)
+
+        self.serve(respond)
+        self.check_recovered()
+        self.assertEqual([None, None], self.requests)
 
     def test_changed_range_etag_stops_download(self):
         last = self.serve_ranges(change_etag=True)

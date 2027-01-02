@@ -1,6 +1,6 @@
 [package]
 name = "language-sum-manager"
-version = "0.2.5"
+version = "0.2.6"
 edition = "2024"
 rust-version = "1.95"
 description = "Manage project and user versions of language runtimes and developer tools"
@@ -36,10 +36,10 @@ bzip2 = "0.5"
 zstd = "0.13"
 zip = { version = "9", default-features = false, features = ["deflate"] }
 sevenz-rust2 = { version = "0.30", default-features = false, features = ["util"] }
-rattler = { version = "=0.56.0", default-features = false, features = ["rustls"] }
-rattler_conda_types = { version = "0.61", default-features = false }
-rattler_solve = { version = "17", default-features = false, features = ["resolvo"] }
-rattler_virtual_packages = "9"
+rattler = { version = "=0.55.9", default-features = false, features = ["rustls"] }
+rattler_conda_types = { version = "=0.58.4", default-features = false }
+rattler_solve = { version = "=13.0.1", default-features = false, features = ["resolvo"] }
+rattler_virtual_packages = "=8.1.8"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
 jiff = "0.2"
 

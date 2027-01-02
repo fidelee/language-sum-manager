@@ -190,6 +190,26 @@ async fn read_body(
     Ok(())
 }
 
+// A peer may close a reused connection before returning any headers.
+// Retry transport errors only. The caller validates every HTTP response.
+async fn send_get(request: &reqwest::RequestBuilder) -> Result<reqwest::Response> {
+    let mut retries = 0;
+    loop {
+        let result = request
+            .try_clone()
+            .context("cannot clone download request")?
+            .send()
+            .await;
+        match result {
+            Err(e) if retries < 3 && !e.is_redirect() && (e.is_request() || e.is_timeout()) => {
+                retries += 1;
+                tokio::time::sleep(Duration::from_millis(250 * retries)).await;
+            }
+            other => return Ok(other.map_err(|e| e.without_url())?),
+        }
+    }
+}
+
 async fn download_once(
     request: &reqwest::RequestBuilder,
     url: &Url,
@@ -197,12 +217,7 @@ async fn download_once(
     stats: &Transfer,
     threads: usize,
 ) -> Result<String> {
-    let response = request
-        .try_clone()
-        .context("cannot clone download request")?
-        .send()
-        .await
-        .map_err(|e| e.without_url())?;
+    let response = send_get(request).await?;
     check(response.status(), url)?;
     let length = response.content_length();
     stats.total.set(length);
@@ -217,27 +232,105 @@ async fn download_once(
         stats.bytes.set(stats.bytes.get() + part.len() as u64);
         Ok(())
     };
-    let ranged = if threads > 1
-        && let Some(n) = length
-        && n > PART_SIZE
+    let validator = response
+        .headers()
+        .get("etag")
+        .filter(|v| {
+            let bytes = v.as_bytes();
+            bytes.len() >= 2 && bytes.first() == Some(&b'"') && bytes.last() == Some(&b'"')
+        })
+        .cloned();
+    if let (Some(size), Some(tag)) = (length, validator)
         && response
             .headers()
             .get("accept-ranges")
             .is_some_and(|v| v == "bytes")
-        && let Some(etag) = response
-            .headers()
-            .get("etag")
-            .filter(|v| v.as_bytes().starts_with(b"\""))
     {
-        ranges(request, etag, n, threads, &mut write).await?
+        if threads <= 1
+            || size <= PART_SIZE
+            || !ranges(request, &tag, size, threads, &mut write).await?
+        {
+            resume_body(request, response, &tag, size, &mut write).await?;
+        }
     } else {
-        false
-    };
-    if !ranged {
         read_body(response, length, write).await?;
     }
     file.flush()?;
     Ok(hex::encode(hash.finalize()))
+}
+
+fn validate_range(
+    response: &reqwest::Response,
+    tag: &reqwest::header::HeaderValue,
+    start: u64,
+    end: u64,
+    size: u64,
+) -> Result<()> {
+    let expected = format!("bytes {start}-{end}/{size}");
+    ensure!(
+        response.status() == reqwest::StatusCode::PARTIAL_CONTENT
+            && response
+                .headers()
+                .get("content-range")
+                .is_some_and(|v| v == expected.as_str())
+            && response.headers().get("etag") == Some(tag),
+        "unexpected range response"
+    );
+    Ok(())
+}
+
+// Keep the digest and file cursor together. Never append a replacement object.
+async fn resume_body(
+    request: &reqwest::RequestBuilder,
+    mut response: reqwest::Response,
+    tag: &reqwest::header::HeaderValue,
+    size: u64,
+    mut consume: impl FnMut(&[u8]) -> Result<()>,
+) -> Result<()> {
+    let mut offset = 0;
+    let mut end = size;
+    let mut interruptions = 0;
+    let mut stalled = 0;
+    loop {
+        let before = offset;
+        let result = read_body(response, Some(end - offset), |chunk| {
+            consume(chunk)?;
+            offset += chunk.len() as u64;
+            Ok(())
+        })
+        .await;
+        match result {
+            Ok(()) if offset == size => return Ok(()),
+            Ok(()) => stalled = 0,
+            Err(e) if e.is::<IncompleteBody>() && offset > 0 && offset < size => {
+                stalled = if offset == before { stalled + 1 } else { 0 };
+                interruptions += 1;
+                if stalled > 3 || interruptions > 64 {
+                    return Err(e);
+                }
+                tokio::time::sleep(Duration::from_millis(250)).await;
+            }
+            Err(e) => return Err(e),
+        }
+        // Limit each resumed request so a large SDK can survive short-lived connections.
+        end = size.min(offset + 16 * 1024 * 1024);
+        let range = if end == size {
+            format!("bytes={offset}-")
+        } else {
+            format!("bytes={offset}-{}", end - 1)
+        };
+        let resume = request
+            .try_clone()
+            .context("cannot clone download request")?
+            .header("Range", range)
+            .header("If-Range", tag.clone());
+        response = send_get(&resume).await?;
+        if response.status() == reqwest::StatusCode::OK {
+            // Range ignored or the validator changed. Restart with a clean file.
+            return Err(anyhow::anyhow!(IncompleteBody));
+        }
+        validate_range(&response, tag, offset, end - 1, size)?;
+    }
 }
 
 const PART_SIZE: u64 = 2 * 1024 * 1024;
@@ -267,23 +360,29 @@ async fn ranges(
                 .header("If-Range", tag.clone());
             let etag = tag.clone();
             tasks.spawn(async move {
-                let r = part.send().await.map_err(|e| e.without_url())?;
-                let expected = format!("bytes {start}-{end}/{size}");
-                ensure!(
-                    r.status() == reqwest::StatusCode::PARTIAL_CONTENT
-                        && r.headers()
-                            .get("content-range")
-                            .is_some_and(|v| v == expected.as_str())
-                        && r.headers().get("etag") == Some(&etag),
-                    "unexpected range response"
-                );
                 let len = (end - start + 1) as usize;
                 let mut data = Vec::with_capacity(len);
-                read_body(r, Some(len as u64), |chunk| {
-                    data.extend_from_slice(chunk);
-                    Ok(())
-                })
-                .await?;
+                let mut retries = 0;
+                loop {
+                    let r = send_get(&part).await?;
+                    validate_range(&r, &etag, start, end, size)?;
+                    let result = read_body(r, Some(len as u64), |chunk| {
+                        data.extend_from_slice(chunk);
+                        Ok(())
+                    })
+                    .await;
+                    match result {
+                        Err(e) if e.is::<IncompleteBody>() && retries < 3 => {
+                            retries += 1;
+                            data.clear();
+                            tokio::time::sleep(Duration::from_millis(250 * retries)).await;
+                        }
+                        other => {
+                            other?;
+                            break;
+                        }
+                    }
+                }
                 Ok::<_, anyhow::Error>((start, data))
             });
         }
